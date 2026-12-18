@@ -1,0 +1,186 @@
+{
+ "all:\"action chunking\" AND all:contact": {
+  "total": "114",
+  "rows": [
+   {
+    "date": "2026-12-17",
+    "id": "http://arxiv.org/abs/2612.28126v1",
+    "title": "Acoustic-Video Perception for Robot Manipulation with Occluded Contact Dynamics"
+   },
+   {
+    "date": "2026-12-15",
+    "id": "http://arxiv.org/abs/2612.24678v1",
+    "title": "WeaveVLA: Should Long-Horizon Robot Policies Keep Their Weights Fixed?"
+   },
+   {
+    "date": "2026-12-14",
+    "id": "http://arxiv.org/abs/2612.22378v1",
+    "title": "MRAS-WM: Test-Time Adaptation of Frozen World Models for Predictive Action Selection"
+   },
+   {
+    "date": "2026-12-12",
+    "id": "http://arxiv.org/abs/2612.19876v1",
+    "title": "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation"
+   },
+   {
+    "date": "2026-12-11",
+    "id": "http://arxiv.org/abs/2612.17870v1",
+    "title": "Gesture-in-the-Loop: Continuous and Compositional Human-Robot Interaction with Vision-Language-Action Policies"
+   },
+   {
+    "date": "2026-12-08",
+    "id": "http://arxiv.org/abs/2612.13380v1",
+    "title": "Beyond the Executed Prefix: Risk-Aware Full-Chunk Optimization for Robotic Manipulation"
+   },
+   {
+    "date": "2026-12-08",
+    "id": "http://arxiv.org/abs/2612.13137v1",
+    "title": "Execution-Constrained Action-Chunk Learning for Few-Episode Quadruped Locomotion Adaptation"
+   },
+   {
+    "date": "2026-12-07",
+    "id": "http://arxiv.org/abs/2612.10228v1",
+    "title": "Game Agents Are Zero-Shot Robot Agents: Gamified Embodiment Alignment for Contact-Rich Manipulation"
+   },
+   {
+    "date": "2026-12-05",
+    "id": "http://arxiv.org/abs/2612.08995v1",
+    "title": "KIWI: An Adaptive Robot Policy with Key-Interval World Imagination"
+   },
+   {
+    "date": "2026-12-04",
+    "id": "http://arxiv.org/abs/2612.06836v1",
+    "title": "$\u03a6$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation"
+   },
+   {
+    "date": "2026-12-03",
+    "id": "http://arxiv.org/abs/2612.05631v1",
+    "title": "GuidedVTLA: Where Proactive Tactile Guidance Meets Reactive Tactile Refinement"
+   },
+   {
+    "date": "2026-12-03",
+    "id": "http://arxiv.org/abs/2612.05221v1",
+    "title": "StriPE: A Phase-Aware Two-Stage Training Framework for Effective and Efficient Robotic Manipulation"
+   },
+   {
+    "date": "2026-12-01",
+    "id": "http://arxiv.org/abs/2612.01086v2",
+    "title": "Contact-WAM: Unifying Geometry and Touch in World Action Models"
+   },
+   {
+    "date": "2026-11-27",
+    "id": "http://arxiv.org/abs/2611.38170v1",
+    "title": "RT$^2$C: Closing the Tactile Feedback Loop in Real-Time Chunking for Dexterous Manipulation"
+   },
+   {
+    "date": "2026-11-27",
+    "id": "http://arxiv.org/abs/2611.37941v1",
+    "title": "COMPASS: Bridging Agentic Reasoning and Dexterous Policies via Compiled Task Fields"
+   },
+   {
+    "date": "2026-11-27",
+    "id": "http://arxiv.org/abs/2611.37034v2",
+    "title": "MXI-ReTac: When to Intervene and How to Correct in Contact-Rich Visuotactile Manipulation"
+   },
+   {
+    "date": "2026-11-25",
+    "id": "http://arxiv.org/abs/2611.34124v2",
+    "title": "WAtcher: Watching Ahead for Safe Robotic Manipulation with Efficient World-Action Models"
+   },
+   {
+    "date": "2026-11-22",
+    "id": "http://arxiv.org/abs/2611.29208v2",
+    "title": "Force2Act: A Force-Aware Visuomotor Policy for Generalizable Compliant Robot Manipulation"
+   },
+   {
+    "date": "2026-11-17",
+    "id": "http://arxiv.org/abs/2611.22609v1",
+    "title": "Task Convergent Flow Matching for Generative Robotics"
+   },
+   {
+    "date": "2026-11-16",
+    "id": "http://arxiv.org/abs/2611.21607v1",
+    "title": "ScaleVLA: Scaling Vision-Language-Action Models to 552 Billion Parameters"
+   }
+  ]
+ },
+ "all:Nordmark AND (all:learning OR all:control OR all:imitation)": {
+  "total": "3",
+  "rows": [
+   {
+    "date": "2023-04-02",
+    "id": "http://arxiv.org/abs/2304.00578v1",
+    "title": "Sequence-aware item recommendations for multiply repeated user-item interactions"
+   },
+   {
+    "date": "2023-04-02",
+    "id": "http://arxiv.org/abs/2304.00575v1",
+    "title": "Modelling customer churn for the retail industry in a deep learning based sequential framework"
+   },
+   {
+    "date": "2021-07-21",
+    "id": "http://arxiv.org/abs/2107.10006v1",
+    "title": "Window Detection In Facade Imagery: A Deep Learning Approach Using Mask R-CNN"
+   }
+  ]
+ },
+ "all:grazing AND all:\"imitation learning\"": {
+  "total": "0",
+  "rows": []
+ },
+ "all:\"compounding error\" AND all:contact": {
+  "total": "10",
+  "rows": [
+   {
+    "date": "2026-09-27",
+    "id": "http://arxiv.org/abs/2609.33104v1",
+    "title": "VPTwin: Real-Sim-Real Video Prediction for Robotic Manipulation Planning"
+   },
+   {
+    "date": "2026-07-27",
+    "id": "http://arxiv.org/abs/2607.24267v1",
+    "title": "FeelWorld: Visuo-Tactile World Model for Hierarchical Contact Prediction and Planning"
+   },
+   {
+    "date": "2026-07-02",
+    "id": "http://arxiv.org/abs/2607.01804v2",
+    "title": "VLA-Corrector: Lightweight Detect-and-Correct Inference for Adaptive Action Horizon"
+   },
+   {
+    "date": "2026-06-08",
+    "id": "http://arxiv.org/abs/2606.09615v3",
+    "title": "DexPIE: Stable Dexterous Policy Improvement from Real-World Experience"
+   },
+   {
+    "date": "2026-05-14",
+    "id": "http://arxiv.org/abs/2605.15157v2",
+    "title": "Hand-in-the-Loop: Improving VLA Policies for Dexterous Manipulation via Seamless Hand-Arm Intervention"
+   },
+   {
+    "date": "2026-04-24",
+    "id": "http://arxiv.org/abs/2604.23000v1",
+    "title": "Learning from the Best: Smoothness-Driven Metrics for Data Quality in Imitation Learning"
+   },
+   {
+    "date": "2025-12-09",
+    "id": "http://arxiv.org/abs/2512.08411v2",
+    "title": "Prismatic World Model: Learning Compositional Dynamics for Planning in Hybrid Systems"
+   },
+   {
+    "date": "2025-09-11",
+    "id": "http://arxiv.org/abs/2509.09671v1",
+    "title": "Dexplore: Scalable Neural Control for Dexterous Manipulation from Reference-Scoped Exploration"
+   },
+   {
+    "date": "2024-09-21",
+    "id": "http://arxiv.org/abs/2409.13966v2",
+    "title": "ScissorBot: Learning Generalizable Scissor Skill for Paper Cutting via Simulation, Imitation, and Sim2Real"
+   },
+   {
+    "date": "2024-05-29",
+    "id": "http://arxiv.org/abs/2405.19307v3",
+    "title": "Data Efficient Behavior Cloning for Fine Manipulation via Continuity-based Corrective Labels"
+   }
+  ]
+ }
+}

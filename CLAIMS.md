@@ -23,7 +23,7 @@ Status labels: **CLASSICAL** (prior work, credited), **LEAN** (checked in Lean 4
 
 ## Priority
 
-CLEAN at web level for the imitation statements (see CLEARANCE.md); the square-root physics, noise-near-grazing and directional-smoothness technique are credited. Not cleared against Google Scholar.
+CLEAN at Google Scholar + Semantic Scholar + OpenAlex + arXiv + web level for the imitation statements (2026-12-18, Checks 5-7 in CLEARANCE.md); the square-root physics, noise-near-grazing and directional-smoothness technique are credited. Indexes lag and scoop risk is high; repeat clearance before any submission.
 
 ## Reproducibility
 
