@@ -1,0 +1,23 @@
+# Where each number in main.tex comes from
+
+Every number in the manuscript is copied from a saved output in this repository. "Clean rerun" means the
+output was regenerated from a clean copy of the repo on 2026-12-18 and matched exactly (README, Reproduce).
+"Not rerun" means it is a saved output from the research runs that has not been reproduced from a clean copy.
+
+| Section | Numbers | Source file | Status |
+|---|---|---|---|
+| 4, 8.1 | halving exponents 0.25, 0.125, 0.0625, 0.031 | `proof/recursion_check.py` (printed) | printed numbers checked |
+| 8.1 | dv/sqrt(h) 0.088 (E=0), 0.132 (E=0.5) at h=1e-9, ratio 1.50; 0.083, 0.124 at h=1e-6; fitted exponent 0.475 | `sim2/lemma1_check.py` | rerun Dec 18, deterministic |
+| 8.1 | margin-map peak max Dx/eps near grazing (abs(m) <= 3.2e-4): 1.27, 3.47, 10.18 (E=0); 2.18, 5.46, 15.52 (E=0.5). Second band at m = 1e-3: 1.56, 13.91, 137.04 (E=0); 2.23, 20.75, 205.40 (E=0.5); mean 3.14 (E=0, eps 1e-5). Computed from the full json; the 1.3/3.3/9.7 figures in CLAIMS.md, sim2/RESULTS.md and proof/PROOF_1D.md are maxima over the printed every-other rows only | `sim2/margin_map.json` | clean rerun |
+| 8.1 | mean Dx/eps 0.40-0.42, 20000 episodes, margins +-2% | `sim2/e1.json` | clean rerun |
+| 8.1 | mean Dx/eps 2.00, 2.98, 3.64, 4.10; worst 9.8 -> 11.3 | `sim2/e2.json` | clean rerun |
+| 7 | mean Dx/eps 2.01, 4.30, 3.32; worst velocity deviation 112.5 | `sim2/e3.json` | clean rerun |
+| 8.1 | friction peak 0.028, 0.025, 0.023 | `sim2/friction_map.log` / `.json` | clean rerun |
+| 8.1 | coupling -0.23, -0.03; exponent 0.50 per tap; two walls 0.50, 0.28, 0.13, 0.06, 0.01 | `sim2/close_coupling.log`, `sim2/close_contacts.log`, `sim2/two_walls.log` | **not rerun** |
+| 8.1 | sup 0.1133, 0.1132; sup/sqrt(eps) 2.54, 2.45; E delta/eps 37.69-39.41; E[G]/(kappa D) 0.662; parameters rho 0.8, rhobar 1.5, b = K = 1, tau 12, 60 events | `proof/tighten_checks.log`, `proof/tighten_checks.py` | clean rerun |
+| 8.2 | exponent 0.507; coupling +0.215/+0.031, -0.226/-0.032, 0.000; exponents 0.50, 0.25, 0.13, 0.07, 0.04; averages 1.00-1.13; rounding 1e-16 | `sim3/peg2d_selftest.log`, `sim3/peg2d_coupling.log`, `sim3/peg2d_close.log`, `sim3/RESULTS.md` | clean rerun |
+| 8.3 | 0.50, 0.25, 0.12, 0.06, 0.03; 1.0 s ranges; 0.48-0.52; averages 1.00-1.10; 24 configurations | `sim4/expA_close_{both,one}.log`, `sim4/RESULTS.md` | clean rerun |
+| 8.4 | c = 0.022; slopes 0.50-0.55; h*/(a/k) = 0.9992 at k = 1e8; onset 2e6 (h-h*)^1.5 | `sim6/drake_graze_*.log`, `sim5/mj_threshold.log`, `sim5/mj_onset.log`, `sim5/mj_graze.log` | **not rerun** |
+| 8.5 | 85% expert success, 173 demos, 15/30, 0/30, D/eps 560, 20 seeds, 11 reached, 88 windows, slopes 1.01 / 0.52 / 0.46, 18% / 40% / 0%, 10-100 micrometres, slip 1e-5 m | `sim7/RESULTS.md`, `sim7/eval_*.log`, `sim7/drift_mlp_default_summary.txt`, `sim7/drift_mlptight_summary.txt` | **not rerun** |
+| 8.6 | 5 mm clearance; flips 0.4%, 3.2%, 10%, 35%; 0.78; slope 1.1; 2% rattling, ~20 bounces, 3x per bounce, 1e8-1e11, 1e-13 | `sim8/RESULTS.md`, `sim8/drift8_mu1.0_th8.0_T80.json` | **not rerun** |
+| 9 | 96 axiom reports, 419 declarations replayed | `audit/verified.txt` | Lean audit log |
