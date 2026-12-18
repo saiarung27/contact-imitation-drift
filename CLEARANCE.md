@@ -133,6 +133,35 @@ Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 
 **Verdict: CLEAN (web level).** Unchecked: Google Scholar.
 
+## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC)
+
+Run before the manuscript, as the standing gaps below require. Tools: web search
+(extended), Semantic Scholar web and OpenAlex web in the cloud browser (Semantic
+Scholar showed a human check; the user took control and cleared it), arXiv
+abstract page and arXiv search in the cloud browser. Google Scholar was not
+reachable: the cloud browser is blocked there (Check 5) and the user's Chrome
+was not connected to this session.
+
+| Date | Check | Query or source | Result |
+|---|---|---|---|
+| 12-18 | 1, 3, 4 | 9 web searches: BC/imitation compounding error under contact, hybrid or non-smooth dynamics (2026); grazing square root with action chunking; December 2026 arXiv on imitation in piecewise-smooth dynamics; propagation of the grazing square-root term through later impacts; Simchowitz/Pfrommer 2026 contact papers; anti-concentration of contact margins; chunking theory for contact-rich manipulation; Nordmark map with learned policies | Only known papers (2507.09061, 2503.09722, 2307.14619, 2603.20538, 2604.23000, 2602.09368, 2610.01626) plus empirical chunking/contact work (2607.29285, 2609.31225, 2607.14578, 2605.24931, 2610.39451) and value-based IL 2607.29617. One new dynamics-side item: Goodman & Simpson, arXiv 2607.25229 (28 Jul 2026), grazing bifurcations of linear impact oscillators in the zero-damping limit; numerical bifurcation study, no learning, control, noise or chaining. Credited territory, not a threat |
+| 12-18 | 1, 3 | arXiv search (all fields, newest first): "imitation learning contact impact bound"; "behavior cloning contact dynamics compounding error" | 0 results each |
+| 12-18 | 3 | Semantic Scholar citers of 2301.11187 | Still 14 (same as Check 5). Newest 10 rescanned (Voitovych, Block, Rakhlin & Shetty 2026 on smoothed online learning; Levy et al. 2024 walking; Block et al. 2024 ERM, DP and SGD-noise BC papers; others on bandits, trade, games, neurology). None on contact or imitation bounds |
+| 12-18 | 1 | Semantic Scholar citers of 2507.09061, arXiv record | Still 28 (same as Check 5, all 28 scanned then), so no new citer to scan |
+| 12-18 | 1 | Semantic Scholar citers of 2507.09061, separate ICLR 2026 record (corpus 295645241, not covered before) | 10 citers, all 10 scanned: chunking sparsity, ROAT, StairVLA, Park & Levine OCBench, PARS, VLA-Corrector, closed-form diffusion policies, "Drift is a sampling error", symplectic Hamiltonian reachability, EvalSpec. None on contact, impact or grazing bounds |
+| 12-18 | 1 | Semantic Scholar citers of 2307.14619 | Still 48 (same as Check 1). Newest 8 rescanned (inner-product regularization for IL; coverage and reliability in policy pretraining; re-timing demonstrations; Flex-pi; B-spline policy; Flow as Flow; TMRL; Seo 2604.14484, already read in Check 6). None on contact theory |
+| 12-18 | 3 | arXiv 2611.19679 abstract page | Still v1 only (15 Nov 2026); abstract unchanged, says learned-feedback safety is open. Not a threat |
+| 12-18 | 7 | OpenAlex web: W4414690251 (2507.09061) and W7133201848 (2301.11187) | Cited-by counts 32 and 22, the same as Check 7, so no new OpenAlex citers since this morning |
+| 12-18 | 6 | Google Scholar cited-by and keyword queries | **Not rerun.** Needs the user's own browser (Check 6 setup) |
+
+**Verdict: CLEAN** at Semantic Scholar + OpenAlex + arXiv + web level, rerun on
+2026-12-18. No paper found that proves or measures the main claims (worst-case
+sqrt(eps), average O(eps) under anti-concentration, spacing conditions, the
+close-event sign condition, corner and curved-wall results, or the simulator
+scaling). Check 6 (Google Scholar) is the one part not repeated; it should be
+run from the user's browser right before posting, together with a last look at
+new arXiv listings, because indexes lag by weeks and scoop risk stays high.
+
 ## Standing gaps across all checks
 
 - All indexes lag by weeks; title/snippet scans can miss a buried body result.
