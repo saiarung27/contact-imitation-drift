@@ -24,9 +24,9 @@ Proved here:
   (`event_bound_v`, `event_bound_q`), which with the input bounds `apexHeight_lipschitz`,
   `apexTime_lipschitz` is assumption (B) of the hand proof in this model.
 
-The general case (curved constraints, state-dependent forces, a mass matrix) is the classical
-discontinuity mapping and is not formalized: it needs smooth dependence of ODE solutions on
-initial conditions, which the pinned mathlib does not provide.
+The general case (curved constraints, state-dependent forces, a mass matrix) is proved separately
+in `CurvedApex`, `CurvedGap` and `CurvedStep`, by comparing two trajectories with Gronwall and the
+gap curvature bounds, without differentiating the flow.
 -/
 
 namespace ContactDrift.FlatWall

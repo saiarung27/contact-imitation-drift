@@ -4,6 +4,8 @@ import ContactDrift.Average
 import ContactDrift.Several
 import ContactDrift.FlatWall
 import ContactDrift.Corner
+import ContactDrift.CurvedStep
+import ContactDrift.Obstacle
 
 /-!
 # Entry point
@@ -32,6 +34,9 @@ no project axioms).
 | Two walls in one step: terms add for orthogonal normals, fail for positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
 | Corner jump bound `J_c ≤ 2 ‖v‖`; when the impact order matters | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
 | Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
+| Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
+| Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
+| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting` |
 -/
 
 open ContactDrift
@@ -64,6 +69,10 @@ open ContactDrift
 #check @FlatWall.corner_jump_le
 #check @FlatWall.newton_comm
 #check @Corner.corner_O1
+#check @Curved.Gap.impact_compare
+#check @Curved.Setting.event_bound
+#check @Curved.Setting.event_bound_one
+#check @Curved.Obstacle.setting
 
 #print axioms ContactDrift.lemma2
 #print axioms ContactDrift.Grazing.xFree_tImpact
@@ -142,3 +151,22 @@ open ContactDrift
 #print axioms ContactDrift.Corner.runB_impact
 #print axioms ContactDrift.Corner.runB_leaves
 #print axioms ContactDrift.Corner.corner_O1
+#print axioms ContactDrift.Curved.ApexRun.sqrt_h_gap
+#print axioms ContactDrift.Curved.ApexRun.β_diff
+#print axioms ContactDrift.Curved.ApexRun.h_diff
+#print axioms ContactDrift.Curved.ApexRun.impact_time_compare
+#print axioms ContactDrift.Curved.ApexRun.impact_speed_compare
+#print axioms ContactDrift.Curved.Gap.impact_exists
+#print axioms ContactDrift.Curved.Gap.first_contact
+#print axioms ContactDrift.Curved.Gap.apex_time_compare
+#print axioms ContactDrift.Curved.Gap.impact_compare
+#print axioms ContactDrift.Curved.Setting.g_reset
+#print axioms ContactDrift.Curved.Setting.g₁_reset
+#print axioms ContactDrift.Curved.Setting.drift
+#print axioms ContactDrift.Curved.Setting.no_second_contact
+#print axioms ContactDrift.Curved.Setting.reset_diff
+#print axioms ContactDrift.Curved.Setting.event_bound
+#print axioms ContactDrift.Curved.Setting.event_bound_one
+#print axioms ContactDrift.Curved.Obstacle.setting
+#print axioms ContactDrift.Curved.Obstacle.norm_inversion_sub
+#print axioms ContactDrift.Curved.Obstacle.curvature

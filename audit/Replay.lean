@@ -9,7 +9,8 @@ open Lean
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let modules := #[`ContactDrift.Basic, `ContactDrift.SqrtBound, `ContactDrift.Grazing,
-    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift.Several, `ContactDrift.FlatWall, `ContactDrift.Corner, `ContactDrift]
+    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift.Several, `ContactDrift.FlatWall, `ContactDrift.Corner, `ContactDrift.CurvedApex, `ContactDrift.CurvedGap,
+    `ContactDrift.CurvedStep, `ContactDrift.Obstacle, `ContactDrift]
   let (first, _) ← readModuleData (← findOLean `ContactDrift.Basic)
   let mut env ← importModules first.imports {}
   if env.contains `ContactDrift.theorem1 then
@@ -35,7 +36,9 @@ def main : IO Unit := do
       `ContactDrift.theorem2_multi, `ContactDrift.FlatWall.event_bound_v,
       `ContactDrift.FlatWall.event_bound_q, `ContactDrift.FlatWall.two_walls_add,
       `ContactDrift.FlatWall.wall2_not_sqrt, `ContactDrift.FlatWall.corner_jump_le,
-      `ContactDrift.FlatWall.newton_comm, `ContactDrift.Corner.corner_O1] do
+      `ContactDrift.FlatWall.newton_comm, `ContactDrift.Corner.corner_O1,
+      `ContactDrift.Curved.Gap.impact_compare, `ContactDrift.Curved.Setting.event_bound,
+      `ContactDrift.Curved.Setting.event_bound_one, `ContactDrift.Curved.Obstacle.setting] do
     unless env.contains name do
       throw (IO.userError s!"missing after replay: {name}")
   IO.println s!"Kernel replay complete: {total} declarations."

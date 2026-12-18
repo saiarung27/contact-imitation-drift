@@ -21,7 +21,7 @@ walls in one step add their terms holds for orthogonal normals (`FlatWall.two_wa
 `FlatWall.event_bound_two_orthogonal`) and fails when the coupling is positive
 (`FlatWall.wall2_not_sqrt`), so the sum over `i` needs orthogonal normals or non-positive
 coupling; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
-state-dependent version of the grazing map is cited, not derived.
+state-dependent version of the grazing map is `Curved.Setting.event_bound`.
 
 ## Correction to the hand statement of Proposition 4
 

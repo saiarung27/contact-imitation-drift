@@ -16,8 +16,12 @@ free flight would penetrate. Non-degenerate grazing: at a free-flight minimum of
 
 ## Local event bound in n-D (classical input)
 [Lean (FlatWall.lean): for a flat wall under constant acceleration, in any dimension, this is proved exactly, for
-two different states with their own apex times (event_bound_v, event_bound_q). Curved walls, state-dependent forces
-and a mass matrix remain the cited classical result.]
+two different states with their own apex times (event_bound_v, event_bound_q). Lean (CurvedApex, CurvedGap,
+CurvedStep): for curved walls, state-dependent forces and a mass matrix, the step-map bound in the difference form
+used below is proved directly, comparing two runs with Gronwall and bounds on the gap curvature (no differentiation
+of the flow): Curved.Setting.event_bound (both runs impact), event_bound_one (one run impacts). Conditions: Lipschitz
+dynamics and gap derivatives on a region, curvature of the gap in [a_L, a_U] along the runs, runs stay in the region.
+Instance: a point bouncing off a round obstacle (Curved.Obstacle.setting).]
 Near a non-degenerate grazing of constraint i, the step map satisfies, to leading order,
     Phi(z) = Phi_free(z) + sqrt(h_i(z)+) w_i(z) + O(h_i+),
 with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gradient. Hence
