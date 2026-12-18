@@ -143,32 +143,48 @@ theorem lintegral_G_le_kappa {μ : Measure ℝ} [IsProbabilityMeasure μ] {p M :
       unfold kappa
       ring
 
-/-- **Theorem 2 (average case).** Under (A), (B), (S) and (AC), at a fixed spacing with
-`ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean deviation satisfies
-`E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The constant does not depend on `ε`, on the
-horizon, or on the number of events. -/
-theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ}
-    (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
-    (hp : 0 ≤ p) (hM : 0 < M)
-    (hδmeas : ∀ t, Measurable (δ t)) (hmmeas : ∀ t, Measurable (m t))
+/-- **Conditional-law bound.** If the joint law of `(D, Y)` is the law of `D` composed with a
+kernel `κ`, and for every `d ≥ 0` the mean of a gain `g (d, ·)` under `κ d` is at most `c d`, then
+`E[g (D, Y)] ≤ c E[D]`. Theorem 2 uses it with `g = G`; the corner term uses it with an
+indicator. -/
+lemma lintegral_comp_kernel_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P]
+    {D Y : Ω → ℝ} (hD : Measurable D) (hY : Measurable Y) (hDnn : ∀ ω, 0 ≤ D ω)
+    (κ : Kernel ℝ ℝ) [IsSFiniteKernel κ]
+    (hlaw : P.map (fun ω => (D ω, Y ω)) = (P.map D).compProd κ)
+    {g : ℝ × ℝ → ENNReal} (hg : Measurable g) {c : ℝ} (hc : 0 ≤ c)
+    (hbound : ∀ d, 0 ≤ d → ∫⁻ y, g (d, y) ∂(κ d) ≤ ENNReal.ofReal (c * d)) :
+    ∫⁻ ω, g (D ω, Y ω) ∂P ≤ ENNReal.ofReal c * ∫⁻ ω, ENNReal.ofReal (D ω) ∂P := by
+  have hpair : Measurable (fun ω => (D ω, Y ω)) := hD.prodMk hY
+  have hae : ∀ᵐ d ∂(P.map D), 0 ≤ d := by
+    rw [ae_map_iff hD.aemeasurable measurableSet_Ici]
+    exact ae_of_all _ hDnn
+  calc ∫⁻ ω, g (D ω, Y ω) ∂P = ∫⁻ q, g q ∂(P.map (fun ω => (D ω, Y ω))) :=
+        (lintegral_map hg hpair).symm
+    _ = ∫⁻ q, g q ∂((P.map D).compProd κ) := by rw [hlaw]
+    _ = ∫⁻ d, ∫⁻ y, g (d, y) ∂(κ d) ∂(P.map D) := Measure.lintegral_compProd hg
+    _ ≤ ∫⁻ d, ENNReal.ofReal (c * d) ∂(P.map D) := lintegral_mono_ae (hae.mono fun d hd => hbound d hd)
+    _ = ∫⁻ ω, ENNReal.ofReal (c * D ω) ∂P :=
+        lintegral_map (ENNReal.measurable_ofReal.comp (measurable_const.mul measurable_id)) hD
+    _ = ENNReal.ofReal c * ∫⁻ ω, ENNReal.ofReal (D ω) ∂P := by
+        simp_rw [ENNReal.ofReal_mul hc]
+        exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+
+/-- **Mean-level envelope.** If the mean deviation obeys (A) off events, each event step
+multiplies the mean incoming deviation by at most `L`, events are spaced by `τ`, and
+`ρ^(τ-1) L ≤ 1/2`, then `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. Theorem 2 and its
+several-contact version both reduce to this. -/
+theorem mean_envelope {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ}
+    (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hε : 0 ≤ ε) (hL : 0 ≤ L)
     (hδnn : ∀ t ω, 0 ≤ δ t ω)
     (hδ0 : ∀ᵐ ω ∂P, δ 0 ω ≤ b / (1 - ρ) * ε)
     (hA : ∀ t, ¬ ev t → ∀ᵐ ω ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε)
-    (hB : ∀ t, ev t → ∀ᵐ ω ∂P,
-      δ (t + 1) ω ≤ ρbar * (δ t ω + ε) + K * G (m t ω) (δ t ω + ε))
-    (hAC : ∀ t, ev t → ∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧
-      (∀ d, (κ d).restrict (Icc (-M) M) ≤ ENNReal.ofReal p • volume.restrict (Icc (-M) M)) ∧
-      P.map (fun ω => (δ t ω + ε, m t ω)) = (P.map (fun ω => δ t ω + ε)).compProd κ)
+    (hEv : ∀ t, ev t → ∫⁻ ω, ENNReal.ofReal (δ (t + 1) ω) ∂P
+      ≤ ENNReal.ofReal L * ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P)
     (hS : ∀ i t, ev i → ev t → i < t → i + τ ≤ t)
-    (hτ : ρ ^ (τ - 1) * (ρbar + K * kappa p M) ≤ 1 / 2) :
-    ∀ t, ∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P
-      ≤ ENNReal.ofReal (max (2 * (ρbar + K * kappa p M)) 1 * A0 ρ b * ε) := by
+    (hτ : ρ ^ (τ - 1) * L ≤ 1 / 2) :
+    ∀ t, ∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal (max (2 * L) 1 * A0 ρ b * ε) := by
   set s := b / (1 - ρ) * ε with hs_def
-  set κc := kappa p M with hκc_def
-  have hκ0 : 0 ≤ κc := kappa_nonneg hp
-  set L := ρbar + K * κc with hL_def
-  have hL : 0 ≤ L := by positivity
   have h1ρ : 0 < 1 - ρ := by linarith
   have hs : 0 ≤ s := by positivity
   have hbε : b * ε = (1 - ρ) * s := by rw [hs_def]; field_simp
@@ -192,15 +208,8 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
     | succ t ih =>
       by_cases h : ev t
       · rw [envelope_succ_of_ev h]
-        obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h
-        haveI := hκM
         set B := envelope ev ρ s J t with hB_def
-        have hX : 0 ≤ B + ε := by linarith [hBnn t]
         have hD : B + ε ≤ 2 * (s + ε) := hev t h
-        have hDmeas : Measurable (fun ω => δ t ω + ε) := (hδmeas t).add_const ε
-        have hDmeas' : Measurable (fun ω => ENNReal.ofReal (δ t ω + ε)) :=
-          ENNReal.measurable_ofReal.comp hDmeas
-        -- mean incoming deviation
         have hED : ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P ≤ ENNReal.ofReal (B + ε) := by
           calc ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P
               = ∫⁻ ω, (ENNReal.ofReal (δ t ω) + ENNReal.ofReal ε) ∂P := by
@@ -209,50 +218,10 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
                 rw [lintegral_add_right _ measurable_const, lintegral_const, measure_univ, mul_one]
             _ ≤ ENNReal.ofReal B + ENNReal.ofReal ε := by gcongr
             _ = ENNReal.ofReal (B + ε) := (ENNReal.ofReal_add (hBnn t) hε).symm
-        -- mean event gain, through the conditional law (AC)
-        have hpair : Measurable (fun ω => (δ t ω + ε, m t ω)) := hDmeas.prodMk (hmmeas t)
-        have hGmeas : Measurable (fun q : ℝ × ℝ => ENNReal.ofReal (G q.2 q.1)) :=
-          ENNReal.measurable_ofReal.comp (measurable_G.comp measurable_swap)
-        have hEG : ∫⁻ ω, ENNReal.ofReal (G (m t ω) (δ t ω + ε)) ∂P
-            ≤ ENNReal.ofReal κc * ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P := by
-          calc ∫⁻ ω, ENNReal.ofReal (G (m t ω) (δ t ω + ε)) ∂P
-              = ∫⁻ q, ENNReal.ofReal (G q.2 q.1) ∂(P.map (fun ω => (δ t ω + ε, m t ω))) :=
-                (lintegral_map hGmeas hpair).symm
-            _ = ∫⁻ q, ENNReal.ofReal (G q.2 q.1)
-                  ∂((P.map (fun ω => δ t ω + ε)).compProd κ) := by rw [hlaw]
-            _ = ∫⁻ d, ∫⁻ y, ENNReal.ofReal (G y d) ∂(κ d) ∂(P.map (fun ω => δ t ω + ε)) :=
-                Measure.lintegral_compProd hGmeas
-            _ ≤ ∫⁻ d, ENNReal.ofReal (κc * d) ∂(P.map (fun ω => δ t ω + ε)) :=
-                lintegral_mono fun d => lintegral_G_le_kappa hp hM (hκd d) d
-            _ = ∫⁻ ω, ENNReal.ofReal (κc * (δ t ω + ε)) ∂P :=
-                lintegral_map (ENNReal.measurable_ofReal.comp (measurable_const.mul measurable_id))
-                  hDmeas
-            _ = ENNReal.ofReal κc * ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P := by
-                simp_rw [ENNReal.ofReal_mul hκ0]
-                rw [lintegral_const_mul _ hDmeas']
         calc ∫⁻ ω, ENNReal.ofReal (δ (t + 1) ω) ∂P
-            ≤ ∫⁻ ω, (ENNReal.ofReal ρbar * ENNReal.ofReal (δ t ω + ε)
-                + ENNReal.ofReal K * ENNReal.ofReal (G (m t ω) (δ t ω + ε))) ∂P := by
-              apply lintegral_mono_ae
-              filter_upwards [hB t h] with ω hω
-              have hDω : 0 ≤ δ t ω + ε := by linarith [hδnn t ω]
-              rw [← ENNReal.ofReal_mul hρbar, ← ENNReal.ofReal_mul hK,
-                ← ENNReal.ofReal_add (mul_nonneg hρbar hDω) (mul_nonneg hK (G_nonneg hDω))]
-              exact ENNReal.ofReal_le_ofReal hω
-          _ = ENNReal.ofReal ρbar * ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P
-                + ENNReal.ofReal K * ∫⁻ ω, ENNReal.ofReal (G (m t ω) (δ t ω + ε)) ∂P := by
-              rw [lintegral_add_left (hDmeas'.const_mul _), lintegral_const_mul _ hDmeas',
-                lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          _ ≤ ENNReal.ofReal ρbar * ENNReal.ofReal (B + ε)
-                + ENNReal.ofReal K * (ENNReal.ofReal κc * ENNReal.ofReal (B + ε)) := by
-              gcongr
-              exact hEG.trans (by gcongr)
-          _ = ENNReal.ofReal (L * (B + ε)) := by
-              rw [← ENNReal.ofReal_mul hκ0, ← ENNReal.ofReal_mul hK, ← ENNReal.ofReal_mul hρbar,
-                ← ENNReal.ofReal_add (mul_nonneg hρbar hX) (mul_nonneg hK (mul_nonneg hκ0 hX))]
-              congr 1
-              rw [hL_def]
-              ring
+            ≤ ENNReal.ofReal L * ∫⁻ ω, ENNReal.ofReal (δ t ω + ε) ∂P := hEv t h
+          _ ≤ ENNReal.ofReal L * ENNReal.ofReal (B + ε) := by gcongr
+          _ = ENNReal.ofReal (L * (B + ε)) := (ENNReal.ofReal_mul hL).symm
           _ ≤ ENNReal.ofReal J :=
               ENNReal.ofReal_le_ofReal (by rw [hJ_def]; exact mul_le_mul_of_nonneg_left hD hL)
       · rw [envelope_succ_of_not h]
@@ -283,6 +252,73 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
           _ ≤ max (2 * L) 1 * (s + ε) := mul_le_mul_of_nonneg_right (le_max_left _ _) hse
       · calc s ≤ 1 * (s + ε) := by linarith
           _ ≤ max (2 * L) 1 * (s + ε) := mul_le_mul_of_nonneg_right (le_max_right _ _) hse
+
+/-- One event step of Theorem 2 in the mean: (B) and (AC) at step `t` give
+`E δ_{t+1} ≤ (ρ̄ + K κ) E[δ_t + ε]`. -/
+lemma event_mean_single {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    {δt δt1 mt : Ω → ℝ} {ρbar K ε p M : ℝ} (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
+    (hp : 0 ≤ p) (hM : 0 < M) (hδm : Measurable δt) (hmm : Measurable mt) (hδnn : ∀ ω, 0 ≤ δt ω)
+    (hBt : ∀ᵐ ω ∂P, δt1 ω ≤ ρbar * (δt ω + ε) + K * G (mt ω) (δt ω + ε))
+    (κ : Kernel ℝ ℝ) [IsMarkovKernel κ]
+    (hκd : ∀ d, (κ d).restrict (Icc (-M) M) ≤ ENNReal.ofReal p • volume.restrict (Icc (-M) M))
+    (hlaw : P.map (fun ω => (δt ω + ε, mt ω)) = (P.map (fun ω => δt ω + ε)).compProd κ) :
+    ∫⁻ ω, ENNReal.ofReal (δt1 ω) ∂P
+      ≤ ENNReal.ofReal (ρbar + K * kappa p M) * ∫⁻ ω, ENNReal.ofReal (δt ω + ε) ∂P := by
+  have hDmeas : Measurable (fun ω => δt ω + ε) := hδm.add_const ε
+  have hDmeas' : Measurable (fun ω => ENNReal.ofReal (δt ω + ε)) :=
+    ENNReal.measurable_ofReal.comp hDmeas
+  have hDnn : ∀ ω, 0 ≤ δt ω + ε := fun ω => by linarith [hδnn ω]
+  have hκ0 : 0 ≤ kappa p M := kappa_nonneg hp
+  have hEG := lintegral_comp_kernel_le P hDmeas hmm hDnn κ hlaw
+    (g := fun q => ENNReal.ofReal (G q.2 q.1))
+    (ENNReal.measurable_ofReal.comp (measurable_G.comp measurable_swap)) hκ0
+    (fun d _ => lintegral_G_le_kappa hp hM (hκd d) d)
+  calc ∫⁻ ω, ENNReal.ofReal (δt1 ω) ∂P
+      ≤ ∫⁻ ω, (ENNReal.ofReal ρbar * ENNReal.ofReal (δt ω + ε)
+          + ENNReal.ofReal K * ENNReal.ofReal (G (mt ω) (δt ω + ε))) ∂P := by
+        apply lintegral_mono_ae
+        filter_upwards [hBt] with ω hω
+        rw [← ENNReal.ofReal_mul hρbar, ← ENNReal.ofReal_mul hK,
+          ← ENNReal.ofReal_add (mul_nonneg hρbar (hDnn ω)) (mul_nonneg hK (G_nonneg (hDnn ω)))]
+        exact ENNReal.ofReal_le_ofReal hω
+    _ = ENNReal.ofReal ρbar * ∫⁻ ω, ENNReal.ofReal (δt ω + ε) ∂P
+          + ENNReal.ofReal K * ∫⁻ ω, ENNReal.ofReal (G (mt ω) (δt ω + ε)) ∂P := by
+        rw [lintegral_add_left (hDmeas'.const_mul _), lintegral_const_mul _ hDmeas',
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    _ ≤ ENNReal.ofReal ρbar * ∫⁻ ω, ENNReal.ofReal (δt ω + ε) ∂P
+          + ENNReal.ofReal K * (ENNReal.ofReal (kappa p M) * ∫⁻ ω, ENNReal.ofReal (δt ω + ε) ∂P) := by
+        gcongr
+    _ = ENNReal.ofReal (ρbar + K * kappa p M) * ∫⁻ ω, ENNReal.ofReal (δt ω + ε) ∂P := by
+        rw [← mul_assoc, ← ENNReal.ofReal_mul hK, ← add_mul,
+          ← ENNReal.ofReal_add hρbar (mul_nonneg hK hκ0)]
+
+/-- **Theorem 2 (average case).** Under (A), (B), (S) and (AC), at a fixed spacing with
+`ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean deviation satisfies
+`E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The constant does not depend on `ε`, on the
+horizon, or on the number of events. -/
+theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ}
+    (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
+    (hp : 0 ≤ p) (hM : 0 < M)
+    (hδmeas : ∀ t, Measurable (δ t)) (hmmeas : ∀ t, Measurable (m t))
+    (hδnn : ∀ t ω, 0 ≤ δ t ω)
+    (hδ0 : ∀ᵐ ω ∂P, δ 0 ω ≤ b / (1 - ρ) * ε)
+    (hA : ∀ t, ¬ ev t → ∀ᵐ ω ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε)
+    (hB : ∀ t, ev t → ∀ᵐ ω ∂P,
+      δ (t + 1) ω ≤ ρbar * (δ t ω + ε) + K * G (m t ω) (δ t ω + ε))
+    (hAC : ∀ t, ev t → ∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧
+      (∀ d, (κ d).restrict (Icc (-M) M) ≤ ENNReal.ofReal p • volume.restrict (Icc (-M) M)) ∧
+      P.map (fun ω => (δ t ω + ε, m t ω)) = (P.map (fun ω => δ t ω + ε)).compProd κ)
+    (hS : ∀ i t, ev i → ev t → i < t → i + τ ≤ t)
+    (hτ : ρ ^ (τ - 1) * (ρbar + K * kappa p M) ≤ 1 / 2) :
+    ∀ t, ∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P
+      ≤ ENNReal.ofReal (max (2 * (ρbar + K * kappa p M)) 1 * A0 ρ b * ε) := by
+  have hκ0 : 0 ≤ kappa p M := kappa_nonneg hp
+  refine mean_envelope P ev δ hρ0 hρ1 hb hε (by positivity) hδnn hδ0 hA ?_ hS hτ
+  intro t h
+  obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h
+  haveI := hκM
+  exact event_mean_single P hρbar hK hε hp hM (hδmeas t) (hmmeas t) (hδnn t) (hB t h) κ hκd hlaw
 
 /-- **Corollary (imitation gap).** If every per-step mean deviation is at most `C ε` (Theorem 2
 gives `C = max (2 (ρ̄ + K κ), 1) A₀`) and the per-step cost is `L_c`-Lipschitz in the state, the

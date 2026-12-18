@@ -2,7 +2,7 @@
 
 How far does an imitation-learned robot policy drift from its expert when the task involves contact (impacts with walls and objects)? This repository holds the problem statement, the prior-work clearance, proof drafts, three simulators and every result produced so far, with the corrections made along the way.
 
-**Status (2026-12-18): working research record, not a paper.** The 1D results built on the abstract deviation recursion (Lemma 2, Theorems 1 and 2, Propositions 1b, 3 and 3b, the imitation-gap corollary) and Lemma 1 in the constant-acceleration model are checked in Lean 4 ([Lean formalization](#lean-formalization)). The n-D, corner and chunking arguments are still hand-written drafts. Nothing here is peer reviewed. The simulations are toy models (1D walls and a 2D point peg in a chamfered hole) with a scripted expert and synthetic action error. Prior-work clearance was done by web search and Semantic Scholar only (no Google Scholar). Read [CLAIMS.md](CLAIMS.md) before quoting any result.
+**Status (2026-12-18): working research record, not a paper.** The 1D results built on the abstract deviation recursion (Lemma 2, Theorems 1 and 2, Propositions 1b, 3 and 3b, the imitation-gap corollary) and Lemma 1 in the constant-acceleration model are checked in Lean 4 ([Lean formalization](#lean-formalization)), as are the several-contact versions of Theorems 1 and 2 and the average case at corners, given the cited local event bound. The chunking argument and the n-D local event bound itself are still hand-written or cited. Nothing here is peer reviewed. The simulations are toy models (1D walls and a 2D point peg in a chamfered hole) with a scripted expert and synthetic action error. Prior-work clearance was done by web search and Semantic Scholar only (no Google Scholar). Read [CLAIMS.md](CLAIMS.md) before quoting any result.
 
 ## The problem
 
@@ -23,7 +23,7 @@ For a robot whose closed loop is exponentially stable between impacts, with per-
 4. **Separated contacts do not compound**: the sup over the horizon is the largest single jump.
 5. **Close contacts chain only if the impact pushes the learner toward the next contact** (Proposition 3b, sign condition). Simulated: one wall with overdamped control never chains (exponent 0.50 at every tap); two opposite walls with close spacing halve the exponent per tap (0.50, 0.28, 0.13, 0.06, 0.01 vs predicted 0.5, 0.25, 0.125, 0.0625, 0.031). The 2D peg-in-hole check (`sim3/`) gives the same pattern: coupling +0.215 (alternating walls) and -0.226 (same wall) at 0.5 s; exponent per tap 0.50, 0.25, 0.13, 0.07, 0.04 with alternating walls, 0.50 on every tap with one wall; averages linear in every setup.
 6. **Chunks hurt at a graze**; restarting the chunk right after impact trims the mean and p90 by 20-25% but not the worst case.
-7. **Several frictionless contacts in n dimensions**: same statements, using the classical many-degree-of-freedom grazing map (cited, not re-derived). **Corners** (sequential Newton impacts): worst case O(1), average linear (by hand only). **Friction**: one 1D stick-slip simulation shows no square-root effect; no theorem.
+7. **Several frictionless contacts in n dimensions**: same statements, using the classical many-degree-of-freedom grazing map (cited, not re-derived). **Corners** (sequential Newton impacts): worst case O(1) (by hand), average linear (checked in Lean given the corner jump bound, with a corrected constant). **Friction**: one 1D stick-slip simulation shows no square-root effect; no theorem.
 
 ### What is credited to prior work, not claimed
 
@@ -36,7 +36,7 @@ The new part, as far as the clearance found, is the imitation-learning statement
 
 ### Open gaps, stated plainly
 
-- **Only partly machine-checked.** Lean checks the abstract recursion results and Lemma 1 in the constant-acceleration model. Not checked in Lean: the general smooth and n-D grazing maps (cited, not derived), whether a physical task produces the adversarial margins of Proposition 1b (simulated only), the chunking constant, corners (Prop 4) and friction. The formalization corrected two constants (see below); no order in eps changed.
+- **Only partly machine-checked.** Lean checks the abstract recursion results and Lemma 1 in the constant-acceleration model. Not checked in Lean: the general smooth and n-D grazing maps and the corner jump bound (cited or assumed, not derived), whether a physical task produces the adversarial margins of Proposition 1b (simulated only), the chunking constant, the O(1) worst case at corners, and friction. The formalization corrected three constants (see below); no order in eps changed.
 - **Toy models.** 1D wall and a 2D point peg in a chamfered hole, scripted expert, Gaussian action error, not trained networks. The 2D model is close to the 1D one (diagonal controller, 5 degree chamfer couples the axes weakly), so it confirms the 1D results rather than adding new physics; a point peg cannot jam or wedge.
 - **Clearance is web-level.** No Google Scholar; Semantic Scholar citer sweep of arXiv 2301.11187 not done; arXiv 2611.19679 not read. Scoop risk is high: the posing groups say they expect the extension.
 - **Not covered:** general friction (2D cones, Painleve), peg orientation (jamming, wedging), a non-diagonal controller, lift-off from persistent contact, Zeno chatter, single wall under a lightly damped (ringing) controller (sign unresolved), checking assumption AC on real manipulation data.
@@ -59,14 +59,17 @@ Lean 4.19.0 with mathlib `v4.19.0` (commit `c44e0c8`), pinned in [lean-toolchain
 | Theorem 2, key bound E[G(m, D) given D] <= kappa D | `integral_G_le`, `lintegral_G_le_kappa` | [Average.lean](ContactDrift/Average.lean) |
 | Theorem 2 | `theorem2` | [Average.lean](ContactDrift/Average.lean) |
 | Corollary: imitation gap O(T eps) | `imitation_gap` | [Average.lean](ContactDrift/Average.lean) |
+| Theorem 1G ([PROOF_GENERAL.md](proof/PROOF_GENERAL.md)): several frictionless contacts per step, K summed | `theorem1_multi` | [Several.lean](ContactDrift/Several.lean) |
+| Theorem 2G with corners (Proposition 4, average case): several contacts plus a corner jump J_c 1{abs(s) <= L_s D} | `theorem2_multi`, corner bound `measure_abs_le_le`, `lintegral_cornerJump_le` | [Several.lean](ContactDrift/Several.lean) |
 
-**What the formal statements assume.** Theorems 1 and 2 and Propositions 1b, 3 and 3b are stated for the abstract recursion (A), (B), (S) of PROOF_1D.md Section 3, exactly as the hand proofs use it, with event steps a fixed set and margins arbitrary. Assumption (AC) is stated as a conditional law: the joint law of (incoming deviation, margin) is the deviation's law composed with a Markov kernel whose every measure has density at most p on [-M, M]. Means are lower Lebesgue integrals, so no integrability side conditions are added. Lemma 1 is proved only in the constant-acceleration model; the general smooth case is the cited discontinuity mapping. Proposition 1b is proved inside the abstract model: (A), (B), (S) alone cannot give a bound that vanishes with eps at a fixed spacing.
+**What the formal statements assume.** Theorems 1 and 2 and Propositions 1b, 3 and 3b are stated for the abstract recursion (A), (B), (S) of PROOF_1D.md Section 3, exactly as the hand proofs use it, with event steps a fixed set and margins arbitrary. Assumption (AC) is stated as a conditional law: the joint law of (incoming deviation, margin) is the deviation's law composed with a Markov kernel whose every measure has density at most p on [-M, M]. Means are lower Lebesgue integrals, so no integrability side conditions are added. Lemma 1 is proved only in the constant-acceleration model; the general smooth case is the cited discontinuity mapping. Proposition 1b is proved inside the abstract model: (A), (B), (S) alone cannot give a bound that vanishes with eps at a fixed spacing. The several-contact and corner theorems take the n-D event bound delta <= rhobar D + sum_i K_i G(m_i, D) + J_c 1{abs(s) <= L_s D} as a hypothesis (the classical many-degree-of-freedom grazing map and the corner jump are not derived), with one corner per event step, (AC) for each margin, and the same kind of conditional density bound for the corner's impact-time gap s.
 
-**Corrections found by the formalization** (Correction 3 in [LOG.md](LOG.md)):
+**Corrections found by the formalization** (Corrections 3 and 4 in [LOG.md](LOG.md)):
 
 - Theorem 1 states sup delta <= J = 2 rhobar A0 eps + K sqrt(2 A0 eps). Before the first event the deviation can reach (A0 - 1) eps, which exceeds J when rhobar and K are small. The Lean bound is max(J, A0 eps), which is what the hand proof's own last line says. Still order sqrt(eps).
 - Theorem 2 states E delta_t <= 2 (rhobar + K kappa) A0 eps. For the same reason the Lean bound is max(2 (rhobar + K kappa), 1) A0 eps. The two agree when rhobar + K kappa >= 1/2. Still order eps.
 - The key bound of Theorem 2 holds for every D > 0 from the single estimate G <= D / sqrt|m|; the hand proof's split into D <= M and D > M is not needed.
+- Proposition 4 bounds the mean corner jump by 2 p_s L_s J_c D, which holds only while L_s D stays inside the window where the gap's density is at most p_s. With that window [-S, S], the bound valid for every D is (2 p_s + 1/S) L_s J_c D (Correction 4 in [LOG.md](LOG.md)). Still linear in D.
 
 **Recheck.** With elan installed:
 
@@ -75,7 +78,7 @@ lake exe cache get
 lake env bash audit/verify.sh
 ```
 
-[audit/verify.sh](audit/verify.sh) scans the source for `sorry`, `admit` and `axiom`, compiles every module afresh with warnings as errors, checks that each of the 28 printed axiom lists is a subset of `propext`, `Classical.choice`, `Quot.sound`, and replays all 126 project declarations in the Lean kernel ([audit/Replay.lean](audit/Replay.lean)). The run of 2026-12-18 is in [audit/verified.txt](audit/verified.txt). [GitHub Actions](.github/workflows/verify.yml) reruns it on pushes to main and on pull requests. The replay uses the same Lean kernel, so it is a second check of the proof objects, not an independent human review.
+[audit/verify.sh](audit/verify.sh) scans the source for `sorry`, `admit` and `axiom`, compiles every module afresh with warnings as errors, checks that each of the 35 printed axiom lists is a subset of `propext`, `Classical.choice`, `Quot.sound`, and replays all 139 project declarations in the Lean kernel ([audit/Replay.lean](audit/Replay.lean)). The run of 2026-12-18 is in [audit/verified.txt](audit/verified.txt). [GitHub Actions](.github/workflows/verify.yml) reruns it on pushes to main and on pull requests. The replay uses the same Lean kernel, so it is a second check of the proof objects, not an independent human review.
 
 ## Repository layout
 

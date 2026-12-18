@@ -14,7 +14,7 @@ if grep -nE '\b(sorry|admit)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lea
     exit 1
 fi
 
-for unit in Basic SqrtBound Grazing WorstCase Average; do
+for unit in Basic SqrtBound Grazing WorstCase Average Several; do
     echo "Checking ContactDrift.$unit"
     lean -DwarningAsError=true -o "$work/ContactDrift/$unit.olean" "ContactDrift/$unit.lean"
 done
@@ -22,7 +22,7 @@ lean -DwarningAsError=true -o "$work/ContactDrift.olean" ContactDrift.lean | tee
 
 echo "Axiom check"
 n=$(grep -c "depends on axioms" "$work/check.log" || true)
-[ "$n" -ge 28 ] || { echo "FAIL: expected 28 axiom reports, got $n" >&2; exit 1; }
+[ "$n" -ge 35 ] || { echo "FAIL: expected 35 axiom reports, got $n" >&2; exit 1; }
 if grep -F "depends on axioms" "$work/check.log" \
     | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$"; then
     echo "FAIL: a theorem depends on a nonstandard axiom" >&2

@@ -1,6 +1,7 @@
 import ContactDrift.Grazing
 import ContactDrift.WorstCase
 import ContactDrift.Average
+import ContactDrift.Several
 
 /-!
 # Entry point
@@ -23,6 +24,8 @@ no project axioms).
 | Theorem 2, key bound | `lintegral_G_le_kappa` |
 | Theorem 2 | `theorem2` |
 | Corollary (imitation gap) | `imitation_gap` |
+| Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
+| Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
 -/
 
 open ContactDrift
@@ -43,6 +46,10 @@ open ContactDrift
 #check @lintegral_G_le_kappa
 #check @theorem2
 #check @imitation_gap
+#check @mean_envelope
+#check @theorem1_multi
+#check @measure_abs_le_le
+#check @theorem2_multi
 
 #print axioms ContactDrift.lemma2
 #print axioms ContactDrift.Grazing.xFree_tImpact
@@ -72,3 +79,10 @@ open ContactDrift
 #print axioms ContactDrift.lintegral_G_le_kappa
 #print axioms ContactDrift.theorem2
 #print axioms ContactDrift.imitation_gap
+#print axioms ContactDrift.lintegral_comp_kernel_le
+#print axioms ContactDrift.mean_envelope
+#print axioms ContactDrift.event_mean_single
+#print axioms ContactDrift.theorem1_multi
+#print axioms ContactDrift.measure_abs_le_le
+#print axioms ContactDrift.lintegral_cornerJump_le
+#print axioms ContactDrift.theorem2_multi

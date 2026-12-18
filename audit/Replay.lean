@@ -9,7 +9,7 @@ open Lean
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let modules := #[`ContactDrift.Basic, `ContactDrift.SqrtBound, `ContactDrift.Grazing,
-    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift]
+    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift.Several, `ContactDrift]
   let (first, _) ← readModuleData (← findOLean `ContactDrift.Basic)
   let mut env ← importModules first.imports {}
   if env.contains `ContactDrift.theorem1 then
@@ -30,7 +30,9 @@ def main : IO Unit := do
       `ContactDrift.theorem1, `ContactDrift.theorem1_sqrt, `ContactDrift.spacing_of_sqrt,
       `ContactDrift.prop1b, `ContactDrift.prop1b_not_vanishing, `ContactDrift.halving_lower,
       `ContactDrift.halving_upper, `ContactDrift.prop3b_nonpos, `ContactDrift.prop3b_pos,
-      `ContactDrift.lintegral_G_le_kappa, `ContactDrift.theorem2, `ContactDrift.imitation_gap] do
+      `ContactDrift.lintegral_G_le_kappa, `ContactDrift.theorem2, `ContactDrift.imitation_gap,
+      `ContactDrift.mean_envelope, `ContactDrift.theorem1_multi, `ContactDrift.measure_abs_le_le,
+      `ContactDrift.theorem2_multi] do
     unless env.contains name do
       throw (IO.userError s!"missing after replay: {name}")
   IO.println s!"Kernel replay complete: {total} declarations."

@@ -46,9 +46,10 @@ expert closed loop off impacts, including phases of persistent contact, with rat
        a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
        an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
 Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
-The recursion arguments are dimension-free and are the ones checked in Lean (theorem1, theorem2 in ../ContactDrift/);
-the n-D local bound itself is the cited many-DOF grazing map and is not formalized. Several constraints per step
-(K summed over constraints) and corners are not in the Lean files.
+The recursion arguments are dimension-free and are the ones checked in Lean. Given the n-D event bound as a
+hypothesis, Lean checks 1G with K summed over constraints (theorem1_multi) and 2G with several contacts and a corner
+term (theorem2_multi, ../ContactDrift/Several.lean). The n-D local bound itself is the cited many-DOF grazing map
+and is not formalized.
 
 ## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
 Where two constraints are hit in the same instant, the post-impact velocity depends on the order of the two
@@ -60,6 +61,9 @@ learner only if |s_j| <= L_s D_j. So:
   worst case: an O(1) jump, for any eps (no Holder bound at all);
   average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j,
   which is linear, so Theorem 2's recursion goes through with K kappa replaced by K kappa + 2 p_s L_s J_max.
+  [Correction 4, from the Lean check: 2 p_s L_s J_max D_j needs L_s D_j inside the window where the density bound
+  holds. With the density bound on [-S, S], the bound for every D_j is (2 p_s + 1/S) L_s J_max D_j. Lean:
+  measure_abs_le_le, theorem2_multi, assuming the corner jump bound J_max and one corner per event step.]
 Credit: this is the jump-discontinuity mechanism with anti-concentration of Block, Simchowitz & Tedrake
 (arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Checked by hand only, not in
 simulation. Corner models other than sequential Newton impacts (e.g. simultaneous impulse laws) are not covered.
