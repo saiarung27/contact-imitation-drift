@@ -46,6 +46,9 @@ expert closed loop off impacts, including phases of persistent contact, with rat
        a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
        an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
 Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
+The recursion arguments are dimension-free and are the ones checked in Lean (theorem1, theorem2 in ../ContactDrift/);
+the n-D local bound itself is the cited many-DOF grazing map and is not formalized. Several constraints per step
+(K summed over constraints) and corners are not in the Lean files.
 
 ## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
 Where two constraints are hit in the same instant, the post-impact velocity depends on the order of the two

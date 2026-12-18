@@ -2,7 +2,7 @@
 
 How far does an imitation-learned robot policy drift from its expert when the task involves contact (impacts with walls and objects)? This repository holds the problem statement, the prior-work clearance, proof drafts, three simulators and every result produced so far, with the corrections made along the way.
 
-**Status (2026-12-18): working research record, not a paper.** The proofs are hand-written drafts. They are not machine-checked and not peer reviewed. The simulations are toy models (1D walls and a 2D point peg in a chamfered hole) with a scripted expert and synthetic action error. Prior-work clearance was done by web search and Semantic Scholar only (no Google Scholar). Read [CLAIMS.md](CLAIMS.md) before quoting any result.
+**Status (2026-12-18): working research record, not a paper.** The 1D results built on the abstract deviation recursion (Lemma 2, Theorems 1 and 2, Propositions 1b, 3 and 3b, the imitation-gap corollary) and Lemma 1 in the constant-acceleration model are checked in Lean 4 ([Lean formalization](#lean-formalization)). The n-D, corner and chunking arguments are still hand-written drafts. Nothing here is peer reviewed. The simulations are toy models (1D walls and a 2D point peg in a chamfered hole) with a scripted expert and synthetic action error. Prior-work clearance was done by web search and Semantic Scholar only (no Google Scholar). Read [CLAIMS.md](CLAIMS.md) before quoting any result.
 
 ## The problem
 
@@ -36,20 +36,59 @@ The new part, as far as the clearance found, is the imitation-learning statement
 
 ### Open gaps, stated plainly
 
-- **Not machine-checked.** Installing Lean was blocked twice by the workspace safety check; no workaround was tried. Key algebra is checked with sympy and by simulating the abstract recursion.
+- **Only partly machine-checked.** Lean checks the abstract recursion results and Lemma 1 in the constant-acceleration model. Not checked in Lean: the general smooth and n-D grazing maps (cited, not derived), whether a physical task produces the adversarial margins of Proposition 1b (simulated only), the chunking constant, corners (Prop 4) and friction. The formalization corrected two constants (see below); no order in eps changed.
 - **Toy models.** 1D wall and a 2D point peg in a chamfered hole, scripted expert, Gaussian action error, not trained networks. The 2D model is close to the 1D one (diagonal controller, 5 degree chamfer couples the axes weakly), so it confirms the 1D results rather than adding new physics; a point peg cannot jam or wedge.
 - **Clearance is web-level.** No Google Scholar; Semantic Scholar citer sweep of arXiv 2301.11187 not done; arXiv 2611.19679 not read. Scoop risk is high: the posing groups say they expect the extension.
 - **Not covered:** general friction (2D cones, Painleve), peg orientation (jamming, wedging), a non-diagonal controller, lift-off from persistent contact, Zeno chatter, single wall under a lightly damped (ringing) controller (sign unresolved), checking assumption AC on real manipulation data.
+
+## Lean formalization
+
+Lean 4.19.0 with mathlib `v4.19.0` (commit `c44e0c8`), pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json), the same pins as [oeis-a403066](https://github.com/saiarung27/oeis-a403066). Source in [ContactDrift/](ContactDrift/); the entry point [ContactDrift.lean](ContactDrift.lean) prints every main statement and its axioms.
+
+| Hand proof ([PROOF_1D.md](proof/PROOF_1D.md)) | Lean theorem | File |
+|---|---|---|
+| Lemma 1: velocity and position jump at a grazing impact (constant acceleration), with the hybrid run checked against Newton's law and the wall | `Grazing.jump_v`, `Grazing.jump_x`, `Grazing.vHit_tImpact`, `Grazing.xHit_nonpos` | [Grazing.lean](ContactDrift/Grazing.lean) |
+| Theorem 1, lower bound: a graze is not Lipschitz | `Grazing.grazing_not_lipschitz`, `Grazing.outgoing_ge` | [Grazing.lean](ContactDrift/Grazing.lean) |
+| Lemma 1 + Lemma 2 give the square-root term of (B), with K = 2 (1+E) sqrt(2a) | `Grazing.event_bound` | [Grazing.lean](ContactDrift/Grazing.lean) |
+| Lemma 2 | `lemma2` | [SqrtBound.lean](ContactDrift/SqrtBound.lean) |
+| Theorem 1, upper bound, and its order sqrt(eps) | `theorem1`, `theorem1_sqrt` | [WorstCase.lean](ContactDrift/WorstCase.lean) |
+| Spacing condition of Theorem 1 (about log(1/eps)/(2 log(1/rho)) steps) | `spacing_of_log`, `spacing_of_sqrt`, `log_div_sqrt` | [WorstCase.lean](ContactDrift/WorstCase.lean) |
+| Proposition 1b: at a fixed spacing the worst case reaches an eps-independent level after about log2 log2(1/eps) events | `prop1b`, `prop1b_not_vanishing` | [WorstCase.lean](ContactDrift/WorstCase.lean) |
+| Proposition 3: close events halve the Holder exponent (lower and upper bound) | `halving_lower`, `halving_upper` | [WorstCase.lean](ContactDrift/WorstCase.lean) |
+| Proposition 3b: sign of the impact-to-next-margin coupling (one-step statement) | `prop3b_nonpos`, `prop3b_pos` | [WorstCase.lean](ContactDrift/WorstCase.lean) |
+| Theorem 2, key bound E[G(m, D) given D] <= kappa D | `integral_G_le`, `lintegral_G_le_kappa` | [Average.lean](ContactDrift/Average.lean) |
+| Theorem 2 | `theorem2` | [Average.lean](ContactDrift/Average.lean) |
+| Corollary: imitation gap O(T eps) | `imitation_gap` | [Average.lean](ContactDrift/Average.lean) |
+
+**What the formal statements assume.** Theorems 1 and 2 and Propositions 1b, 3 and 3b are stated for the abstract recursion (A), (B), (S) of PROOF_1D.md Section 3, exactly as the hand proofs use it, with event steps a fixed set and margins arbitrary. Assumption (AC) is stated as a conditional law: the joint law of (incoming deviation, margin) is the deviation's law composed with a Markov kernel whose every measure has density at most p on [-M, M]. Means are lower Lebesgue integrals, so no integrability side conditions are added. Lemma 1 is proved only in the constant-acceleration model; the general smooth case is the cited discontinuity mapping. Proposition 1b is proved inside the abstract model: (A), (B), (S) alone cannot give a bound that vanishes with eps at a fixed spacing.
+
+**Corrections found by the formalization** (Correction 3 in [LOG.md](LOG.md)):
+
+- Theorem 1 states sup delta <= J = 2 rhobar A0 eps + K sqrt(2 A0 eps). Before the first event the deviation can reach (A0 - 1) eps, which exceeds J when rhobar and K are small. The Lean bound is max(J, A0 eps), which is what the hand proof's own last line says. Still order sqrt(eps).
+- Theorem 2 states E delta_t <= 2 (rhobar + K kappa) A0 eps. For the same reason the Lean bound is max(2 (rhobar + K kappa), 1) A0 eps. The two agree when rhobar + K kappa >= 1/2. Still order eps.
+- The key bound of Theorem 2 holds for every D > 0 from the single estimate G <= D / sqrt|m|; the hand proof's split into D <= M and D > M is not needed.
+
+**Recheck.** With elan installed:
+
+```
+lake exe cache get
+lake env bash audit/verify.sh
+```
+
+[audit/verify.sh](audit/verify.sh) scans the source for `sorry`, `admit` and `axiom`, compiles every module afresh with warnings as errors, checks that each of the 28 printed axiom lists is a subset of `propext`, `Classical.choice`, `Quot.sound`, and replays all 126 project declarations in the Lean kernel ([audit/Replay.lean](audit/Replay.lean)). The run of 2026-12-18 is in [audit/verified.txt](audit/verified.txt). [GitHub Actions](.github/workflows/verify.yml) reruns it on pushes to main and on pull requests. The replay uses the same Lean kernel, so it is a second check of the proof objects, not an independent human review.
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
 | [PROBLEM.md](PROBLEM.md) | Problem statement, sources, setting |
+| [ContactDrift/](ContactDrift/), [ContactDrift.lean](ContactDrift.lean) | Lean 4 formalization (see [Lean formalization](#lean-formalization)) |
+| [audit/](audit/) | Lean audit: `verify.sh`, kernel replay, run log |
+| `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Pinned Lean 4.19.0 and mathlib |
 | [CLEARANCE.md](CLEARANCE.md) | Prior-work ledger: dates, queries, sources, verdicts, unchecked items |
 | [CLAIMS.md](CLAIMS.md) | Claim-to-evidence map with status of each result |
 | [LOG.md](LOG.md) | Dated research log, including corrections |
-| [proof/PROOF_1D.md](proof/PROOF_1D.md) | 1D theorems and proofs (Lemmas 1-2, Theorems 1-2, Props 1b, 3, 3b, chunking) |
+| [proof/PROOF_1D.md](proof/PROOF_1D.md) | 1D theorems and hand proofs (Lemmas 1-2, Theorems 1-2, Props 1b, 3, 3b, chunking); Lean versions in `ContactDrift/` |
 | [proof/PROOF_GENERAL.md](proof/PROOF_GENERAL.md) | n-D, several contacts, corners (Prop 4), friction check |
 | `proof/*.py`, `*.log` | Symbolic and recursion checks |
 | [sim/](sim/RESULTS.md) | First toy simulator (fixed-step contact, BC with a random-feature learner) |
@@ -70,6 +109,8 @@ python3 -m pytest -q            # about 5 s
 scripts/reproduce.sh quick      # proof checks, sim3 self-tests and tests, under 15 s
 scripts/reproduce.sh full       # every simulator run, writes outputs into a scratch copy and diffs them
 ```
+
+On 2026-12-18 in a second workspace (numpy 2.5.3, Python 3.13.18) pytest passed, but `reproduce.sh quick` stopped at the sim3 self-test diff: the saved log has tangential velocity `0.7` and this machine prints `0.6999999999999998`. That is a last-digit floating-point difference in a text comparison, not a change in the physics. It is not fixed yet. CI runs the Lean audit only.
 
 On 2026-12-18 these saved outputs were regenerated from a clean copy and matched exactly (all runs are seeded): `proof/tighten_checks.log`, every `sim/*.json`, and `sim2/{e1,e2,e3,margin_map,friction_map}.json`. The printed numbers of `symbolic_checks.py`, `recursion_check.py` and `sim2/lemma1_check.py` match those quoted in the proofs. `sim/run1.json` was produced with `python3 contact_bc.py 3` (3 seeds), not the default 5. The 1D closely spaced contact runs (`sim2/close_*`, `two_walls`, `coupling_crosscheck`) were copied as produced and not rerun for this snapshot. The 2D peg-in-hole outputs (`sim3/peg2d_selftest.log`, `peg2d_coupling.json` and `.log`, `peg2d_close.json`) were rerun from a clean copy and matched exactly; `peg2d_close.log` matched except the run times it prints.
 

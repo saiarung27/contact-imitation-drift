@@ -1,0 +1,36 @@
+import Lean
+import Lean.Replay
+
+/-! Resubmit every project declaration to the Lean kernel, starting from the third-party
+imports of the first module. No project theorem is in the initial environment. Adapted from
+oeis-a403066 `audit/Replay.lean`. -/
+open Lean
+
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let modules := #[`ContactDrift.Basic, `ContactDrift.SqrtBound, `ContactDrift.Grazing,
+    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift]
+  let (first, _) ← readModuleData (← findOLean `ContactDrift.Basic)
+  let mut env ← importModules first.imports {}
+  if env.contains `ContactDrift.theorem1 then
+    throw (IO.userError "target already imported")
+  let mut total := 0
+  for mod in modules do
+    let (data, _) ← readModuleData (← findOLean mod)
+    let mut defs : Std.HashMap Name ConstantInfo := {}
+    for c in data.constants do
+      if !c.isPartial && !c.isUnsafe then
+        if c.isAxiom then throw (IO.userError s!"local axiom: {c.name}")
+        defs := defs.insert c.name c
+    env ← Environment.replay defs env
+    total := total + defs.size
+    IO.println s!"Kernel replay: {mod} / {defs.size} declarations"
+  for name in #[`ContactDrift.lemma2, `ContactDrift.Grazing.jump_v, `ContactDrift.Grazing.jump_x,
+      `ContactDrift.Grazing.grazing_not_lipschitz, `ContactDrift.Grazing.event_bound,
+      `ContactDrift.theorem1, `ContactDrift.theorem1_sqrt, `ContactDrift.spacing_of_sqrt,
+      `ContactDrift.prop1b, `ContactDrift.prop1b_not_vanishing, `ContactDrift.halving_lower,
+      `ContactDrift.halving_upper, `ContactDrift.prop3b_nonpos, `ContactDrift.prop3b_pos,
+      `ContactDrift.lintegral_G_le_kappa, `ContactDrift.theorem2, `ContactDrift.imitation_gap] do
+    unless env.contains name do
+      throw (IO.userError s!"missing after replay: {name}")
+  IO.println s!"Kernel replay complete: {total} declarations."

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Run from the repository root with "lake env bash audit/verify.sh".
+# Adapted from oeis-a403066 audit/verify.sh.
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/ContactDrift"
+export LEAN_PATH="$work:${LEAN_PATH:-}"
+lean --version
+
+echo "Source scan: no sorry, admit or axiom declarations"
+if grep -nE '\b(sorry|admit)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lean; then
+    echo "FAIL: found sorry, admit or axiom" >&2
+    exit 1
+fi
+
+for unit in Basic SqrtBound Grazing WorstCase Average; do
+    echo "Checking ContactDrift.$unit"
+    lean -DwarningAsError=true -o "$work/ContactDrift/$unit.olean" "ContactDrift/$unit.lean"
+done
+lean -DwarningAsError=true -o "$work/ContactDrift.olean" ContactDrift.lean | tee "$work/check.log"
+
+echo "Axiom check"
+n=$(grep -c "depends on axioms" "$work/check.log" || true)
+[ "$n" -ge 28 ] || { echo "FAIL: expected 28 axiom reports, got $n" >&2; exit 1; }
+if grep -F "depends on axioms" "$work/check.log" \
+    | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$"; then
+    echo "FAIL: a theorem depends on a nonstandard axiom" >&2
+    exit 1
+fi
+if grep -F "sorryAx" "$work/check.log"; then
+    echo "FAIL: sorryAx" >&2
+    exit 1
+fi
+echo "All $n axiom reports use only propext, Classical.choice, Quot.sound."
+
+lean --run audit/Replay.lean
