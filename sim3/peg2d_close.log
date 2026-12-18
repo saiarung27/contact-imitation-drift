@@ -1,0 +1,60 @@
+both walls, E=0.0, spacing 0.5s  (amps [ 1.319 -1.407  1.397 -1.394  1.391], max free violation 2.0e-16, expert vs free 6.5e-03, 10s)
+   exact grazes: exponent of max dev per tap : 0.501 0.252 0.128 0.068 0.038
+   exact grazes: max dev/eps at eps=1e-8     : 2.99e+03 1.18e+05 7.68e+05 1.95e+06 2.74e+06
+   +-2% margins: exponent of mean dev per tap: 1.004 1.011 1.045 1.049 1.132
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.48 0.62 0.96 0.92 1.11 / 0.46 0.56 0.59 0.59 0.60
+both walls, E=0.0, spacing 1.0s  (amps [ 1.159 -1.175  1.169 -1.164  1.159], max free violation 1.6e-16, expert vs free 1.3e-03, 16s)
+   exact grazes: exponent of max dev per tap : 0.504 0.282 0.153 0.083 0.036
+   exact grazes: max dev/eps at eps=1e-8     : 934 1.77e+04 7.38e+04 1.23e+05 1.31e+05
+   +-2% margins: exponent of mean dev per tap: 1.028 1.018 1.010 1.009 1.013
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.54 0.46 0.43 0.44 0.45 / 0.39 0.39 0.40 0.40 0.40
+both walls, E=0.0, spacing 4.0s  (amps [ 1.008 -0.99   0.973 -0.955  0.937], max free violation 9.0e-17, expert vs free 6.5e-10, 53s)
+   exact grazes: exponent of max dev per tap : 0.509 0.511 0.504 0.512 0.511
+   exact grazes: max dev/eps at eps=1e-8     : 267 244 244 249 245
+   +-2% margins: exponent of mean dev per tap: 1.002 1.004 1.003 1.003 1.010
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.46 0.47 0.47 0.46 0.48 / 0.46 0.46 0.46 0.46 0.46
+both walls, E=0.5, spacing 0.5s  (amps [ 1.319 -1.407  1.397 -1.394  1.391], max free violation 2.0e-16, expert vs free 1.4e-02, 10s)
+   exact grazes: exponent of max dev per tap : 0.502 0.255 0.137 0.077 0.048
+   exact grazes: max dev/eps at eps=1e-8     : 4.48e+03 2.17e+05 1.54e+06 4.24e+06 6.63e+06
+   +-2% margins: exponent of mean dev per tap: 1.004 1.003 1.020 1.022 1.052
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.63 0.86 1.08 1.24 1.72 / 0.60 0.84 0.97 1.06 1.10
+both walls, E=0.5, spacing 1.0s  (amps [ 1.159 -1.175  1.169 -1.164  1.159], max free violation 1.6e-16, expert vs free 2.9e-03, 16s)
+   exact grazes: exponent of max dev per tap : 0.505 0.276 0.123 0.031 0.000
+   exact grazes: max dev/eps at eps=1e-8     : 1.4e+03 3.26e+04 1.51e+05 2.69e+05 2.91e+05
+   +-2% margins: exponent of mean dev per tap: 1.035 1.023 1.013 1.017 1.008
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.68 0.56 0.53 0.53 0.50 / 0.45 0.45 0.46 0.45 0.46
+both walls, E=0.5, spacing 4.0s  (amps [ 1.008 -0.99   0.973 -0.955  0.937], max free violation 9.0e-17, expert vs free 8.5e-10, 55s)
+   exact grazes: exponent of max dev per tap : 0.513 0.513 0.510 0.515 0.515
+   exact grazes: max dev/eps at eps=1e-8     : 401 366 366 373 368
+   +-2% margins: exponent of mean dev per tap: 1.021 1.022 1.021 1.032 1.030
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.55 0.58 0.60 0.60 0.61 / 0.48 0.50 0.49 0.50 0.50
+one walls, E=0.0, spacing 0.5s  (amps [1.319 1.223 1.214 1.21  1.208], max free violation 3.7e-16, expert vs free 9.3e-09, 11s)
+   exact grazes: exponent of max dev per tap : 0.501 0.498 0.502 0.502 0.514
+   exact grazes: max dev/eps at eps=1e-8     : 2.99e+03 3.23e+03 2.95e+03 3.13e+03 2.49e+03
+   +-2% margins: exponent of mean dev per tap: 1.004 1.007 1.007 1.006 1.010
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.48 0.58 0.60 0.59 0.60 / 0.46 0.53 0.57 0.57 0.57
+one walls, E=0.0, spacing 1.0s  (amps [1.159 1.132 1.127 1.122 1.117], max free violation 7.1e-17, expert vs free 3.9e-10, 15s)
+   exact grazes: exponent of max dev per tap : 0.504 0.504 0.512 0.505 0.505
+   exact grazes: max dev/eps at eps=1e-8     : 934 1.05e+03 878 1.29e+03 1.13e+03
+   +-2% margins: exponent of mean dev per tap: 1.028 1.009 1.008 1.024 1.008
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.54 0.43 0.44 0.52 0.44 / 0.39 0.40 0.40 0.40 0.40
+one walls, E=0.0, spacing 4.0s  (amps [1.008 0.99  0.973 0.955 0.937], max free violation 7.5e-17, expert vs free 3.6e-10, 51s)
+   exact grazes: exponent of max dev per tap : 0.509 0.512 0.504 0.506 0.511
+   exact grazes: max dev/eps at eps=1e-8     : 267 265 244 264 246
+   +-2% margins: exponent of mean dev per tap: 1.002 1.003 1.002 1.003 1.004
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.46 0.46 0.47 0.48 0.48 / 0.46 0.46 0.46 0.46 0.46
+one walls, E=0.5, spacing 0.5s  (amps [1.319 1.223 1.214 1.21  1.208], max free violation 3.7e-16, expert vs free 1.4e-08, 10s)
+   exact grazes: exponent of max dev per tap : 0.502 0.498 0.502 0.507 0.514
+   exact grazes: max dev/eps at eps=1e-8     : 4.48e+03 4.85e+03 4.43e+03 4.69e+03 3.74e+03
+   +-2% margins: exponent of mean dev per tap: 1.004 1.005 1.036 1.038 1.041
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.63 0.75 1.15 1.20 1.25 / 0.60 0.71 0.81 0.82 0.81
+one walls, E=0.5, spacing 1.0s  (amps [1.159 1.132 1.127 1.122 1.117], max free violation 7.1e-17, expert vs free 5.8e-10, 18s)
+   exact grazes: exponent of max dev per tap : 0.505 0.505 0.512 0.507 0.507
+   exact grazes: max dev/eps at eps=1e-8     : 1.4e+03 1.57e+03 1.32e+03 1.93e+03 1.69e+03
+   +-2% margins: exponent of mean dev per tap: 1.035 1.020 1.013 1.029 1.012
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.68 0.54 0.53 0.64 0.52 / 0.45 0.46 0.46 0.46 0.46
+one walls, E=0.5, spacing 4.0s  (amps [1.008 0.99  0.973 0.955 0.937], max free violation 7.5e-17, expert vs free 5.0e-10, 53s)
+   exact grazes: exponent of max dev per tap : 0.513 0.515 0.510 0.512 0.515
+   exact grazes: max dev/eps at eps=1e-8     : 401 398 367 396 369
+   +-2% margins: exponent of mean dev per tap: 1.021 1.020 1.029 1.025 1.034
+   +-2% margins: mean dev/eps at 1e-4 / 1e-8 : 0.55 0.57 0.62 0.59 0.59 / 0.48 0.50 0.49 0.50 0.49

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce the checks and experiments.
 #   scripts/reproduce.sh quick   proof checks + tests (seconds)
-#   scripts/reproduce.sh full    also reruns every simulator in a scratch copy and diffs against saved outputs (~5 min on 4 cores)
+#   scripts/reproduce.sh full    also reruns every simulator in a scratch copy and diffs against saved outputs (~10 min on 4 cores)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-quick}"
@@ -9,12 +9,16 @@ cd "$ROOT"
 echo "== proof checks"
 (cd proof && python3 symbolic_checks.py && python3 recursion_check.py)
 (cd proof && python3 tighten_checks.py | diff - tighten_checks.log && echo "tighten_checks.log reproduced")
+echo "== sim3 self-tests"
+SELF="$(mktemp -d)"; cp sim3/*.py "$SELF/"
+(cd "$SELF" && python3 peg2d_selftest.py | diff - "$ROOT/sim3/peg2d_selftest.log" && echo "sim3/peg2d_selftest.log reproduced")
+rm -r "$SELF"
 echo "== tests"
 python3 -m pytest -q
 [ "$MODE" = "full" ] || exit 0
 
 SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
-cp -r sim sim2 "$SCR/"
+cp -r sim sim2 sim3 "$SCR/"
 same() {  # compare JSON payloads, ignoring any text printed before the first '{'
   python3 - "$1" "$2" <<'PY'
 import json, sys
@@ -37,4 +41,9 @@ python3 experiments.py e1 > e1.out & python3 experiments.py e2 > e2.out & python
 for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
 python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
 python3 lemma1_check.py
-echo "Close-contact scripts (close_*.py, two_walls.py, coupling_crosscheck.py) are not rerun here; run them in $SCR/sim2 if needed."
+echo "== sim3 (2D peg-in-hole)"
+cd "$SCR/sim3"
+python3 peg2d_coupling.py > coupling.out & python3 peg2d_close.py > close.out & wait
+same peg2d_coupling.json "$ROOT/sim3/peg2d_coupling.json"
+same peg2d_close.json "$ROOT/sim3/peg2d_close.json"
+echo "1D close-contact scripts (close_*.py, two_walls.py, coupling_crosscheck.py) are not rerun here; run them in $SCR/sim2 if needed."

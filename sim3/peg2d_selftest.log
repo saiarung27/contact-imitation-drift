@@ -1,0 +1,12 @@
+1. free step max error: 0.0 0.0
+2. impact: [ True False]  normal v after: -1.0000000000000004 (expect -1.0)  tangential: 0.6999999999999998 (expect 0.7)
+4a. tuned amp [1.15877955]  free violation [7.96888597e-18]
+4b. expert with walls vs free run, max |diff|: 5.825482318755348e-10  expert impacts: True
+3. offset 1e-10: overshoot h 9.90e-11  max position change vs free 2.05e-06  ratio/sqrt(h) 0.207
+3. offset 1e-09: overshoot h 9.90e-10  max position change vs free 6.50e-06  ratio/sqrt(h) 0.207
+3. offset 1e-08: overshoot h 9.90e-09  max position change vs free 2.06e-05  ratio/sqrt(h) 0.207
+3. offset 1e-07: overshoot h 9.90e-08  max position change vs free 6.52e-05  ratio/sqrt(h) 0.207
+3. offset 1e-06: overshoot h 9.90e-07  max position change vs free 2.08e-04  ratio/sqrt(h) 0.209
+3. offset 1e-05: overshoot h 9.90e-06  max position change vs free 6.73e-04  ratio/sqrt(h) 0.214
+3. offset 1e-04: overshoot h 9.90e-05  max position change vs free 2.31e-03  ratio/sqrt(h) 0.232
+3. fitted exponent: 0.506635360842261

@@ -70,6 +70,27 @@ no square-root effect: the map behaves Lipschitz. The same sweep for the wall gr
 is one simple case; two-dimensional friction cones, stick-slip with direction changes, and Painleve cases are
 untested, and this is a numerical observation, not a proof.
 
+## 2D chamfered hole: numerical check, Dec 18
+
+sim3/peg2d.py: point peg descending at constant speed into a hole with two chamfered walls (5 degrees), PD tracking of
+lateral taps, exact event times (quadratic gap per substep), Newton impacts along the wall normal, resting/sliding rule.
+Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, square-root law with fitted exponent 0.507.
+- Bug found and fixed before any result was used: v1 (kept as peg2d_v1_buggy.py) could, from rounding of the normal velocity
+  after an impact (-1e-17 instead of 0), report a false hit at the end of a substep and snap the run back onto the wall.
+  That made the average deviation independent of the noise level. The fix handles a run on the wall by its slope.
+- Coupling (sim3/peg2d_coupling.py): tap 2's overshoot per unit tap-1 deviation is +0.215 (0.5 s) and +0.031 (1.0 s) when
+  the taps alternate between the two walls, -0.226 and -0.032 when they hit the same wall, about 0 at 4 s; the same for
+  E = 0 and 0.5 and linear over offsets 1e-8 to 1e-4. Sign pattern of Proposition 3b confirmed; magnitudes match the
+  1D runs because this controller is diagonal and the 5 degree tilt couples the axes only weakly.
+- Exact grazes (sim3/peg2d_close.py): alternating walls, exponent per tap 0.50, 0.25, 0.13, 0.07, 0.04 (0.5 s, E=0) and
+  0.50, 0.28, 0.15, 0.08, 0.04 (1.0 s, E=0); E=0.5 similar. Same wall: 0.50 to 0.51 on every tap. 4 s spacing: 0.50-0.51.
+- Caveat: with alternating walls at 0.5 s and 1.0 s, rounding error in the expert's tuned grazes (about 1e-16) itself grows
+  tap by tap (expert run with walls minus free run: 5e-9, 2e-5, 8e-4, 7e-3 at 0.5 s), so the later "exact grazes" are slightly
+  past grazing. This is the chaining effect acting on rounding error. Single-wall experts stay within 1e-8.
+- Average case (tap amplitudes spread +-2%): mean deviation exponent 1.00 to 1.13 in every setup; mean dev/eps 0.4 to 1.7.
+- Not covered by this check: friction at the walls, peg orientation (a point peg has no jamming or wedging), a
+  non-diagonal controller.
+
 ## Explicitly not covered (open)
 - Friction in general (2D friction cones, direction changes, Painleve paradoxes): no theorem. One 1D
   stick-slip case was checked numerically and looks Lipschitz (above).

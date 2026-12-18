@@ -130,3 +130,10 @@ Gaps: Semantic Scholar/OpenAlex APIs blocked from shell (citer sweep of 2301.111
 - New Prop 3b: close events chain iff the impact-to-next-margin coupling is positive (aligned). Proof sketch is one line (sqrt monotone); the condition is the new content.
 - Unresolved: single wall with a lightly damped (ringing) controller; one coupling measurement positive, but tuning failed and a noisy check showed no chaining. Not claimed.
 - Clearance for Prop 3b (two web searches, Dec 18): dynamics side related: propagation of the sqrt term through later iterates, which vanishes at resonance (Simpson & Ghosh arXiv 2602.22797, Feb 2026; Ghosh & Simpson arXiv 2510.16218). Credited. No imitation/learning result with this sign condition found (GrOMP arXiv 2512.03347 and a BC connector study arXiv 2602.22100 are empirical/standard bounds). No Google Scholar.
+
+## Pass 11: 2D chamfered peg-in-hole (Dec 18, 2026, ~16:30 UTC)
+- Coordinator relay (14:59 UTC): build the 2D peg-in-hole simulation without waiting. Built sim3/peg2d.py (exact events, self-tested).
+- Simulator bug found in v1 (false end-of-substep hit from rounding after an impact, snapping runs onto the wall; average became noise-independent). Fixed; v1 kept as peg2d_v1_buggy.py; no v1 numbers used.
+- Results: Prop 3b sign pattern holds in 2D (coupling +0.215/+0.031 alternating walls, -0.226/-0.032 same wall, at 0.5/1.0 s). Exact grazes: exponent halves per tap with alternating walls, stays 0.5 with one wall or 4 s spacing. Averages linear everywhere.
+- Honest limit: with a diagonal controller and 5 deg chamfer, the 2D model is nearly the 1D lateral model; it adds a check, not new physics. Point peg: no jamming/wedging, no friction.
+- No new prior-work search this pass (same claim as pass 10).
