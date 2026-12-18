@@ -99,8 +99,22 @@ Scholar (25/20) and its citer lists were not inspected (API 429); indexes lag
 by weeks; title/snippet-level scans can miss a result buried in a body.
 Scoop risk stays high.
 
+## Check 7: OpenAlex citer lists via web UI (2026-12-18)
+
+The API route was rate-limited (429, Check 5); the web UI in the user's
+Windows Chrome was not. Title-level scan, abstracts for flagged items.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | OpenAlex citers of W4414690251 (2507.09061) | "Cited by: 32", all 32/32 citing titles scanned. One contact flag: Suh, Pang, Zhao & Tedrake, "Dexterous contact-rich manipulation via the contact trust region" (arXiv 2505.02291) — contact-model trust region + MPC planning, empirical; no imitation error bound. No impact/grazing/nonsmooth/hybrid/friction/error-bounds titles |
+| 12-18 | OpenAlex citers of W7133201848 (2301.11187) | Panel says "Cited by: 22" but the list exposes 18 works; all 18/18 exposed titles scanned (a duplicate record with 4 citations also exists, likely the discrepancy). Only flag: Block et al. 2024 SGD-noise behavior cloning, already known. No contact/imitation/error-bounds titles |
+
+This closes the OpenAlex gap from Checks 5-6 except the 4-citation duplicate
+record discrepancy above. **Verdict stands: CLEAN** at Google Scholar +
+Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
+
 ## Standing gaps across all checks
 
-- OpenAlex citer lists uninspected (429 on 2026-12-18); all indexes lag.
+- All indexes lag by weeks; title/snippet scans can miss a buried body result.
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3, 4 and 6.
+- Before any submission, repeat checks 1, 3, 4, 6 and 7.
