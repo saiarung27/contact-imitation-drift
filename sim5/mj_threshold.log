@@ -1,0 +1,4 @@
+k=1e+08 b=0: zero-force threshold 1.8807e-07, a/k 1.8822e-07, ratio 0.9992
+k=1e+06 b=0: zero-force threshold 1.3578e-05, a/k 1.8822e-05, ratio 0.7214
+k=10000 b=0: zero-force threshold 1.1623e-03, a/k 1.8822e-03, ratio 0.6175
+k=1e+06 b=200: zero-force threshold 1.1851e-05, a/k 1.8822e-05, ratio 0.6296

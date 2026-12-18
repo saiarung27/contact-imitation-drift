@@ -1,0 +1,36 @@
+all windows: 88 windows
+   eps           1e-06    3e-06    1e-05    3e-05    1e-04    3e-04    1e-03    3e-03    1e-02
+   mean D/eps       11.8     6.19      4.2     2.53     2.21     1.08    0.562    0.278    0.108
+   median D/eps   0.0398   0.0375   0.0758    0.512    0.459    0.208   0.0812   0.0525   0.0433
+   max D/eps         225       81      148     46.8     47.8     19.9     10.8     3.29     0.97
+   share D/eps>1    0.182    0.295    0.386    0.398    0.193    0.159   0.0795   0.0682        0
+   slope of mean D    vs eps: all eps 0.52, eps >= 1e-4 0.36
+   slope of median D  vs eps: all eps 1.01, eps >= 1e-4 0.47
+   slope of max D     vs eps: all eps 0.46, eps >= 1e-4 0.17
+windows where nut-peg contact changes: 77 windows
+   eps           1e-06    3e-06    1e-05    3e-05    1e-04    3e-04    1e-03    3e-03    1e-02
+   mean D/eps       12.5     6.53     4.59     2.82     2.49      1.2    0.602    0.298    0.109
+   median D/eps   0.0395   0.0362   0.0686    0.882    0.605    0.241   0.0853   0.0538   0.0475
+   max D/eps         225       81      148     46.8     47.8     19.9     10.8     3.29     0.97
+   share D/eps>1    0.156    0.273    0.351    0.429    0.221    0.169   0.0779   0.0779        0
+   slope of mean D    vs eps: all eps 0.52, eps >= 1e-4 0.33
+   slope of median D  vs eps: all eps 1.02, eps >= 1e-4 0.43
+   slope of max D     vs eps: all eps 0.46, eps >= 1e-4 0.17
+windows with no nut-peg contact change: 11 windows
+   eps           1e-06    3e-06    1e-05    3e-05    1e-04    3e-04    1e-03    3e-03    1e-02
+   mean D/eps       6.83     3.78     1.41    0.493    0.205    0.275    0.285    0.134    0.108
+   median D/eps   0.0417   0.0509     1.48    0.442    0.162   0.0709   0.0415    0.042   0.0411
+   max D/eps        24.7     13.9     3.51     1.25    0.482     2.31     1.64    0.565    0.309
+   share D/eps>1    0.364    0.455    0.636    0.182        0   0.0909   0.0909        0        0
+   slope of mean D    vs eps: all eps 0.56, eps >= 1e-4 0.83
+   slope of median D  vs eps: all eps 0.86, eps >= 1e-4 0.72
+   slope of max D     vs eps: all eps 0.59, eps >= 1e-4 0.80
+windows starting 0-6 steps before first nut-peg contact: 44 windows
+   eps           1e-06    3e-06    1e-05    3e-05    1e-04    3e-04    1e-03    3e-03    1e-02
+   mean D/eps       11.2     7.57     3.72     2.53     2.42     1.32    0.586    0.352    0.121
+   median D/eps   0.0359   0.0433    0.394     1.25    0.624    0.212   0.0824   0.0506   0.0455
+   max D/eps         119       81     38.4     15.1     41.2     19.9     10.8     3.29     0.97
+   share D/eps>1    0.205    0.341    0.364    0.523    0.273    0.159   0.0455   0.0909        0
+   slope of mean D    vs eps: all eps 0.54, eps >= 1e-4 0.36
+   slope of median D  vs eps: all eps 0.95, eps >= 1e-4 0.42
+   slope of max D     vs eps: all eps 0.55, eps >= 1e-4 0.19

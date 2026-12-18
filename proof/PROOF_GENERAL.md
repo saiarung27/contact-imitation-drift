@@ -91,6 +91,42 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Not covered by this check: friction at the walls, peg orientation (a point peg has no jamming or wedging), a
   non-diagonal controller.
 
+## Rigid peg with friction and tilt; real engines; a learned policy (numerical, Dec 18)
+- Rigid tilting peg, Coulomb friction mu in {0, 0.3}, restitution E in {0, 0.5} (sim4/rigidpeg.py, exact events,
+  self-tested): the same pattern as 1D and 2D in all 24 configurations. Friction and tilt changed nothing measurable.
+  Caveat: the tuned expert never tilts, so tilt is only excited by the learner's own error.
+- Compliant contact (an engine's model, not a rigid wall). Let a = acceleration away from the wall at the free apex,
+  k = contact stiffness per unit mass, h = how far the free apex would pass the wall.
+  Drake (Hunt-Crossley point contact): D ~ c k h^(3/2) for h << a/k (c = 0.022 in the test tap; mechanism: impulse
+  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), D ~ sqrt(h) for h >> a/k.
+  MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
+  because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
+  D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's. So MuJoCo ~ Drake shifted by a/k.
+  Consequence for Theorem 1G: in a compliant engine the worst-case gain D/eps peaks near eps ~ a/k at about
+  sqrt(k/a) and falls off below it. The square-root law is the large-margin limit, not removed.
+- Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
+  size eps near nut-peg contact. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
+  from the solver stopping early (D/eps 560 at eps 1e-6 in one window; 0.04 with tight settings). With tight
+  settings: below ~1e-6 the typical window is linear (gain ~0.04, one window checked linear down to 1e-12);
+  between ~1e-6 and ~1e-4 jump events of ~10-100 um appear in 20-45% of windows nearly independently of eps, also in
+  windows with only grasp contacts. Slopes vs eps: median ~0.9-1.0 (linear), mean ~0.4, max ~0.2-0.3. The worst case
+  is worse than sqrt and the mean is not linear: consistent with chained, densely spaced events (Prop 1b/3, where
+  the spacing assumption of Theorems 1G/2G fails), but the mechanism of each jump was not isolated.
+
+## Tight slot with jamming: numerical check, Dec 18
+
+MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1.0 (the only tested value that jams),
+tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were discontinuous here; sim8/RESULTS.md item 2).
+Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
+- Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5..1e-2; each flip moves the peg by about
+  0.78, so the worst case is O(1) (exponent 0) for eps >= 1e-4. The flip zone is about linear in eps per boundary, so
+  the flips add an O(eps) term to the mean, as for any bounded jump across a boundary crossed with bounded density.
+- Rattling: about 2% of runs bounce between the walls about 20 times after a near-jam; the linear gain grows about 3x per
+  bounce, to 1e8..1e11, so the deviation saturates at the clearance scale for eps above about 1e-13. The mean is
+  therefore linear only for eps below about 1e-13. This is allowed by Theorem 2G (its constant grows with the number of
+  events) but makes it useless in practice when bounces are many.
+- The interleaved jam/insert bands near the boundary move with time step and contact softness: not converged.
+
 ## Explicitly not covered (open)
 - Friction in general (2D friction cones, direction changes, Painleve paradoxes): no theorem. One 1D
   stick-slip case was checked numerically and looks Lipschitz (above).
@@ -101,3 +137,10 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   simulator's heavier tail for E = 0.5 is consistent with this. Open.
 - Checking the margin-density assumption on real manipulation data. Open, and the most important empirical
   question for whether 2G applies to real robots.
+- Which contact event produces each jump in the robosuite runs (grasp slip, nut-peg onset, contact-point changes);
+  the multiccd flag did not remove the one jump examined. Open.
+- A diffusion policy: the small one trained here (MLP denoiser, CPU) missed the grasp every time, so no drift data.
+- Rattling (repeated full impacts in a tight slot): sensitivity grows exponentially in the number of bounces. No bound
+  on the bounce count or the growth factor is claimed. Open.
+- Jamming boundaries in a rigid Coulomb model (two-point contact with self-locking geometry is non-unique): not treated;
+  the MuJoCo check uses compliant contact. Open.

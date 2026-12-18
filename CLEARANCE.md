@@ -49,6 +49,26 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 **Verdict: CLEAN (quick check).** Unchecked: Google Scholar.
 
+## Check 5: drift scaling with error size near contact in real engines and with a learned policy (before sim5 to sim7)
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Web searches on imitation-policy drift near contact in simulators and with learned policies | Nobody found measuring how drift scales with error size near grazing contact in a real engine or with a learned policy |
+| 12-18 | Goyal arXiv 2610.01626 | Per-state amplification in action chunking over 12 tasks; no contact analysis, no scaling in error size. Related; **credited** |
+| 12-18 | Lazzati et al. arXiv 2608.02547; Seo arXiv 2604.14484; Park & Levine arXiv 2610.07056 | Smooth dynamics assumed; BC under PD control, linear, contact named as future work; OCBench, contact not analyzed. Related |
+| 12-18 | Ma, Ing, Banerjee, Wiercigroch & Pavlovskaia (2008), soft-impact normal forms | Exponents 1/2 and 3/2 for soft impacts: the mechanism behind the Drake and MuJoCo results. **Credited** |
+
+**Verdict: CLEAN (web level).** The solver-floor observation in default robosuite is likely known to MuJoCo experts in general form; not claimed as new. Unchecked: Google Scholar.
+
+## Check 6: sensitivity near jamming or wedging (before sim8)
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Web searches on drift or sensitivity scaling near jamming in peg insertion | Nobody found measuring it |
+| 12-18 | arXiv 2611.37232; arXiv 2611.17631 | Tactile jamming prevention with a PPO baseline, no sensitivity or scaling; visual representations for insertion, tolerance at three values, success rates only. Related |
+
+**Verdict: CLEAN (web level).** Unchecked: Google Scholar.
+
 ## Standing gaps across all checks
 
 - Google Scholar was never checked; Semantic Scholar can lag by weeks.

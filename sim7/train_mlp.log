@@ -1,0 +1,15 @@
+demos 173 steps 28204
+/mnt/attach/project-files/robotics-open-problems/sim7/train.py:22: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  if it % 2000 == 0: print(it, float(loss), f"{time.time()-t0:.0f}s", flush=True)
+0 0.29049843549728394 0s
+2000 0.020585205405950546 26s
+4000 0.01463983952999115 79s
+6000 0.010655452497303486 111s
+8000 0.009223041124641895 135s
+10000 0.007051557302474976 173s
+12000 0.008121227845549583 217s
+14000 0.007315368391573429 238s
+16000 0.00661254720762372 258s
+18000 0.008467954583466053 276s
+saved

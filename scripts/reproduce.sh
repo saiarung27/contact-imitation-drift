@@ -18,7 +18,7 @@ python3 -m pytest -q
 [ "$MODE" = "full" ] || exit 0
 
 SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
-cp -r sim sim2 sim3 "$SCR/"
+cp -r sim sim2 sim3 sim4 "$SCR/"
 same() {  # compare JSON payloads, ignoring any text printed before the first '{'
   python3 - "$1" "$2" <<'PY'
 import json, sys
@@ -46,4 +46,8 @@ cd "$SCR/sim3"
 python3 peg2d_coupling.py > coupling.out & python3 peg2d_close.py > close.out & wait
 same peg2d_coupling.json "$ROOT/sim3/peg2d_coupling.json"
 same peg2d_close.json "$ROOT/sim3/peg2d_close.json"
+echo "== sim4 (rigid peg, friction) self-tests, ~70 s"
+cd "$SCR/sim4"
+python3 rigidpeg_selftest.py | diff - "$ROOT/sim4/rigidpeg_selftest.log" && echo "sim4/rigidpeg_selftest.log reproduced"
+echo "sim4/expA_close.py both|one take ~52 min each and are not run here; sim5-sim7 need the engine or robosuite setups."
 echo "1D close-contact scripts (close_*.py, two_walls.py, coupling_crosscheck.py) are not rerun here; run them in $SCR/sim2 if needed."
