@@ -75,9 +75,32 @@ cited-by/keyword queries run from a non-blocked network, and (b) the
 OpenAlex-vs-Semantic-Scholar citer-count gap (32 vs 28; 22 vs 14) is inspected.
 Semantic Scholar can also lag by weeks.
 
+## Check 6: Google Scholar from a non-blocked network (2026-12-18)
+
+Run in the user's Windows Chrome (home network); no CAPTCHA or block.
+Title/snippet-level, plus one full-text follow-up below.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Scholar cited-by 2507.09061 | Cited by 25; all 25/25 citing titles scanned. None flagged for contact, impact, grazing, nonsmooth, hybrid dynamics, friction, or error bounds. Chunking/diffusion/VLA follow-ups, mostly empirical |
+| 12-18 | Scholar cited-by 2301.11187 | Cited by 20; all 20/20 citing titles scanned. Only flag: Block et al. 2024 SGD-noise behavior cloning (no contact). No title mentions contact or imitation |
+| 12-18 | Scholar keyword "behavior cloning contact dynamics compounding error bound" | About 17,000 results, top 10 inspected. Contact papers empirical; theory papers smooth/PD/general. Closest: Seo 2026, arXiv 2604.14484 (see below) |
+| 12-18 | Scholar keyword "Nordmark grazing imitation learning" | About 33 results. Grazing-dynamics papers and imitation papers, none combining them |
+| 12-18 | Scholar keyword "grazing impact square root error bound control learning" | About 25,500 results, top 10 inspected. Nearest: Tan et al. 2023, deep-RL control of a near-grazing impact oscillator (numerical control, no imitation bound); rest dynamics/feedback/fuzzy control or ecology noise |
+| 12-18 | Seo arXiv 2604.14484, full text | "Behavior Cloning Under PD Control..." Finite-horizon gain-dependent error amplification, linear PD. Contact appears 6 times: an empirical contact-rich check and "extend the analysis to nonlinear contact dynamics" as future work. No contact/impact/grazing theorem, no sqrt(eps). Not a threat |
+
+**Verdict: CLEAN at Google Scholar + Semantic Scholar + arXiv + web level**
+(2026-12-18) for the narrowed imitation claim: no prior work found proving
+worst-case sqrt(eps), average O(eps) under anti-concentration, spacing
+conditions, or chunking effects under contact/impact/grazing. This supersedes
+the UNCLEARED verdict in Check 5. Remaining caveats: OpenAlex citer counts
+(32 for 2507.09061, 22 for 2301.11187) exceed Semantic Scholar (28/14) and
+Scholar (25/20) and its citer lists were not inspected (API 429); indexes lag
+by weeks; title/snippet-level scans can miss a result buried in a body.
+Scoop risk stays high.
+
 ## Standing gaps across all checks
 
-- Google Scholar still unchecked (blocked 2026-12-18; Windows retry pending);
-  Semantic Scholar can lag by weeks; OpenAlex citer lists uninspected (429).
+- OpenAlex citer lists uninspected (429 on 2026-12-18); all indexes lag.
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3 and 4 with Google Scholar.
+- Before any submission, repeat checks 1, 3, 4 and 6.
