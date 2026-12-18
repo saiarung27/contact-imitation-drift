@@ -1,0 +1,71 @@
+# Exact-contact simulator: results (Dec 18, 2026)
+
+Setup: 1D mass under PD control tracking smooth "taps" toward a hard wall at x=1. Wall impacts are
+resolved exactly (closed-form parabola per substep, quadratic for crossing time, Newton restitution E,
+plastic resting rule). Learner = expert's next k actions from its current state + iid N(0, eps^2)
+per action (controlled policy error, not a trained network). Code: exact_sim.py, experiments.py,
+margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.json.
+
+
+> **Correction, Dec 18 ~14:30 UTC.** Simulator v1 missed impacts shallower than about 1e-5 (it only checked
+> whether the end of each substep was past the wall). Fixed in exact_sim.py (v1 kept as exact_sim_v1_buggy.py,
+> its outputs in v1_buggy_outputs/). All experiments were rerun. Conclusions are unchanged; corrected numbers:
+> margin-map peak max Dx/eps 1.3, 3.3, 9.7 (E=0) and 1.9, 5.2, 14.9 (E=0.5) at eps 1e-3, 1e-4, 1e-5;
+> e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst 9.8 -> 11.3
+> and 14.9 -> 17.2 from 1 to 4 taps, final-state deviation unchanged; e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
+> 3.32 (k=10 restart), worst velocity deviation 112.5 with or without restart. e1 (+-2% margins) unchanged.
+> Lemma check (lemma1_check.py): jump/sqrt(h) is constant for h = 1e-9..1e-6 (0.088 for E=0, 0.132 for E=0.5,
+> ratio 1.50 = (1+0.5)/(1+0)), confirming the square-root law and its (1+E) factor.
+
+## Metric fix
+Equal-time velocity distance jumps by O(1) whenever expert and learner hit the wall in different
+control steps, however close in time (seen: max dv = 0.172 for every eps). This is a timing artifact.
+Reported metrics: Dx = sup_t |x_l - x_e|, and dv_robust = sup_t |v_l - v_e| skipping steps within one
+step of an impact in either run. All numbers below are D/eps.
+
+## 1. Mean vs worst case as eps shrinks (e1, margin_map)
+- Away from grazing (clear miss, or margin >> eps) D/eps is constant: Dx ~0.4, dv ~4.6 (k=1). Linear, light-tailed.
+- Margin map (one tap, margin m = relative amplitude above grazing, 200 seeds per m):
+  amplification sits in a window of width ~0.1*eps around m=0 (eps=1e-3: |m|<~1e-4; 1e-4: <~3e-5; 1e-5: <~5e-6).
+  Peak max Dx/eps inside the window: E=0: 1.3, 3.6, 11.1; E=0.5: 2.2, 5.6, 16.9 for eps=1e-3,1e-4,1e-5.
+  That is x3 per decade, i.e. worst-case D ~ sqrt(eps) (Holder-1/2), as the grazing square-root law predicts.
+- With margins spread uniformly over +-2% (20000 episodes): medians and means stay at their linear values
+  (mean Dx/eps 0.40-0.42 for E=0 k=1 across eps=1e-2..1e-5; 0.40-0.58 for E=0.5), while p999 and max grow
+  as eps shrinks (max Dx stays ~1.4e-3 for E=0, ~3.2e-3 for E=0.5, set by the episode closest to grazing).
+- Reading: expectation over margins with bounded density stays O(eps) (window width O(eps) x amplification
+  O(eps^-1/2) adds only O(eps^1.5)); worst case is O(sqrt(eps)) and is not O(eps).
+
+## 2. Number of grazing touches (e2: 4 taps, N_g inside the grazing window, eps=1e-5)
+- Mean Dx/eps (E=0, k=1) for N_g=0..4: 0.47, 1.99, 3.14, 4.02, 4.69; max 0.84, 11.1, 13.1, 13.1, 13.1.
+  E=0.5: mean 0.47, 2.85, 4.65, 6.03, 7.06; max 0.84, 16.8, 20.1, 20.1, 20.1.
+- Final-state deviation is identical for every N_g (mean 0.13, max 0.59 at k=1): each jump decays before the next tap.
+- Reading: no compounding across contact events. The sup over the horizon behaves like the max of
+  independent per-event jumps (mean grows slowly with N_g, worst case does not grow). The original
+  per-event compounding conjecture is rejected for dynamics that are stable between contacts.
+
+## 3. Chunking and restarting chunks at contact (e3, eps=1e-5)
+- Inside the grazing window, chunks hurt: mean Dx/eps 1.94 (k=1) vs 4.38 (k=10 fixed); max dv 33 vs 131.
+- Restarting the chunk right after an impact lowers the mean and p90 by about 20-25% (k=10: mean 4.38 -> 3.45,
+  p90 11.6 -> 8.6) but leaves p99 and max velocity deviation unchanged, because the damage is done in the
+  open-loop steps before the impact. It does not recover k=1 performance.
+- With +-2% margins the difference between fixed and restarted chunks is small.
+
+## 4. Outliers in the bouncy case
+Largest E=0.5 outliers at margins ~1% are not primary grazes: the rebound's second impact grazes
+(diag_outlier.py: expert 2 impacts, learner 4). So "margin" has to be counted per impact event,
+secondary bounces included. Consistent with the per-event picture, not a bug.
+
+## Next proof step (proposed)
+For a hybrid system with one unilateral constraint, exponentially stable closed loop between impacts,
+and per-step action error eps:
+(a) worst case: sup deviation <= C sqrt(eps), tight (lower bound from a grazing orbit);
+(b) if each impact event's margin has density <= rho near 0, E[sup deviation] <= C eps (1 + N rho sqrt(eps))
+    for N events, so expectation-type BC bounds (Zhang et al. ICLR 2026 style) survive contact;
+(c) chunking constant grows with k through the open-loop window before an impact.
+Start with the 1D wall (Nordmark map + EISS between impacts), then a Lean statement of the 1D sqrt lemma.
+
+## Caveats
+1D toy, one wall, scripted expert, synthetic Gaussian error. "Margin density" is an assumption about the
+task distribution that needs checking in real contact tasks. Quick prior-work search for this exact
+angle (Dec 18, 2026) found no match; closest is smoothing work (Suh et al. 2022; Li & Chou, arXiv 2602.09368),
+which bounds smoothing error for planning, not imitation error.

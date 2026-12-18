@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Reproduce the checks and experiments.
+#   scripts/reproduce.sh quick   proof checks + tests (seconds)
+#   scripts/reproduce.sh full    also reruns every simulator in a scratch copy and diffs against saved outputs (~5 min on 4 cores)
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MODE="${1:-quick}"
+cd "$ROOT"
+echo "== proof checks"
+(cd proof && python3 symbolic_checks.py && python3 recursion_check.py)
+(cd proof && python3 tighten_checks.py | diff - tighten_checks.log && echo "tighten_checks.log reproduced")
+echo "== tests"
+python3 -m pytest -q
+[ "$MODE" = "full" ] || exit 0
+
+SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
+cp -r sim sim2 "$SCR/"
+same() {  # compare JSON payloads, ignoring any text printed before the first '{'
+  python3 - "$1" "$2" <<'PY'
+import json, sys
+def load(f):
+    t = open(f).read(); return json.loads(t[t.index('{'):])
+a, b = (load(f) for f in sys.argv[1:3])
+print(("SAME  " if a == b else "DIFF  ") + sys.argv[2]); sys.exit(0 if a == b else 1)
+PY
+}
+echo "== sim (toy, fixed-step)"
+cd "$SCR/sim"
+python3 grazing.py > o_grazing; same o_grazing "$ROOT/sim/grazing.json"
+for e in 0.0 0.5; do python3 grazing_exact.py $e > o_ge$e; same o_ge$e "$ROOT/sim/grazing_exact_e$e.json"; done
+for e in 0.0 0.5; do python3 grazing_tap.py $e > o_gt$e; same o_gt$e "$ROOT/sim/grazing_tap_e$e.json"; done
+python3 contact_bc.py 3 > o_run1; same o_run1 "$ROOT/sim/run1.json"
+python3 bc_tap.py 5 > o_bctap; same o_bctap "$ROOT/sim/bc_tap.json"
+echo "== sim2 (exact events)"
+cd "$SCR/sim2"
+python3 experiments.py e1 > e1.out & python3 experiments.py e2 > e2.out & python3 experiments.py e3 > e3.out & python3 margin_map.py > margin_map.out & wait
+for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
+python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
+python3 lemma1_check.py
+echo "Close-contact scripts (close_*.py, two_walls.py, coupling_crosscheck.py) are not rerun here; run them in $SCR/sim2 if needed."

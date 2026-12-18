@@ -1,0 +1,18 @@
+(1) D>=M: 2 M sqrt(D) <= 2 D sqrt(M) ? 2*M**(3/2)*(s - sqrt(s + 1) + 1)
+(1) max over random (M, D) of E[G]/(kappa D) = 0.662  (must be <= 1)
+(2) adversarial sup, fixed tau = 12, N = 60 events:
+    eps=1e-04: sup = 0.1212   sup/sqrt(eps) =       12.1
+    eps=1e-06: sup = 0.1133   sup/sqrt(eps) =      113.3
+    eps=1e-08: sup = 0.1132   sup/sqrt(eps) =     1131.9
+    eps=1e-10: sup = 0.1132   sup/sqrt(eps) =    11318.9
+    eps=1e-12: sup = 0.1132   sup/sqrt(eps) =   113188.7
+    predicted eps-independent level ~ (r K/(1 - r rhobar))^2 = 0.0097
+(2b) tau needed for the sqrt(eps) regime, ~ log(1/eps)/(2 log(1/rho)):
+    eps=1e-04: 20.6 steps; sup/sqrt(eps) at tau=2x that: 2.54
+    eps=1e-08: 41.3 steps; sup/sqrt(eps) at tau=2x that: 2.45
+    eps=1e-12: 61.9 steps; sup/sqrt(eps) at tau=2x that: 2.45
+(3) expectation, fixed tau = 12, N = 60, margins uniform on [-0.5, 0.5]:
+    eps=1e-04: max_t E delta_t / eps =   37.69   P(delta_end > sqrt eps) = 2.31e-02
+    eps=1e-06: max_t E delta_t / eps =   38.63   P(delta_end > sqrt eps) = 2.30e-04
+    eps=1e-08: max_t E delta_t / eps =   38.82   P(delta_end > sqrt eps) = 1.00e-05
+    eps=1e-10: max_t E delta_t / eps =   39.41   P(delta_end > sqrt eps) = 0.00e+00

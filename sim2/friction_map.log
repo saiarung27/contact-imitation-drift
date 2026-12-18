@@ -1,0 +1,3 @@
+eps=1e-03: peak max dev/eps =    0.028 at m = +1.0e-01;  mean dev/eps range 0.000-0.008
+eps=1e-04: peak max dev/eps =    0.025 at m = +1.0e-01;  mean dev/eps range 0.000-0.008
+eps=1e-05: peak max dev/eps =    0.023 at m = +1.0e-01;  mean dev/eps range 0.000-0.008

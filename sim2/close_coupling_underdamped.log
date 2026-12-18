@@ -1,0 +1,32 @@
+E=0.0 spacing 0.3s: expert tap-1 impact False, learner tap-1 impacts [True, True, True, True, True, True, True], expert tap-2 free apex - W = +1.46e-01
+   tap-1 amp offset 1e-10: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-09: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-08: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-07: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-06: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-05: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.410e-01
+   tap-1 amp offset 1e-04: tap-1 dev 2.296e-01   tap-2 margin shift h2 -1.472e-01   h2/dev1 -6.409e-01
+E=0.0 spacing 0.5s: expert tap-1 impact False, learner tap-1 impacts [True, True, True, True, True, True, True], expert tap-2 free apex - W = +0.00e+00
+   tap-1 amp offset 1e-10: tap-1 dev 9.510e-06   tap-2 margin shift h2 +1.130e-05   h2/dev1 +1.188e+00
+   tap-1 amp offset 1e-09: tap-1 dev 3.007e-05   tap-2 margin shift h2 +3.573e-05   h2/dev1 +1.188e+00
+   tap-1 amp offset 1e-08: tap-1 dev 9.511e-05   tap-2 margin shift h2 +1.130e-04   h2/dev1 +1.188e+00
+   tap-1 amp offset 1e-07: tap-1 dev 3.008e-04   tap-2 margin shift h2 +3.573e-04   h2/dev1 +1.188e+00
+   tap-1 amp offset 1e-06: tap-1 dev 9.519e-04   tap-2 margin shift h2 +1.130e-03   h2/dev1 +1.187e+00
+   tap-1 amp offset 1e-05: tap-1 dev 3.016e-03   tap-2 margin shift h2 +3.574e-03   h2/dev1 +1.185e+00
+   tap-1 amp offset 1e-04: tap-1 dev 9.599e-03   tap-2 margin shift h2 +1.130e-02   h2/dev1 +1.178e+00
+E=0.0 spacing 0.7s: expert tap-1 impact False, learner tap-1 impacts [True, True, True, True, True, True, True], expert tap-2 free apex - W = +3.70e-01
+   tap-1 amp offset 1e-10: tap-1 dev 1.076e-05   tap-2 margin shift h2 -1.703e-07   h2/dev1 -1.583e-02
+   tap-1 amp offset 1e-09: tap-1 dev 3.401e-05   tap-2 margin shift h2 -5.389e-07   h2/dev1 -1.584e-02
+   tap-1 amp offset 1e-08: tap-1 dev 1.076e-04   tap-2 margin shift h2 -1.708e-06   h2/dev1 -1.588e-02
+   tap-1 amp offset 1e-07: tap-1 dev 3.401e-04   tap-2 margin shift h2 -5.440e-06   h2/dev1 -1.599e-02
+   tap-1 amp offset 1e-06: tap-1 dev 1.075e-03   tap-2 margin shift h2 -1.759e-05   h2/dev1 -1.636e-02
+   tap-1 amp offset 1e-05: tap-1 dev 3.383e-03   tap-2 margin shift h2 -5.959e-05   h2/dev1 -1.761e-02
+   tap-1 amp offset 1e-04: tap-1 dev 1.071e-02   tap-2 margin shift h2 -2.279e-04   h2/dev1 -2.129e-02
+E=0.0 spacing 1.0s: expert tap-1 impact False, learner tap-1 impacts [True, True, True, True, True, True, True], expert tap-2 free apex - W = +2.22e-16
+   tap-1 amp offset 1e-10: tap-1 dev 8.922e-06   tap-2 margin shift h2 -7.057e-06   h2/dev1 -7.910e-01
+   tap-1 amp offset 1e-09: tap-1 dev 2.821e-05   tap-2 margin shift h2 -2.232e-05   h2/dev1 -7.910e-01
+   tap-1 amp offset 1e-08: tap-1 dev 8.922e-05   tap-2 margin shift h2 -7.058e-05   h2/dev1 -7.911e-01
+   tap-1 amp offset 1e-07: tap-1 dev 2.807e-04   tap-2 margin shift h2 -2.222e-04   h2/dev1 -7.914e-01
+   tap-1 amp offset 1e-06: tap-1 dev 8.890e-04   tap-2 margin shift h2 -7.041e-04   h2/dev1 -7.920e-01
+   tap-1 amp offset 1e-05: tap-1 dev 2.809e-03   tap-2 margin shift h2 -2.230e-03   h2/dev1 -7.936e-01
+   tap-1 amp offset 1e-04: tap-1 dev 8.881e-03   tap-2 margin shift h2 -7.078e-03   h2/dev1 -7.970e-01

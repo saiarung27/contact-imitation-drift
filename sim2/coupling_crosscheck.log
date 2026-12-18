@@ -1,0 +1,10 @@
+overdamped (KD=10, FB_V=0.3): amps [1.325 1.232], expert free peaks - W [2.22044605e-16 4.44089210e-16], expert impacts tap1/tap2 True/False
+   eps=1e-04: tap-1 max dev 3.43e-03, tap-2 max dev 2.22e-03, learner runs hitting on tap 1 0.53, on tap 2 0.14
+   eps=1e-06: tap-1 max dev 3.38e-04, tap-2 max dev 2.18e-04, learner runs hitting on tap 1 0.53, on tap 2 0.14
+   eps=1e-08: tap-1 max dev 3.37e-05, tap-2 max dev 2.18e-05, learner runs hitting on tap 1 0.53, on tap 2 0.14
+   exponents: tap 1 0.502, tap 2 0.502
+lightly damped (KD=1, FB_V=0): amps [0.649 0.646], expert free peaks - W [-2.22044605e-16  0.00000000e+00], expert impacts tap1/tap2 False/False
+   eps=1e-04: tap-1 max dev 8.03e-03, tap-2 max dev 2.23e-02, learner runs hitting on tap 1 0.52, on tap 2 0.00
+   eps=1e-06: tap-1 max dev 7.79e-04, tap-2 max dev 2.22e-03, learner runs hitting on tap 1 0.52, on tap 2 0.00
+   eps=1e-08: tap-1 max dev 7.77e-05, tap-2 max dev 2.22e-04, learner runs hitting on tap 1 0.52, on tap 2 0.00
+   exponents: tap 1 0.504, tap 2 0.500

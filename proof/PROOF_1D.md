@@ -1,0 +1,202 @@
+# Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
+
+Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
+condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
+tighten_checks.py); the recursion arguments are checked by hand and by simulation of the abstract recursion.
+Lean formalization not done: installing Lean was blocked twice by this workspace's safety check (second
+attempt on Sai's go-ahead, Dec 18). Not peer reviewed.
+
+Credit. The square-root jump at a grazing impact is classical (Nordmark 1991; di Bernardo, Budd, Champneys &
+Kowalczyk 2008, discontinuity mappings). That additive noise near grazing gives sqrt(eps)-sized responses is
+known in the stochastic-dynamics literature (Simpson, Kuske & Hogan, arXiv 1207.2703). Anti-concentration
+("directional smoothness") as a tool for discontinuous dynamics in learning is from Block, Simchowitz & Tedrake
+(arXiv 2301.11187), for prediction in piecewise-affine systems. What is new here, as far as the Dec 18 search
+found, is the imitation-learning statement: tight worst case, linear expectation under per-event margin
+anti-concentration, no compounding across separated events, exponent loss for clustered events, and the
+chunking constant.
+
+## 1. Setting
+
+State z = (x, v) in R^2, wall at x = 0, admissible x <= 0. Between impacts, x' = v, v' = g(x, v, u), g smooth.
+Impact when x = 0 with v > 0: v -> -E v, restitution E in [0, 1].
+
+Control at steps t = 0, 1, ..., T-1 with zero-order hold over a step of length dt. Expert policy pi*;
+closed-loop step map z_{t+1} = Phi_t(z_t, u_t). Learner u^_t = pi*(z^_t) + e_t, |e_t| <= eps (any
+sequence, adversarial allowed). Deviation delta_t = ||z^_t - z_t|| in a fixed norm.
+
+Grazing margin. If the expert's free (wall-removed) flight in step t reaches a local maximum of x, let
+h(z, u) be that maximum height (h > 0: the free flight would penetrate, so an impact happens; h <= 0: no
+impact). A step whose expert apex is within the contact neighbourhood is an event step; its margin is
+m_j = h(z_{t_j}, u_{t_j}). Non-degeneracy: at an apex, v' = -a with a in [a_min, a_max], a_min > 0.
+
+## 2. Lemma 1 (square-root jump; classical, verified)
+
+Constant-acceleration model near the apex: x(t) = h - a t^2 / 2 (apex at t = 0). If h > 0 the impact is at
+t = -sqrt(2h/a) with speed sqrt(2ah). At any time s > 0 after both runs have left the wall,
+
+    v_hit(s) - v_free(s) = -(1 + E) sqrt(2 a h),
+    x_hit(s) - x_free(s) = -(1 + E) (sqrt(2 a h) s + 2h).
+
+(Checked with sympy, symbolic_checks.py; on the exact simulator, the measured jump / sqrt(h) is constant
+for h = 1e-9..1e-6 and the ratio between E = 0.5 and E = 0 is 1.50 = (1+0.5)/(1+0), lemma1_check.py.)
+
+Consequence (local event bound). For two states whose apex heights are h1, h2 and that are otherwise
+delta-close, the post-event deviation is at most L delta + K |sqrt(h1+) - sqrt(h2+)| with h+ = max(h, 0)
+and K = (1 + E) sqrt(2 a_max) (1 + dt) + O(dt), L a Lipschitz constant of the smooth parts. For general
+smooth g the same form holds to leading order by the classical zero-time discontinuity mapping
+(di Bernardo et al. 2008); we use it as an assumption-level citation, not a new result.
+
+Lemma 2 (elementary, verified numerically on 2e5 random cases, max ratio 1.38 <= sqrt 2). If |h_i - m| <= D
+for i = 1, 2, then |sqrt(h1+) - sqrt(h2+)| <= 2 G(m, D) with G(m, D) = min( sqrt(D), D / sqrt|m| ).
+Proof: (i) sqrt is 1/2-Holder on [0, inf), so the difference is <= sqrt|h1 - h2| <= sqrt(2D) always;
+(ii) if m >= 2D, both h_i >= m/2, where sqrt is Lipschitz with constant 1/(2 sqrt(m/2)), giving
+<= 2D / (2 sqrt(m/2)) = sqrt(2) D / sqrt(m); (iii) if m <= -D, both h_i <= 0 and the difference is 0;
+(iv) if -D < m < 2D, then D / sqrt|m| > sqrt(D/2), so sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|).
+So the bound holds with constant 2 in all cases (sqrt 2 in the random tests). Below we absorb the constant into K.
+
+## 3. Abstract deviation recursion (what the proofs use)
+
+(A) Between events: delta_{t+1} <= rho delta_t + b eps, rho in [0, 1)  (incremental exponential stability
+    of the expert closed loop off contact, in a suitable norm).
+(B) At event step t_j with incoming D_j = delta_{t_j} + eps:
+    delta_{t_j + 1} <= rhobar D_j + K G(m_j, D_j),  rhobar >= 1 allowed.
+(S) Separation: t_{j+1} - t_j >= tau.
+Let A0 = b/(1 - rho) + 1 (so the off-contact steady deviation plus one step of error is <= A0 eps).
+
+## 4. Theorem 1 (worst case: order sqrt(eps) when events are well separated, and this is tight)
+
+Upper bound. Under (A), (B), (S) with tau >= 1 + log( (2 rhobar A0 eps + K sqrt(2 A0 eps)) / (A0 eps) ) / log(1/rho)
+(for small eps this is about log(1/eps) / (2 log(1/rho))), every incoming D_j <= 2 A0 eps and
+
+    sup_t delta_t <= 2 rhobar A0 eps + K sqrt(2 A0 eps)  =  O(sqrt(eps)).
+
+Proof. Induction on j. Suppose D_j <= 2 A0 eps. Then delta_{t_j+1} <= J := 2 rhobar A0 eps + K sqrt(2 A0 eps).
+By (A) over the tau - 1 steps to the next event, D_{j+1} <= rho^(tau-1) J + A0 eps <= 2 A0 eps by the
+choice of tau. D_1 <= A0 eps by (A) from delta_0 = 0. Between events delta is at most max(J, A0 eps). QED.
+
+Lower bound (tightness). Take the 1D wall with any controller for which the apex height depends on the
+action with sensitivity |dh/du| >= c > 0, and an expert that grazes exactly (m = 0). A single error e = eps
+before the apex gives h^ >= c eps / 2 for small eps, so by Lemma 1 the post-event velocity deviation is
+(1 + E) sqrt(2 a c eps / 2) = Omega(sqrt(eps)). No O(eps) worst-case bound can hold, for any chunk size.
+Simulation: peak max deviation / eps in the grazing window grows by about x3 per decade of eps
+(margin_map.json: 1.3, 3.3, 9.7 for E = 0; 1.9, 5.2, 14.9 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5).
+
+Proposition 1b (the separation condition is necessary; added in the tightening pass). Fix tau, so that
+r := rho^(tau-1) does not shrink with eps, with r rhobar < 1, and let the margins be adversarial (each m_j
+within D_j of zero, the worst case over task geometries). Then D_{j+1} >= r K sqrt(D_j) roughly, whose fixed
+point is sqrt(D*) = r K / (1 - r rhobar). From D_1 = eps the deviation reaches a neighbourhood of D* after
+about log2 log(1/eps) events and stays there: the worst case is an eps-independent constant, not
+O(sqrt(eps)). So for a long contact-rich task with N events at a fixed spacing, the worst case over
+geometries is O(1) once N exceeds about log2 log(1/eps). Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
+K = 1, tau = 12, 60 events): sup = 0.121, 0.113, 0.113, 0.113, 0.113 for eps = 1e-4 ... 1e-12, matching the
+predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau twice the threshold of Theorem 1,
+sup / sqrt(eps) = 2.54, 2.45, 2.45 for eps = 1e-4, 1e-8, 1e-12.
+
+## 5. Theorem 2 (expectation stays order eps under margin anti-concentration, at a FIXED separation)
+
+Assumption (AC). For each event j, conditional on D_j, the margin m_j has a density at most p on [-M, M].
+(Corrected in the tightening pass. The first draft conditioned on "everything up to step t_j"; that cannot
+hold, because m_j is a function of the expert state at t_j. What the proof needs is the conditional law of
+m_j given the incoming deviation D_j.) A sufficient condition: m_j = mt_j + xi_j, where xi_j (for example a
+random offset in the wall or object position) has density at most p and is independent of (mt_j, D_j). This
+holds when the policy cannot see the offset before contact (blind or proprioceptive policies, unmodelled
+geometry noise). It can fail when the policy's error before contact is correlated with the contact
+geometry, for example a vision policy whose error depends on where the object is. The action errors
+e_t may otherwise be adversarial. No assumption M >= sup D is needed (see the key bound below).
+
+Statement. If (A), (B), (S) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
+with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
+
+    E delta_t <= 2 (rhobar + K kappa) A0 eps = C eps,
+
+with C independent of eps, T and the number of events N. The required tau does not depend on eps.
+
+Proof. Key bound: E[ G(m_j, D_j) | D_j ] <= kappa D_j for every D_j > 0. For D <= M, the integral
+int_{-M}^{M} min( sqrt(D), D / sqrt|m| ) dm = 4 D sqrt(M) - 2 D^(3/2) <= 4 D sqrt(M) (sympy-verified). For D > M,
+min = sqrt(D) on [-M, M] and the integral is 2 M sqrt(D) <= 2 D sqrt(M) (sympy-verified). Outside [-M, M],
+G <= D / sqrt(M) and the probability is at most 1. Random check over 2e4 pairs (M, D) spanning nine decades:
+max E[G] / (kappa D) = 0.662 (tighten_checks.py). Taking expectations, E delta_{t_j+1} <= (rhobar + K kappa) E D_j;
+off events E delta_{t+1} <= rho E delta_t + b eps. Over one gap, E D_{j+1} <= rho^(tau-1) (rhobar + K kappa) E D_j
++ A0 eps <= E D_j / 2 + A0 eps, so E D_j <= 2 A0 eps for all j and the bound on E delta_t follows. QED.
+
+What this does and does not say. The bound is on E delta_t at each time, not on E sup_t delta_t. Combined
+with Proposition 1b it gives a sharp contrast: at a fixed event spacing the worst case over geometries is
+O(1) after a few events, while the average stays O(eps). Check (tighten_checks.py, same constants, tau = 12,
+60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
+eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
+
+Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, E[J(pi^) - J(pi*)] <= L_c C T eps:
+the same linear rate as the smooth theory (Zhang et al., Block et al.), now through impacts.
+
+Tail. With uniform margins, G/D = |m|^(-1/2) for |m| > D, so P(G/D > y) = P(|m| < y^-2) ~ 2p / y^2 for
+y < D^(-1/2): a Pareto tail with index 2, cut off at the worst case. Second moment carries a log:
+int min(D, D^2/|m|) dm = 2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall: fitted tail index 2.07
+(k = 10) and 2.75 (k = 1) at eps = 1e-5; mean deviation / eps flat at 0.40-0.42 from eps = 1e-2 to 1e-5.
+
+## 6. Proposition 3 (no compounding across well-separated events; exponent loss when events are close)
+
+Separated events. Under Theorem 1's separation, each event's jump decays to the off-contact level before
+the next event, so the sup over the horizon is the largest single jump, not a sum or product. Simulation
+(e2, 4 taps): worst case for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0), 14.9 vs 17.2 (E = 0.5); final-state
+deviation identical for every number of taps.
+
+Close events. When the spacing is below about log(1/eps) / (2 log(1/rho)) steps, the recursion D_{j+1} ~
+r K sqrt(D_j) applies with r not small enough to restore the eps floor. Starting from D_1 = eps, after n such
+events D ~ (rK)^(2 - 2^(1-n)) eps^(2^-n): the Holder exponent halves at every event, until the level D* of
+Proposition 1b is reached. Back-to-back grazes (tau = 1) are the extreme case. In the abstract model this is
+attained (choose each margin within D_j of zero). Whether a physical task produces such sequences depends on the sign
+of the coupling between an impact and the next margin (Proposition 3b): it does for opposite walls, not for
+repeated taps on one wall under overdamped control. This gives a precise
+quantitative reason why dense, light contact is hard for imitation, beyond "contact is non-smooth".
+
+Proposition 3b (when close events cannot chain: the sign of the coupling; added Dec 18 after the physical test).
+Write the learner's margin at the next event as h^_{j+1} = m_{j+1} + l_{j+1} + gamma_j sqrt(h^_j+) + O(D_j), where
+l_{j+1} is the part carried linearly from the ordinary (non-impact) deviation and gamma_j sqrt(h^_j+) is the part
+carried from the impact impulse at event j. If gamma_j <= 0 (the impulse moves the next margin to the miss side),
+then sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + O(D_j))+), so the square-root jump at event j never enters the
+next event's square root, and the exponent cannot halve: the worst case stays order sqrt(eps) (with a constant
+that can grow with the number of close events through the linear factors) for any spacing, provided the same
+sign holds for every later event within the memory of the closed loop. If gamma_j > 0 (the impulse throws the
+learner toward the next contact), the halving of Proposition 3 happens. In 1D: repeated contacts with the same
+wall under an overdamped controller give gamma < 0 (an overshoot bounces the learner back, so it misses the next
+tap); contacts on opposite walls (a mass rattling in a channel, a peg with clearance) give gamma > 0.
+Physical test (sim2/close_contacts.py, close_coupling.py, two_walls.py; exact event simulator; 5 taps tuned so
+the expert grazes exactly; Gaussian action noise; exponent of the max over 300 seeds fitted over eps = 1e-4..1e-8):
+- One wall, overdamped control: measured gamma/deviation = -0.23 (0.5 s spacing) and -0.03 (1.0 s), exactly
+  linear over offsets 1e-10..1e-4. Exponent per tap 0.50, 0.50, 0.50, 0.52, 0.53 at 0.5 s spacing: no chaining.
+- Two opposite walls, alternating taps: exponent per tap 0.50, 0.28, 0.13, 0.06, 0.01 (1.0 s spacing, E = 0)
+  and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the predicted 0.5, 0.25, 0.125, 0.0625, 0.031, until the
+  deviation saturates at an eps-independent level (max deviation / eps reaches 1.9e6 at eps = 1e-8). With E = 0.5
+  the same pattern: 0.51, 0.27, 0.11, 0.01, 0.00. With 4 s spacing: 0.50-0.51 for every tap (separated, no chaining).
+- Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00-1.07 for every tap,
+  every spacing, both walls; mean deviation / eps between 0.3 and 1.2 (2.6 at most at eps = 1e-4, 0.5 s, E = 0.5).
+- Prior work (quick check, Dec 18): how the square-root term propagates through later iterates of an impact map
+  is studied in dynamics; Simpson & Ghosh (arXiv 2602.22797, Feb 2026) treat resonant cases where it vanishes in
+  some iterate. That is related and gets credit. No learning or imitation result using a sign condition on this
+  coupling turned up (two web searches; no Google Scholar).
+- Not settled: a single wall under a lightly damped (ringing) controller. One deterministic coupling measurement
+  gave gamma > 0, but tuning exact grazes failed for later taps and a noisy two-tap check showed no chaining, so
+  the sign there is unresolved. Ringing makes "the next contact" ill-defined in this tap model.
+
+## 7. Action chunks
+
+With open-loop chunks of length k, the incoming deviation at an event inside a chunk is at most
+C_k eps with C_k = sum_{i<k} lambda_ol^i (lambda_ol the open-loop growth factor per step), so the worst-case
+jump is K sqrt(C_k eps) and the expected jump K kappa C_k eps. Restarting the chunk after an impact cannot
+change the jump itself, because the jump is set by D_j, which is fixed before the impact; it only shortens
+open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
+4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation unchanged by restarting (112.5 both).
+
+## 8. Known gaps and open points
+
+- Chatter. On a bouncy wall a pressed contact produces a Zeno sequence of bounces whose apex heights fall
+  geometrically, so margins pile up near zero and the density assumption fails. This plausibly explains the
+  heavier tail measured for E = 0.5 (fitted index about 1.0 instead of 2). Not proved; needs a separate result.
+- Lemma 1 is proved here for locally constant acceleration; the general smooth case is the classical
+  discontinuity mapping, cited, not re-derived.
+- The anti-concentration assumption is a statement about the task distribution (initial states, object
+  positions). It needs checking on real contact datasets.
+- Simulator note: v1 of the simulator missed impacts shallower than about 1e-5 (it checked only the end of
+  each substep). Fixed Dec 18; all experiments rerun; conclusions unchanged, numbers above are from the fix.
+- Prior-work gaps: no Google Scholar check; Semantic Scholar citer sweep of arXiv 2301.11187 not possible
+  from this workspace.

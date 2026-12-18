@@ -1,0 +1,82 @@
+# General dimension and several contacts (draft, Dec 18, 2026)
+
+Builds on PROOF_1D.md. The abstract recursion (A), (B), (S) and Theorems 1-2 never used dimension; what
+changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
+grazing analysis (Fredriksson & Nordmark, Proc. R. Soc. A, 1997, "Bifurcations caused by grazing incidence in
+many degrees of freedom impact oscillators"; title confirmed by search, paper not read here; also
+di Bernardo et al. 2008). We cite it, we do not re-derive it.
+
+## Setting
+Configuration q in R^n, velocity v, state z = (q, v) in R^{2n}, mass matrix M(q), smooth controlled dynamics
+between impacts. c frictionless unilateral constraints phi_i(q) >= 0. Impact on constraint i (phi_i = 0,
+grad phi_i . v < 0): Newton restitution along the constraint normal in the mass metric,
+    v+ = v- - (1 + E_i) (n_i . v-) M^-1 n_i / (n_i^T M^-1 n_i),  n_i = grad phi_i(q).
+Margin of constraint i in a step: h_i = -(minimum of phi_i along the wall-removed flight), positive when the
+free flight would penetrate. Non-degenerate grazing: at a free-flight minimum of phi_i, d^2 phi_i / dt^2 >= a_min > 0.
+
+## Local event bound in n-D (classical input)
+Near a non-degenerate grazing of constraint i, the step map satisfies, to leading order,
+    Phi(z) = Phi_free(z) + sqrt(h_i(z)+) w_i(z) + O(h_i+),
+with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gradient. Hence
+    ||Phi(z) - Phi(z')|| <= L ||z - z'|| + K_i |sqrt(h_i(z)+) - sqrt(h_i(z')+)|,
+which with Lemma 2 of PROOF_1D.md is exactly (B) with G(m, D) = min(sqrt D, D / sqrt|m|).
+
+## Several contacts
+Events are indexed over all constraints. Two different constraints grazing in the same step, with
+linearly independent normals and no simultaneous impact, add their terms: K_1 G(m_1, D) + K_2 G(m_2, D),
+still order sqrt(D) worst case and order D in expectation (linearity of expectation; each margin needs the
+conditional density bound). Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
+be active in one step, and N counting events over all constraints.
+
+## Theorem 1G / 2G (statement, tightened Dec 18)
+Under: frictionless unilateral constraints with Newton restitution; non-degenerate grazing; no simultaneous
+impacts on two constraints at the same instant (corners: see below); incremental exponential stability of the
+expert closed loop off impacts, including phases of persistent contact, with rate rho < 1:
+  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, sup_t delta_t = O(sqrt(eps)),
+       and this is tight (any single non-degenerate grazing with control authority over h). At a fixed
+       spacing the worst case over geometries reaches an eps-independent level after about log2 log(1/eps)
+       events (PROOF_1D.md, Proposition 1b).
+  (2G) if each event margin, conditional on the incoming deviation, has density <= p near zero (Assumption
+       (AC) of PROOF_1D.md), then at a fixed spacing tau that does not depend on eps, E delta_t <= C eps for
+       all t, and the expected imitation gap of a Lipschitz cost is O(T eps): the smooth-case rate survives
+       impacts on average.
+  (3G) close events lose a factor 2 in the Holder exponent per event only when the coupling is aligned: the
+       impulse w_i at one event raises the margin of a later event (grad h_k . (propagated w_i) > 0). When every
+       such coupling is <= 0, close events cannot chain (PROOF_1D.md, Prop. 3b). Geometrically, an impulse along
+       a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
+       an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
+Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
+
+## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
+Where two constraints are hit in the same instant, the post-impact velocity depends on the order of the two
+impacts unless the constraint normals are orthogonal in the mass metric (then the two Newton updates commute).
+In the non-commuting case the step map has a jump of size up to J_max (bounded by the velocities involved)
+across the surface where the two impact times are equal. Let s_j be the expert's impact-time gap at a corner
+event, a smooth function of the state with gradient bounded by L_s. The order can differ between expert and
+learner only if |s_j| <= L_s D_j. So:
+  worst case: an O(1) jump, for any eps (no Holder bound at all);
+  average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j,
+  which is linear, so Theorem 2's recursion goes through with K kappa replaced by K kappa + 2 p_s L_s J_max.
+Credit: this is the jump-discontinuity mechanism with anti-concentration of Block, Simchowitz & Tedrake
+(arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Checked by hand only, not in
+simulation. Corner models other than sequential Newton impacts (e.g. simultaneous impulse laws) are not covered.
+
+## Friction: numerical check, Dec 18
+1D block with Coulomb friction, exact piecewise integration with velocity-zero events, PD feedback plus a force
+pulse whose peak is (1 + m) times the friction limit, so m = 0 is the exact onset of slip (sim2/friction_map.py).
+Over margins m = +-1e-7..1e-1 and 200 seeds: peak max deviation / eps = 0.028, 0.025, 0.023 at eps = 1e-3, 1e-4,
+1e-5, flat across eps and largest at the biggest margin, not near m = 0. So in this 1D stick-slip case there is
+no square-root effect: the map behaves Lipschitz. The same sweep for the wall grew about x3 per decade. This
+is one simple case; two-dimensional friction cones, stick-slip with direction changes, and Painleve cases are
+untested, and this is a numerical observation, not a proof.
+
+## Explicitly not covered (open)
+- Friction in general (2D friction cones, direction changes, Painleve paradoxes): no theorem. One 1D
+  stick-slip case was checked numerically and looks Lipschitz (above).
+- Corners: only the sequential-Newton model, and only by hand (Proposition 4); worst case O(1).
+- Lift-off from persistent contact when the contact force touches zero tangentially (a different grazing
+  type). Not claimed.
+- Zeno chatter (bouncy pressed contact): margins accumulate at zero, the density assumption fails; the
+  simulator's heavier tail for E = 0.5 is consistent with this. Open.
+- Checking the margin-density assumption on real manipulation data. Open, and the most important empirical
+  question for whether 2G applies to real robots.
