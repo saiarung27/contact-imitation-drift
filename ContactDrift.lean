@@ -1,0 +1,172 @@
+import ContactDrift.Grazing
+import ContactDrift.WorstCase
+import ContactDrift.Average
+import ContactDrift.Several
+import ContactDrift.FlatWall
+import ContactDrift.Corner
+import ContactDrift.CurvedStep
+import ContactDrift.Obstacle
+
+/-!
+# Entry point
+
+Prints the main statements and the axioms each one depends on. `audit/verify.sh` checks that
+every printed axiom list is a subset of `[propext, Classical.choice, Quot.sound]` (no `sorryAx`,
+no project axioms).
+
+| Hand proof (`proof/PROOF_1D.md`) | Lean |
+|---|---|
+| Lemma 1 (square-root jump, constant acceleration) | `Grazing.jump_v`, `Grazing.jump_x` |
+| Theorem 1, lower bound (tightness at a graze) | `Grazing.grazing_not_lipschitz` |
+| Lemma 1 + Lemma 2 give the square-root term of (B) | `Grazing.event_bound` |
+| Lemma 2 | `lemma2` |
+| Theorem 1 (worst case, upper bound) | `theorem1`, `theorem1_sqrt` |
+| Theorem 1 spacing condition | `spacing_of_log`, `spacing_of_sqrt` |
+| Proposition 1b | `prop1b`, `prop1b_not_vanishing` |
+| Proposition 3 (close events halve the exponent) | `halving_lower`, `halving_upper` |
+| Proposition 3b (sign of the coupling) | `prop3b_nonpos`, `prop3b_pos` |
+| Theorem 2, key bound | `lintegral_G_le_kappa` |
+| Theorem 2 | `theorem2` |
+| Corollary (imitation gap) | `imitation_gap` |
+| Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
+| Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
+| n-D grazing map, flat wall, constant acceleration: the square-root term of (B) | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
+| Two walls in one step: terms add for orthogonal normals, fail for positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
+| Corner jump bound `J_c ≤ 2 ‖v‖`; when the impact order matters | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
+| Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
+| Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
+| Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
+| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting` |
+-/
+
+open ContactDrift
+
+#check @lemma2
+#check @Grazing.jump_v
+#check @Grazing.jump_x
+#check @Grazing.grazing_not_lipschitz
+#check @Grazing.event_bound
+#check @theorem1
+#check @theorem1_sqrt
+#check @spacing_of_sqrt
+#check @prop1b
+#check @prop1b_not_vanishing
+#check @halving_lower
+#check @prop3b_nonpos
+#check @prop3b_pos
+#check @lintegral_G_le_kappa
+#check @theorem2
+#check @imitation_gap
+#check @mean_envelope
+#check @theorem1_multi
+#check @measure_abs_le_le
+#check @theorem2_multi
+#check @FlatWall.event_bound_v
+#check @FlatWall.event_bound_q
+#check @FlatWall.wall2_after_wall1
+#check @FlatWall.two_walls_add
+#check @FlatWall.wall2_not_sqrt
+#check @FlatWall.corner_jump_le
+#check @FlatWall.newton_comm
+#check @Corner.corner_O1
+#check @Curved.Gap.impact_compare
+#check @Curved.Setting.event_bound
+#check @Curved.Setting.event_bound_one
+#check @Curved.Obstacle.setting
+
+#print axioms ContactDrift.lemma2
+#print axioms ContactDrift.Grazing.xFree_tImpact
+#print axioms ContactDrift.Grazing.vHit_tImpact
+#print axioms ContactDrift.Grazing.xFree_neg_of_lt
+#print axioms ContactDrift.Grazing.hasDerivAt_xHit
+#print axioms ContactDrift.Grazing.hasDerivAt_vHit
+#print axioms ContactDrift.Grazing.xHit_nonpos
+#print axioms ContactDrift.Grazing.jump_v
+#print axioms ContactDrift.Grazing.jump_x
+#print axioms ContactDrift.Grazing.outgoing_difference
+#print axioms ContactDrift.Grazing.grazing_not_lipschitz
+#print axioms ContactDrift.Grazing.outgoing_ge
+#print axioms ContactDrift.Grazing.event_bound
+#print axioms ContactDrift.theorem1
+#print axioms ContactDrift.theorem1_sqrt
+#print axioms ContactDrift.spacing_of_log
+#print axioms ContactDrift.spacing_of_sqrt
+#print axioms ContactDrift.log_div_sqrt
+#print axioms ContactDrift.halving_lower
+#print axioms ContactDrift.halving_upper
+#print axioms ContactDrift.prop1b
+#print axioms ContactDrift.prop1b_not_vanishing
+#print axioms ContactDrift.prop3b_nonpos
+#print axioms ContactDrift.prop3b_pos
+#print axioms ContactDrift.integral_G_le
+#print axioms ContactDrift.lintegral_G_le_kappa
+#print axioms ContactDrift.theorem2
+#print axioms ContactDrift.imitation_gap
+#print axioms ContactDrift.lintegral_comp_kernel_le
+#print axioms ContactDrift.mean_envelope
+#print axioms ContactDrift.event_mean_single
+#print axioms ContactDrift.theorem1_multi
+#print axioms ContactDrift.measure_abs_le_le
+#print axioms ContactDrift.lintegral_cornerJump_le
+#print axioms ContactDrift.theorem2_multi
+#print axioms ContactDrift.FlatWall.inner_qF_tImpact
+#print axioms ContactDrift.FlatWall.inner_qF_neg_of_lt
+#print axioms ContactDrift.FlatWall.inner_qF_nonpos
+#print axioms ContactDrift.FlatWall.inner_vF_tImpact
+#print axioms ContactDrift.FlatWall.vH_tImpact
+#print axioms ContactDrift.FlatWall.hasDerivAt_qH
+#print axioms ContactDrift.FlatWall.hasDerivAt_vH
+#print axioms ContactDrift.FlatWall.inner_qH_nonpos
+#print axioms ContactDrift.FlatWall.qH_eq_qOut
+#print axioms ContactDrift.FlatWall.qOut_eq_qF_of_nonpos
+#print axioms ContactDrift.FlatWall.event_bound_v
+#print axioms ContactDrift.FlatWall.event_bound_q
+#print axioms ContactDrift.FlatWall.apexHeight_lipschitz
+#print axioms ContactDrift.FlatWall.apexTime_lipschitz
+#print axioms ContactDrift.FlatWall.wall2_after_wall1
+#print axioms ContactDrift.FlatWall.wall2_unchanged_of_orthogonal
+#print axioms ContactDrift.FlatWall.two_walls_add
+#print axioms ContactDrift.FlatWall.event_bound_two_orthogonal
+#print axioms ContactDrift.FlatWall.wall2_not_sqrt
+#print axioms ContactDrift.FlatWall.coupling_sign
+#print axioms ContactDrift.FlatWall.norm_newton_le
+#print axioms ContactDrift.FlatWall.norm_impacts_le
+#print axioms ContactDrift.FlatWall.corner_jump_le
+#print axioms ContactDrift.FlatWall.newton_comm
+#print axioms ContactDrift.FlatWall.newton_comm_of_orthogonal
+#print axioms ContactDrift.FlatWall.norm_newton_comm_le
+#print axioms ContactDrift.Corner.runA_admissible
+#print axioms ContactDrift.Corner.continuous_runA
+#print axioms ContactDrift.Corner.runA_deriv₁
+#print axioms ContactDrift.Corner.runA_deriv₂
+#print axioms ContactDrift.Corner.runA_deriv₃
+#print axioms ContactDrift.Corner.runA_impact₁
+#print axioms ContactDrift.Corner.runA_slide_no_impact
+#print axioms ContactDrift.Corner.runA_impact₂
+#print axioms ContactDrift.Corner.runA_leaves
+#print axioms ContactDrift.Corner.runB_admissible
+#print axioms ContactDrift.Corner.continuous_runB
+#print axioms ContactDrift.Corner.runB_deriv₁
+#print axioms ContactDrift.Corner.runB_deriv₂
+#print axioms ContactDrift.Corner.runB_impact
+#print axioms ContactDrift.Corner.runB_leaves
+#print axioms ContactDrift.Corner.corner_O1
+#print axioms ContactDrift.Curved.ApexRun.sqrt_h_gap
+#print axioms ContactDrift.Curved.ApexRun.β_diff
+#print axioms ContactDrift.Curved.ApexRun.h_diff
+#print axioms ContactDrift.Curved.ApexRun.impact_time_compare
+#print axioms ContactDrift.Curved.ApexRun.impact_speed_compare
+#print axioms ContactDrift.Curved.Gap.impact_exists
+#print axioms ContactDrift.Curved.Gap.first_contact
+#print axioms ContactDrift.Curved.Gap.apex_time_compare
+#print axioms ContactDrift.Curved.Gap.impact_compare
+#print axioms ContactDrift.Curved.Setting.g_reset
+#print axioms ContactDrift.Curved.Setting.g₁_reset
+#print axioms ContactDrift.Curved.Setting.drift
+#print axioms ContactDrift.Curved.Setting.no_second_contact
+#print axioms ContactDrift.Curved.Setting.reset_diff
+#print axioms ContactDrift.Curved.Setting.event_bound
+#print axioms ContactDrift.Curved.Setting.event_bound_one
+#print axioms ContactDrift.Curved.Obstacle.setting
+#print axioms ContactDrift.Curved.Obstacle.norm_inversion_sub
+#print axioms ContactDrift.Curved.Obstacle.curvature

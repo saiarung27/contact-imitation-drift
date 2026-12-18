@@ -1,0 +1,511 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Source scan: no sorry, admit or axiom declarations
+Checking ContactDrift.Basic
+Checking ContactDrift.SqrtBound
+Checking ContactDrift.Grazing
+Checking ContactDrift.WorstCase
+Checking ContactDrift.Average
+Checking ContactDrift.Several
+Checking ContactDrift.FlatWall
+Checking ContactDrift.Corner
+Checking ContactDrift.CurvedApex
+Checking ContactDrift.CurvedGap
+Checking ContactDrift.CurvedStep
+Checking ContactDrift.Obstacle
+lemma2 : ∀ (h₁ h₂ m D : ℝ), |h₁ - m| ≤ D → |h₂ - m| ≤ D → |√(max h₁ 0) - √(max h₂ 0)| ≤ 2 * G m D
+@Grazing.jump_v : ∀ {a h E : ℝ},
+  0 < a → ∀ (s : ℝ), Grazing.vHit a h E s - Grazing.vFree a s = -(1 + E) * Grazing.speed a h
+@Grazing.jump_x : ∀ {a h E : ℝ},
+  0 < a → 0 ≤ h → ∀ (s : ℝ), Grazing.xHit a h E s - Grazing.xFree a h s = -(1 + E) * (Grazing.speed a h * s + 2 * h)
+@Grazing.grazing_not_lipschitz : ∀ {a E : ℝ}, 0 < a → 0 ≤ E → ∀ (C : ℝ), ∃ h > 0, C * h < (1 + E) * Grazing.speed a h
+@Grazing.event_bound : ∀ {a E : ℝ},
+  0 < a →
+    0 ≤ E →
+      ∀ {h₁ h₂ m D : ℝ},
+        |h₁ - m| ≤ D →
+          |h₂ - m| ≤ D → ∀ (s : ℝ), |Grazing.vOut a h₁ E s - Grazing.vOut a h₂ E s| ≤ 2 * (1 + E) * √(2 * a) * G m D
+theorem1 : ∀ (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          0 ≤ K →
+            0 ≤ ε →
+              δ 0 ≤ b / (1 - ρ) * ε →
+                (∀ (t : ℕ), ¬ev t → δ (t + 1) ≤ ρ * δ t + b * ε) →
+                  (∀ (t : ℕ), ev t → δ (t + 1) ≤ ρbar * (δ t + ε) + K * G (m t) (δ t + ε)) →
+                    (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                      ρ ^ (τ - 1) * J1 ρ b ρbar K ε ≤ A0 ρ b * ε →
+                        ∀ (t : ℕ), δ t ≤ max (J1 ρ b ρbar K ε) (A0 ρ b * ε) ∧ (ev t → δ t + ε ≤ 2 * A0 ρ b * ε)
+theorem1_sqrt : ∀ (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          0 ≤ K →
+            0 ≤ ε →
+              ε ≤ 1 →
+                δ 0 ≤ b / (1 - ρ) * ε →
+                  (∀ (t : ℕ), ¬ev t → δ (t + 1) ≤ ρ * δ t + b * ε) →
+                    (∀ (t : ℕ), ev t → δ (t + 1) ≤ ρbar * (δ t + ε) + K * G (m t) (δ t + ε)) →
+                      (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                        ρ ^ (τ - 1) * J1 ρ b ρbar K ε ≤ A0 ρ b * ε →
+                          ∀ (t : ℕ), δ t ≤ (2 * ρbar * A0 ρ b + K * √(2 * A0 ρ b) + A0 ρ b) * √ε
+@spacing_of_sqrt : ∀ {ρ b ρbar K ε : ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          0 ≤ ε → ε ≤ 1 → ρ ^ (τ - 1) * (2 * ρbar + K * √(2 / A0 ρ b)) ≤ √ε → ρ ^ (τ - 1) * J1 ρ b ρbar K ε ≤ A0 ρ b * ε
+@prop1b : ∀ {τ : ℕ},
+  1 ≤ τ →
+    ∀ {ρ b ρbar K ε : ℝ},
+      0 < ρ →
+        ρ < 1 →
+          0 ≤ b →
+            0 ≤ ρbar →
+              0 < K →
+                0 < ε →
+                  advδ τ ρ b ρbar K ε 0 ≤ b / (1 - ρ) * ε ∧
+                    (∀ (t : ℕ), ¬evEvery τ t → advδ τ ρ b ρbar K ε (t + 1) ≤ ρ * advδ τ ρ b ρbar K ε t + b * ε) ∧
+                      (∀ (t : ℕ),
+                          evEvery τ t →
+                            advδ τ ρ b ρbar K ε (t + 1) ≤
+                              ρbar * (advδ τ ρ b ρbar K ε t + ε) + K * G 0 (advδ τ ρ b ρbar K ε t + ε)) ∧
+                        (∀ (i t : ℕ), evEvery τ i → evEvery τ t → i < t → i + τ ≤ t) ∧
+                          ∀ (k : ℕ),
+                            1 ≤ k →
+                              Real.log (1 / ε) ≤ 2 ^ k * Real.log 2 →
+                                K * √(min (ρ ^ (τ - 1) * K) ((ρ ^ (τ - 1) * K) ^ 2) / 2) ≤
+                                  advδ τ ρ b ρbar K ε ((k + 1) * τ + 1)
+@prop1b_not_vanishing : ∀ {τ : ℕ},
+  1 ≤ τ →
+    ∀ {ρ b ρbar K : ℝ},
+      0 < ρ → ρ < 1 → 0 ≤ b → 0 ≤ ρbar → 0 < K → ∃ L > 0, ∀ (ε : ℝ), 0 < ε → ∃ t, L ≤ advδ τ ρ b ρbar K ε t
+@halving_lower : ∀ {x : ℕ → ℝ} {c ε : ℝ},
+  0 < c →
+    0 < ε → ε ≤ x 0 → (∀ (k : ℕ), c * √(x k) ≤ x (k + 1)) → ∀ (k : ℕ), c ^ (2 - 2 * (1 / 2) ^ k) * ε ^ (1 / 2) ^ k ≤ x k
+@prop3b_nonpos : ∀ {m l r γ hj : ℝ}, γ ≤ 0 → √(max (m + l + γ * √(max hj 0) + r) 0) ≤ √(max (m + l + r) 0)
+@prop3b_pos : ∀ {m l r γ hj : ℝ},
+  0 < γ → m + l + r = 0 → √(max (m + l + γ * √(max hj 0) + r) 0) = √γ * max hj 0 ^ (1 / 4)
+@lintegral_G_le_kappa : ∀ {μ : MeasureTheory.Measure ℝ} [inst : MeasureTheory.IsProbabilityMeasure μ] {p M : ℝ},
+  0 ≤ p →
+    0 < M →
+      μ.restrict (Set.Icc (-M) M) ≤ ENNReal.ofReal p • MeasureTheory.volume.restrict (Set.Icc (-M) M) →
+        ∀ (D : ℝ), ∫⁻ (m : ℝ), ENNReal.ofReal (G m D) ∂μ ≤ ENNReal.ofReal (kappa p M * D)
+@theorem2 : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          0 ≤ K →
+            0 ≤ ε →
+              0 ≤ p →
+                0 < M →
+                  (∀ (t : ℕ), Measurable (δ t)) →
+                    (∀ (t : ℕ), Measurable (m t)) →
+                      (∀ (t : ℕ) (ω : Ω), 0 ≤ δ t ω) →
+                        (∀ᵐ (ω : Ω) ∂P, δ 0 ω ≤ b / (1 - ρ) * ε) →
+                          (∀ (t : ℕ), ¬ev t → ∀ᵐ (ω : Ω) ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε) →
+                            (∀ (t : ℕ),
+                                ev t → ∀ᵐ (ω : Ω) ∂P, δ (t + 1) ω ≤ ρbar * (δ t ω + ε) + K * G (m t ω) (δ t ω + ε)) →
+                              (∀ (t : ℕ),
+                                  ev t →
+                                    ∃ κ,
+                                      ProbabilityTheory.IsMarkovKernel κ ∧
+                                        (∀ (d : ℝ),
+                                            (κ d).restrict (Set.Icc (-M) M) ≤
+                                              ENNReal.ofReal p • MeasureTheory.volume.restrict (Set.Icc (-M) M)) ∧
+                                          MeasureTheory.Measure.map (fun ω => (δ t ω + ε, m t ω)) P =
+                                            (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd κ) →
+                                (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                                  ρ ^ (τ - 1) * (ρbar + K * kappa p M) ≤ 1 / 2 →
+                                    ∀ (t : ℕ),
+                                      ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω) ∂P ≤
+                                        ENNReal.ofReal (max (2 * (ρbar + K * kappa p M)) 1 * A0 ρ b * ε)
+@imitation_gap : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (δ cE cL : ℕ → Ω → ℝ)
+  {Lc Cε : ℝ},
+  0 ≤ Lc →
+    (∀ (t : ℕ), Measurable (δ t)) →
+      (∀ (t : ℕ) (ω : Ω), 0 ≤ δ t ω) →
+        (∀ (t : ℕ), ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal Cε) →
+          (∀ (t : ℕ) (ω : Ω), |cL t ω - cE t ω| ≤ Lc * δ t ω) →
+            ∀ (T : ℕ),
+              ∫⁻ (ω : Ω), ENNReal.ofReal |∑ t ∈ Finset.range T, (cL t ω - cE t ω)| ∂P ≤ ENNReal.ofReal (Lc * ↑T * Cε)
+@mean_envelope : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ε →
+          0 ≤ L →
+            (∀ (t : ℕ) (ω : Ω), 0 ≤ δ t ω) →
+              (∀ᵐ (ω : Ω) ∂P, δ 0 ω ≤ b / (1 - ρ) * ε) →
+                (∀ (t : ℕ), ¬ev t → ∀ᵐ (ω : Ω) ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε) →
+                  (∀ (t : ℕ),
+                      ev t →
+                        ∫⁻ (ω : Ω), ENNReal.ofReal (δ (t + 1) ω) ∂P ≤
+                          ENNReal.ofReal L * ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω + ε) ∂P) →
+                    (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                      ρ ^ (τ - 1) * L ≤ 1 / 2 →
+                        ∀ (t : ℕ), ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal (max (2 * L) 1 * A0 ρ b * ε)
+theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ → Fin n → ℝ) {ρ b ρbar ε : ℝ} {K : Fin n → ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          (∀ (i : Fin n), 0 ≤ K i) →
+            0 ≤ ε →
+              δ 0 ≤ b / (1 - ρ) * ε →
+                (∀ (t : ℕ), ¬ev t → δ (t + 1) ≤ ρ * δ t + b * ε) →
+                  (∀ (t : ℕ), ev t → δ (t + 1) ≤ ρbar * (δ t + ε) + ∑ i, K i * G (m t i) (δ t + ε)) →
+                    (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                      ρ ^ (τ - 1) * J1 ρ b ρbar (∑ i, K i) ε ≤ A0 ρ b * ε →
+                        ∀ (t : ℕ), δ t ≤ max (J1 ρ b ρbar (∑ i, K i) ε) (A0 ρ b * ε) ∧ (ev t → δ t + ε ≤ 2 * A0 ρ b * ε)
+@measure_abs_le_le : ∀ {μ : MeasureTheory.Measure ℝ} [inst : MeasureTheory.IsProbabilityMeasure μ] {ps S Ls d : ℝ},
+  0 ≤ ps →
+    0 < S →
+      0 ≤ Ls →
+        0 ≤ d →
+          μ.restrict (Set.Icc (-S) S) ≤ ENNReal.ofReal ps • MeasureTheory.volume.restrict (Set.Icc (-S) S) →
+            μ {y | |y| ≤ Ls * d} ≤ ENNReal.ofReal (kappaC ps S Ls * d)
+@theorem2_multi : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n nc : ℕ} (m : ℕ → Fin n → Ω → ℝ)
+  (sgap : ℕ → Fin nc → Ω → ℝ) {ρ b ρbar ε : ℝ} {K p M : Fin n → ℝ} {Jc Ls ps S : Fin nc → ℝ} {τ : ℕ},
+  0 ≤ ρ →
+    ρ < 1 →
+      0 ≤ b →
+        0 ≤ ρbar →
+          0 ≤ ε →
+            (∀ (i : Fin n), 0 ≤ K i) →
+              (∀ (i : Fin n), 0 ≤ p i) →
+                (∀ (i : Fin n), 0 < M i) →
+                  (∀ (k : Fin nc), 0 ≤ Jc k) →
+                    (∀ (k : Fin nc), 0 ≤ Ls k) →
+                      (∀ (k : Fin nc), 0 ≤ ps k) →
+                        (∀ (k : Fin nc), 0 < S k) →
+                          (∀ (t : ℕ), Measurable (δ t)) →
+                            (∀ (t : ℕ) (i : Fin n), Measurable (m t i)) →
+                              (∀ (t : ℕ) (k : Fin nc), Measurable (sgap t k)) →
+                                (∀ (t : ℕ) (ω : Ω), 0 ≤ δ t ω) →
+                                  (∀ᵐ (ω : Ω) ∂P, δ 0 ω ≤ b / (1 - ρ) * ε) →
+                                    (∀ (t : ℕ), ¬ev t → ∀ᵐ (ω : Ω) ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε) →
+                                      (∀ (t : ℕ),
+                                          ev t →
+                                            ∀ᵐ (ω : Ω) ∂P,
+                                              δ (t + 1) ω ≤
+                                                ρbar * (δ t ω + ε) + ∑ i, K i * G (m t i ω) (δ t ω + ε) +
+                                                  ∑ k, cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) →
+                                        (∀ (t : ℕ),
+                                            ev t →
+                                              ∀ (i : Fin n),
+                                                ∃ κ,
+                                                  ProbabilityTheory.IsMarkovKernel κ ∧
+                                                    (∀ (d : ℝ),
+                                                        (κ d).restrict (Set.Icc (-M i) (M i)) ≤
+                                                          ENNReal.ofReal (p i) •
+                                                            MeasureTheory.volume.restrict (Set.Icc (-M i) (M i))) ∧
+                                                      MeasureTheory.Measure.map (fun ω => (δ t ω + ε, m t i ω)) P =
+                                                        (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd κ) →
+                                          (∀ (t : ℕ),
+                                              ev t →
+                                                ∀ (k : Fin nc),
+                                                  ∃ κ,
+                                                    ProbabilityTheory.IsMarkovKernel κ ∧
+                                                      (∀ (d : ℝ),
+                                                          (κ d).restrict (Set.Icc (-S k) (S k)) ≤
+                                                            ENNReal.ofReal (ps k) •
+                                                              MeasureTheory.volume.restrict (Set.Icc (-S k) (S k))) ∧
+                                                        MeasureTheory.Measure.map (fun ω => (δ t ω + ε, sgap t k ω)) P =
+                                                          (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd
+                                                            κ) →
+                                            (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
+                                              ρ ^ (τ - 1) *
+                                                    (ρbar + ∑ i, K i * kappa (p i) (M i) +
+                                                      ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)) ≤
+                                                  1 / 2 →
+                                                ∀ (t : ℕ),
+                                                  ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω) ∂P ≤
+                                                    ENNReal.ofReal
+                                                      (max
+                                                            (2 *
+                                                              (ρbar + ∑ i, K i * kappa (p i) (M i) +
+                                                                ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)))
+                                                            1 *
+                                                          A0 ρ b *
+                                                        ε)
+@FlatWall.event_bound_v : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {a E : ℝ}
+  {ν g : W},
+  0 < a →
+    ‖ν‖ = 1 →
+      0 ≤ E →
+        ∀ {q₁ v₁ q₂ v₂ : W} {m D : ℝ},
+          |FlatWall.apexHeight a ν q₁ v₁ - m| ≤ D →
+            |FlatWall.apexHeight a ν q₂ v₂ - m| ≤ D →
+              ∀ (s : ℝ),
+                ‖FlatWall.vH a E ν g q₁ v₁ s - FlatWall.vH a E ν g q₂ v₂ s‖ ≤ ‖v₁ - v₂‖ + 2 * (1 + E) * √(2 * a) * G m D
+@FlatWall.event_bound_q : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {a E : ℝ}
+  {ν g : W},
+  0 < a →
+    ‖ν‖ = 1 →
+      0 ≤ E →
+        ∀ {q₁ v₁ q₂ v₂ : W} {m D : ℝ},
+          |FlatWall.apexHeight a ν q₁ v₁ - m| ≤ D →
+            |FlatWall.apexHeight a ν q₂ v₂ - m| ≤ D →
+              ∀ (s : ℝ),
+                ‖FlatWall.qOut a E ν g q₁ v₁ s - FlatWall.qOut a E ν g q₂ v₂ s‖ ≤
+                  ‖FlatWall.qF g q₁ v₁ s - FlatWall.qF g q₂ v₂ s‖ +
+                    (1 + E) *
+                      (2 * √(2 * a) * |s - FlatWall.apexTime a ν v₁| * G m D +
+                          FlatWall.speed a ν q₂ v₂ * |FlatWall.apexTime a ν v₁ - FlatWall.apexTime a ν v₂| +
+                        2 * |FlatWall.apexHeight a ν q₁ v₁ - FlatWall.apexHeight a ν q₂ v₂|)
+@FlatWall.wall2_after_wall1 : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {g : W}
+  {a₁ a₂ E₁ : ℝ} {ν₁ ν₂ : W},
+  0 < a₁ →
+    0 < a₂ →
+      inner ν₂ g = -a₂ →
+        ∀ (q v : W),
+          FlatWall.apexHeight a₂ ν₂ (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
+              (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) =
+            FlatWall.apexHeight a₂ ν₂ q v +
+                -(1 + E₁) * √(2 * a₁) * inner ν₁ ν₂ * inner ν₂ (FlatWall.vF g v (FlatWall.tImpact a₁ ν₁ q v)) / a₂ *
+                  √(max (FlatWall.apexHeight a₁ ν₁ q v) 0) +
+              (1 + E₁) ^ 2 * (2 * a₁) * inner ν₁ ν₂ ^ 2 / (2 * a₂) * max (FlatWall.apexHeight a₁ ν₁ q v) 0
+@FlatWall.two_walls_add : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {g : W}
+  {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W},
+  0 < a₁ →
+    0 < a₂ →
+      inner ν₂ g = -a₂ →
+        inner ν₁ ν₂ = 0 →
+          ∀ (q v : W) (s : ℝ),
+            FlatWall.vH a₂ E₂ ν₂ g (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
+                (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) (s - FlatWall.tImpact a₁ ν₁ q v) =
+              FlatWall.vF g v s - ((1 + E₁) * FlatWall.speed a₁ ν₁ q v) • ν₁ -
+                ((1 + E₂) * FlatWall.speed a₂ ν₂ q v) • ν₂
+@FlatWall.wall2_not_sqrt : ∀ {γ β : ℝ}, 0 < γ → 0 ≤ β → ∀ (C : ℝ), ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0)
+@FlatWall.corner_jump_le : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W]
+  (l₁ l₂ : List (ℝ × W)),
+  (∀ p ∈ l₁, ‖p.2‖ = 1 ∧ 0 ≤ p.1 ∧ p.1 ≤ 1) →
+    (∀ p ∈ l₂, ‖p.2‖ = 1 ∧ 0 ≤ p.1 ∧ p.1 ≤ 1) → ∀ (v : W), ‖FlatWall.impacts l₁ v - FlatWall.impacts l₂ v‖ ≤ 2 * ‖v‖
+@FlatWall.newton_comm : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] (E₁ E₂ : ℝ)
+  (ν₁ ν₂ v : W),
+  FlatWall.newton E₁ ν₁ (FlatWall.newton E₂ ν₂ v) - FlatWall.newton E₂ ν₂ (FlatWall.newton E₁ ν₁ v) =
+    ((1 + E₁) * (1 + E₂) * inner ν₁ ν₂) • (inner ν₂ v • ν₁ - inner ν₁ v • ν₂)
+@Corner.corner_O1 : ∀ {η : ℝ},
+  0 < η →
+    η < 1 →
+      Corner.runA η 0 - Corner.runB η 0 = (0, -2 * η) ∧
+        ∀ (t : ℝ),
+          1 + η < t →
+            ∃ vA vB, HasDerivAt (Corner.runA η) vA t ∧ HasDerivAt (Corner.runB η) vB t ∧ vA - vB = (-1 / 2, 1 / 2)
+@Curved.Gap.impact_compare : ∀ {aL aU t₀ t₁ : ℝ} (γ₁ γ₂ : Curved.Gap aL aU t₀ t₁),
+  0 < aL →
+    ∀ {e₁ e₂ CA W : ℝ},
+      0 ≤ e₁ →
+        0 ≤ e₂ →
+          0 ≤ CA →
+            (∀ t ∈ Set.Icc t₀ t₁, |γ₁.dy t - γ₂.dy t| ≤ e₁) →
+              (∀ t ∈ Set.Icc t₀ t₁, |γ₁.A t - γ₂.A t| ≤ e₂) →
+                (∀ t ∈ Set.Icc t₀ t₁, ∀ t' ∈ Set.Icc t₀ t₁, |γ₂.A t - γ₂.A t'| ≤ CA * |t - t'|) →
+                  ∀ {s₁ s₂ u₁ u₂ : ℝ},
+                    s₁ ∈ Set.Icc t₀ t₁ →
+                      s₂ ∈ Set.Icc t₀ t₁ →
+                        γ₁.dy s₁ = 0 →
+                          γ₂.dy s₂ = 0 →
+                            t₀ ≤ s₁ - W →
+                              t₀ ≤ s₂ - W →
+                                u₁ ∈ Set.Icc 0 W →
+                                  u₂ ∈ Set.Icc 0 W →
+                                    γ₁.y (s₁ - u₁) = 0 →
+                                      γ₂.y (s₂ - u₂) = 0 →
+                                        |γ₁.dy (s₁ - u₁) - γ₂.dy (s₂ - u₂)| ≤
+                                            aU * (√(2 * aU) / aL) *
+                                                (|√(γ₁.y s₁) - √(γ₂.y s₂)| + (e₂ + CA * (e₁ / aL)) * √(γ₂.y s₂) / aL) +
+                                              (e₂ + CA * (e₁ / aL)) * √(2 * γ₂.y s₂ / aL) ∧
+                                          |s₁ - u₁ - (s₂ - u₂)| ≤
+                                            e₁ / aL +
+                                              √(2 * aU) / aL *
+                                                (|√(γ₁.y s₁) - √(γ₂.y s₂)| + (e₂ + CA * (e₁ / aL)) * √(γ₂.y s₂) / aL)
+@Curved.Setting.event_bound : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (S : Curved.Setting E) {Er aL aU M W δ a b : ℝ},
+  0 ≤ Er →
+    0 < aL →
+      0 ≤ M →
+        0 ≤ δ →
+          ∀ {z₁ z₂ w₁ w₂ : ℝ → E},
+            S.IsTraj z₁ a b →
+              S.IsTraj z₂ a b →
+                (∀ t ∈ Set.Icc a b, ‖S.F (z₂ t)‖ ≤ M) →
+                  (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₁ t)) →
+                    (∀ t ∈ Set.Icc a b, -S.g₂ (z₁ t) ≤ aU) →
+                      (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₂ t)) →
+                        (∀ t ∈ Set.Icc a b, -S.g₂ (z₂ t) ≤ aU) →
+                          ‖z₁ a - z₂ a‖ ≤ δ →
+                            ∀ {s₁ s₂ u₁ u₂ : ℝ},
+                              s₁ ∈ Set.Icc a b →
+                                s₂ ∈ Set.Icc a b →
+                                  S.g₁ (z₁ s₁) = 0 →
+                                    S.g₁ (z₂ s₂) = 0 →
+                                      a ≤ s₁ - W →
+                                        a ≤ s₂ - W →
+                                          u₁ ∈ Set.Icc 0 W →
+                                            u₂ ∈ Set.Icc 0 W →
+                                              S.g (z₁ (s₁ - u₁)) = 0 →
+                                                S.g (z₂ (s₂ - u₂)) = 0 →
+                                                  S.IsTraj w₁ (s₁ - u₁) b →
+                                                    S.IsTraj w₂ (s₂ - u₂) b →
+                                                      (∀ t ∈ Set.Icc (s₁ - u₁) b, ‖S.F (w₁ t)‖ ≤ M) →
+                                                        (∀ t ∈ Set.Icc (s₂ - u₂) b, ‖S.F (w₂ t)‖ ≤ M) →
+                                                          w₁ (s₁ - u₁) = S.reset Er (z₁ (s₁ - u₁)) →
+                                                            w₂ (s₂ - u₂) = S.reset Er (z₂ (s₂ - u₂)) →
+                                                              ∀ {t : ℝ},
+                                                                s₁ - u₁ ≤ t →
+                                                                  s₂ - u₂ ≤ t →
+                                                                    t ≤ b →
+                                                                      ‖w₁ t - w₂ t‖ ≤
+                                                                        S.stepB Er M aL aU W δ a b (S.g (z₁ s₁))
+                                                                          (S.g (z₂ s₂))
+@Curved.Setting.event_bound_one : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (S : Curved.Setting E) {Er aL aU W δ a b : ℝ},
+  0 ≤ Er →
+    0 < aL →
+      0 ≤ δ →
+        ∀ {z₁ z₂ w₁ : ℝ → E},
+          S.IsTraj z₁ a b →
+            S.IsTraj z₂ a b →
+              (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₁ t)) →
+                (∀ t ∈ Set.Icc a b, -S.g₂ (z₁ t) ≤ aU) →
+                  ‖z₁ a - z₂ a‖ ≤ δ →
+                    ∀ {s₁ u₁ : ℝ},
+                      s₁ ∈ Set.Icc a b →
+                        S.g₁ (z₁ s₁) = 0 →
+                          a ≤ s₁ - W →
+                            u₁ ∈ Set.Icc 0 W →
+                              S.g (z₁ (s₁ - u₁)) = 0 →
+                                ∀ {H₂ : ℝ},
+                                  H₂ ≤ 0 →
+                                    S.IsTraj w₁ (s₁ - u₁) b →
+                                      w₁ (s₁ - u₁) = S.reset Er (z₁ (s₁ - u₁)) →
+                                        ∀ {t : ℝ},
+                                          s₁ - u₁ ≤ t →
+                                            t ≤ b →
+                                              ‖w₁ t - z₂ t‖ ≤
+                                                Real.exp (↑S.K * (b - a)) *
+                                                  (S.driftB δ a b +
+                                                    (1 + Er) * S.MV * (aU * √(2 / aL)) * |√(S.g (z₁ s₁)) - √H₂|)
+@Curved.Obstacle.setting : {W : Type u_1} →
+  [inst : NormedAddCommGroup W] →
+    [inst_1 : InnerProductSpace ℝ W] → (R Qm Vm : ℝ) → 0 < R → 0 ≤ Qm → 0 ≤ Vm → Curved.Setting (W × W)
+'ContactDrift.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.xFree_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.vHit_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.xFree_neg_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.hasDerivAt_xHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.hasDerivAt_vHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.xHit_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.jump_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.jump_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.outgoing_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.grazing_not_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.outgoing_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Grazing.event_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.theorem1_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.spacing_of_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.spacing_of_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.log_div_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.halving_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.halving_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.prop1b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.prop1b_not_vanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.prop3b_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.prop3b_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.integral_G_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.lintegral_G_le_kappa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.imitation_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.lintegral_comp_kernel_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.mean_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.event_mean_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.theorem1_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.measure_abs_le_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.lintegral_cornerJump_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.theorem2_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_neg_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_vF_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.vH_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.hasDerivAt_qH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.hasDerivAt_vH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qH_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.qH_eq_qOut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.qOut_eq_qF_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.apexHeight_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.apexTime_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_after_wall1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_unchanged_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.two_walls_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_two_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_not_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.coupling_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_newton_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_impacts_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.corner_jump_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.newton_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.newton_comm_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_newton_comm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.continuous_runA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_impact₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_slide_no_impact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_impact₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.continuous_runB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_deriv₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_deriv₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_impact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.corner_O1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.ApexRun.sqrt_h_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.ApexRun.β_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.ApexRun.h_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.ApexRun.impact_time_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.ApexRun.impact_speed_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Gap.impact_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Gap.first_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Gap.apex_time_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Gap.impact_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.g_reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.g₁_reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.no_second_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.reset_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.event_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.event_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Obstacle.setting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Obstacle.norm_inversion_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Obstacle.curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom check
+All 96 axiom reports use only propext, Classical.choice, Quot.sound (or no axioms).
+Kernel replay: ContactDrift.Basic / 10 declarations
+Kernel replay: ContactDrift.SqrtBound / 3 declarations
+Kernel replay: ContactDrift.Grazing / 42 declarations
+Kernel replay: ContactDrift.WorstCase / 57 declarations
+Kernel replay: ContactDrift.Average / 17 declarations
+Kernel replay: ContactDrift.Several / 10 declarations
+Kernel replay: ContactDrift.FlatWall / 58 declarations
+Kernel replay: ContactDrift.Corner / 36 declarations
+Kernel replay: ContactDrift.CurvedApex / 41 declarations
+Kernel replay: ContactDrift.CurvedGap / 36 declarations
+Kernel replay: ContactDrift.CurvedStep / 65 declarations
+Kernel replay: ContactDrift.Obstacle / 44 declarations
+Kernel replay: ContactDrift / 0 declarations
+Kernel replay complete: 419 declarations.

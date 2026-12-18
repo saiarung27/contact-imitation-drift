@@ -21,7 +21,7 @@ vt = np.array([-N[0][1], N[0][0]]); v = (2.0*N[0] + 0.7*vt)[None, :]
 old = (G.KP, G.KD); G.KP = 0.0; G.KD = 0.0
 p2, v2, imp = G.physics(p, v, p.copy(), 0.5)
 G.KP, G.KD = old
-print("2. impact:", imp[0], " normal v after:", float(v2[0] @ N[0]), "(expect -1.0)  tangential:", float(v2[0] @ vt), "(expect 0.7)")
+print("2. impact:", imp[0], " normal v after:", round(float(v2[0] @ N[0]), 12), "(expect -1.0)  tangential:", round(float(v2[0] @ vt), 12), "(expect 0.7)")
 # 3
 wot = [0]; g = G.grazing_amps(1, wot)
 print("4a. tuned amp", g, " free violation", G.free_violation(g[None, :], 1, wot)[0])

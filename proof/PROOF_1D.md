@@ -3,8 +3,10 @@
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
 tighten_checks.py); the recursion arguments are checked by hand and by simulation of the abstract recursion.
-Lean formalization not done: installing Lean was blocked twice by this workspace's safety check (second
-attempt on Sai's go-ahead, Dec 18). Not peer reviewed.
+Lean formalization (Dec 18, later): Lemma 2, Theorems 1 and 2, Propositions 1b, 3 (halving) and 3b, and the
+corollary are checked in Lean 4 for the abstract recursion of Section 3; Lemma 1 in the constant-acceleration
+model. See ../ContactDrift/ and the README section "Lean formalization" for the theorem names. The formalization
+corrected two constants (Correction 3, marked below). Not peer reviewed.
 
 Credit. The square-root jump at a grazing impact is classical (Nordmark 1991; di Bernardo, Budd, Champneys &
 Kowalczyk 2008, discontinuity mappings). That additive noise near grazing gives sqrt(eps)-sized responses is
@@ -70,6 +72,9 @@ Upper bound. Under (A), (B), (S) with tau >= 1 + log( (2 rhobar A0 eps + K sqrt(
 
     sup_t delta_t <= 2 rhobar A0 eps + K sqrt(2 A0 eps)  =  O(sqrt(eps)).
 
+[Correction 3, from the Lean check: before the first event delta can reach (A0 - 1) eps, so the bound is
+max(2 rhobar A0 eps + K sqrt(2 A0 eps), A0 eps), as the last line of the proof says. Lean: theorem1, theorem1_sqrt.]
+
 Proof. Induction on j. Suppose D_j <= 2 A0 eps. Then delta_{t_j+1} <= J := 2 rhobar A0 eps + K sqrt(2 A0 eps).
 By (A) over the tau - 1 steps to the next event, D_{j+1} <= rho^(tau-1) J + A0 eps <= 2 A0 eps by the
 choice of tau. D_1 <= A0 eps by (A) from delta_0 = 0. Between events delta is at most max(J, A0 eps). QED.
@@ -108,6 +113,10 @@ Statement. If (A), (B), (S) and (AC) hold and tau is large enough that rho^(tau-
 with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
 
     E delta_t <= 2 (rhobar + K kappa) A0 eps = C eps,
+
+[Correction 3, from the Lean check: before the first event E delta_t can reach (A0 - 1) eps, so the bound is
+max(2 (rhobar + K kappa), 1) A0 eps; it equals C eps when rhobar + K kappa >= 1/2. Lean: theorem2. The key bound
+below holds for every D > 0 from G <= D / sqrt|m| alone (Lean: lintegral_G_le_kappa).]
 
 with C independent of eps, T and the number of events N. The required tau does not depend on eps.
 

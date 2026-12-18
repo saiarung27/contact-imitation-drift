@@ -1,5 +1,5 @@
 1. free step max error: 0.0 0.0
-2. impact: [ True False]  normal v after: -1.0000000000000004 (expect -1.0)  tangential: 0.6999999999999998 (expect 0.7)
+2. impact: [ True False]  normal v after: -1.0 (expect -1.0)  tangential: 0.7 (expect 0.7)
 4a. tuned amp [1.15877955]  free violation [7.96888597e-18]
 4b. expert with walls vs free run, max |diff|: 5.825482318755348e-10  expert impacts: True
 3. offset 1e-10: overshoot h 9.90e-11  max position change vs free 2.05e-06  ratio/sqrt(h) 0.207

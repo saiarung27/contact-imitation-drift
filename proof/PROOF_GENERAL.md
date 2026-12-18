@@ -15,6 +15,13 @@ Margin of constraint i in a step: h_i = -(minimum of phi_i along the wall-remove
 free flight would penetrate. Non-degenerate grazing: at a free-flight minimum of phi_i, d^2 phi_i / dt^2 >= a_min > 0.
 
 ## Local event bound in n-D (classical input)
+[Lean (FlatWall.lean): for a flat wall under constant acceleration, in any dimension, this is proved exactly, for
+two different states with their own apex times (event_bound_v, event_bound_q). Lean (CurvedApex, CurvedGap,
+CurvedStep): for curved walls, state-dependent forces and a mass matrix, the step-map bound in the difference form
+used below is proved directly, comparing two runs with Gronwall and bounds on the gap curvature (no differentiation
+of the flow): Curved.Setting.event_bound (both runs impact), event_bound_one (one run impacts). Conditions: Lipschitz
+dynamics and gap derivatives on a region, curvature of the gap in [a_L, a_U] along the runs, runs stay in the region.
+Instance: a point bouncing off a round obstacle (Curved.Obstacle.setting).]
 Near a non-degenerate grazing of constraint i, the step map satisfies, to leading order,
     Phi(z) = Phi_free(z) + sqrt(h_i(z)+) w_i(z) + O(h_i+),
 with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gradient. Hence
@@ -25,7 +32,14 @@ which with Lemma 2 of PROOF_1D.md is exactly (B) with G(m, D) = min(sqrt D, D / 
 Events are indexed over all constraints. Two different constraints grazing in the same step, with
 linearly independent normals and no simultaneous impact, add their terms: K_1 G(m_1, D) + K_2 G(m_2, D),
 still order sqrt(D) worst case and order D in expectation (linearity of expectation; each margin needs the
-conditional density bound). Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
+conditional density bound).
+[Correction 5, from the Lean check (FlatWall.lean): this holds when the normals are orthogonal, not in general.
+The wall-1 impulse changes wall 2's apex height by gamma sqrt(H_1+) + beta H_1+, with
+gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0 (FlatWall.wall2_after_wall1). Orthogonal
+normals give gamma = beta = 0 and the terms add (FlatWall.two_walls_add). If gamma > 0 (wall 2 still approached,
+<n_1, n_2> < 0) the wall-2 square root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds
+(FlatWall.wall2_not_sqrt): Proposition 3b inside one step. So the summed form below needs orthogonal normals or
+gamma <= 0.] Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
 be active in one step, and N counting events over all constraints.
 
 ## Theorem 1G / 2G (statement, tightened Dec 18)
@@ -46,6 +60,10 @@ expert closed loop off impacts, including phases of persistent contact, with rat
        a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
        an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
 Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
+The recursion arguments are dimension-free and are the ones checked in Lean. Given the n-D event bound as a
+hypothesis, Lean checks 1G with K summed over constraints (theorem1_multi) and 2G with several contacts and a corner
+term (theorem2_multi, ../ContactDrift/Several.lean). The n-D local bound itself is the cited many-DOF grazing map
+and is not formalized.
 
 ## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
 Where two constraints are hit in the same instant, the post-impact velocity depends on the order of the two
@@ -55,8 +73,13 @@ across the surface where the two impact times are equal. Let s_j be the expert's
 event, a smooth function of the state with gradient bounded by L_s. The order can differ between expert and
 learner only if |s_j| <= L_s D_j. So:
   worst case: an O(1) jump, for any eps (no Holder bound at all);
+  [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart end with velocities
+  (-1/2, 1/2) apart for every eta. The jump is at most 2|v| for any impact order (FlatWall.corner_jump_le).]
   average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j,
   which is linear, so Theorem 2's recursion goes through with K kappa replaced by K kappa + 2 p_s L_s J_max.
+  [Correction 4, from the Lean check: 2 p_s L_s J_max D_j needs L_s D_j inside the window where the density bound
+  holds. With the density bound on [-S, S], the bound for every D_j is (2 p_s + 1/S) L_s J_max D_j. Lean:
+  measure_abs_le_le, theorem2_multi, assuming the corner jump bound J_max and one corner per event step.]
 Credit: this is the jump-discontinuity mechanism with anti-concentration of Block, Simchowitz & Tedrake
 (arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Checked by hand only, not in
 simulation. Corner models other than sequential Newton impacts (e.g. simultaneous impulse laws) are not covered.

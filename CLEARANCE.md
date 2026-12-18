@@ -49,7 +49,71 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 **Verdict: CLEAN (quick check).** Unchecked: Google Scholar.
 
-## Check 5: drift scaling with error size near contact in real engines and with a learned policy (before sim5 to sim7)
+## Check 5: finishing the standing gaps (2026-12-18, second pass)
+
+Tools: Semantic Scholar web (device browser), arXiv API + full-text keyword check,
+web search, OpenAlex/OpenCitations attempts, Google Scholar attempts (blocked, below).
+Raw arXiv outputs: `search/clearance-2026-12-18b/`.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Semantic Scholar citers of 2507.09061, web | 28 citations shown; all 28/28 citing titles scanned. None contains contact, impact, grazing, nonsmooth, hybrid dynamics, friction, or error bounds. Chunking follow-ups only: Lazzati et al. 2026 (arXiv 2608.02547, already in Check 1; deterministic 1-Lipschitz dynamics), Goyal 2026 (empirical stability measurement), rest empirical VLA/robot-policy |
+| 12-18 | Semantic Scholar citers of 2301.11187, web | 14 citations shown; all 14/14 citing titles scanned. Only flag: Block et al. 2024, "Butterfly Effects of SGD Noise" (behavior cloning, smooth setting, no contact). No title contains contact, imitation, or error bounds. One citer TLDR mentions contact forces (Levy et al. 2024, model-based walking); not an imitation error-bound proof |
+| 12-18 | Semantic Scholar search "Nordmark grazing imitation learning" | 3 results, all animal-behavior imitation. Nothing on Nordmark maps, grazing, or robot imitation |
+| 12-18 | Semantic Scholar search "behavior cloning contact dynamics compounding error bound" | 78 results, top 10 inspected. Contact papers empirical (Seo et al. 2026 contact-rich manipulation; Cao et al. 2023/2025); bound papers generic/smooth (Stable-BC, linearized error dynamics; Xu et al. 2025, no contact stated). None proves imitation bounds under contact/impact/grazing |
+| 12-18 | arXiv 2611.19679, abstract + full text | Matin, Yeo & Delle Monache, "A discontinuous time to collision feedback..." (2026-11-15). Collision-time map regularity at grazing, Filippov solutions, Hamilton-Jacobi residual estimates. Full-text keyword check: no imitation, behavior cloning, chunking, anti-concentration, or compounding. Learned-feedback safety stated open. Not a threat; dynamics-side regularity, credited territory |
+| 12-18 | arXiv API keyword searches | `grazing AND "behavior cloning"` 0; `grazing AND "imitation learning"` 0; `"behavior cloning" AND contact AND theorem` 0; `"imitation learning" AND "contact dynamics" AND bound` 0; `"anti-concentration" AND contact AND imitation` 0; `Nordmark AND (learning OR control OR imitation)` 3, all irrelevant (author-name matches). `"compounding error" AND contact` 10, all empirical/world-model; near misses read: 2604.23000 (data curation), 2405.19307 (corrective labels, empirical) |
+| 12-18 | Web searches: Nordmark/grazing bounds in learning or control; chunking + contact theory; anti-concentration + contact margin; Simchowitz/Pfrommer 2026 + contact | No imitation bound under contact. Dynamics-side control near grazing only (Dankowicz & Jerrelind 2005; degeneration-stabilization literature), square-root singularity classical. Credited, not claimed |
+| 12-18 | Semantic Scholar API; OpenAlex citers endpoint | Both returned HTTP 429 (rate limit) from this network; stopped, not retried. OpenAlex counts only: 2507.09061 cited_by 32, 2301.11187 cited_by 22, 2307.14619 cited_by 57 (higher than Semantic Scholar's 28/14; the difference is uninspected). OpenCitations: empty for both arXiv DOIs |
+| 12-18 | Google Scholar, 5 queries (cited-by 2507.09061, cited-by 2301.11187, 3 keyword) | **Blocked, no results obtained.** Cloud browsers: reCAPTCHA, then non-interactive "automated queries" block; a solved reCAPTCHA did not clear Scholar search; user takeover saw the same block. Retry planned from the user's Windows Chrome (home network) |
+
+**Verdict: UNCLEARED.** CLEAN at Semantic Scholar + arXiv + web level for the
+narrowed imitation claim; no prior work found proving worst-case sqrt(eps),
+average O(eps) under anti-concentration, spacing conditions, or chunking effects
+under contact/impact/grazing. Not CLEAN overall until (a) Google Scholar
+cited-by/keyword queries run from a non-blocked network, and (b) the
+OpenAlex-vs-Semantic-Scholar citer-count gap (32 vs 28; 22 vs 14) is inspected.
+Semantic Scholar can also lag by weeks.
+
+## Check 6: Google Scholar from a non-blocked network (2026-12-18)
+
+Run in the user's Windows Chrome (home network); no CAPTCHA or block.
+Title/snippet-level, plus one full-text follow-up below.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Scholar cited-by 2507.09061 | Cited by 25; all 25/25 citing titles scanned. None flagged for contact, impact, grazing, nonsmooth, hybrid dynamics, friction, or error bounds. Chunking/diffusion/VLA follow-ups, mostly empirical |
+| 12-18 | Scholar cited-by 2301.11187 | Cited by 20; all 20/20 citing titles scanned. Only flag: Block et al. 2024 SGD-noise behavior cloning (no contact). No title mentions contact or imitation |
+| 12-18 | Scholar keyword "behavior cloning contact dynamics compounding error bound" | About 17,000 results, top 10 inspected. Contact papers empirical; theory papers smooth/PD/general. Closest: Seo 2026, arXiv 2604.14484 (see below) |
+| 12-18 | Scholar keyword "Nordmark grazing imitation learning" | About 33 results. Grazing-dynamics papers and imitation papers, none combining them |
+| 12-18 | Scholar keyword "grazing impact square root error bound control learning" | About 25,500 results, top 10 inspected. Nearest: Tan et al. 2023, deep-RL control of a near-grazing impact oscillator (numerical control, no imitation bound); rest dynamics/feedback/fuzzy control or ecology noise |
+| 12-18 | Seo arXiv 2604.14484, full text | "Behavior Cloning Under PD Control..." Finite-horizon gain-dependent error amplification, linear PD. Contact appears 6 times: an empirical contact-rich check and "extend the analysis to nonlinear contact dynamics" as future work. No contact/impact/grazing theorem, no sqrt(eps). Not a threat |
+
+**Verdict: CLEAN at Google Scholar + Semantic Scholar + arXiv + web level**
+(2026-12-18) for the narrowed imitation claim: no prior work found proving
+worst-case sqrt(eps), average O(eps) under anti-concentration, spacing
+conditions, or chunking effects under contact/impact/grazing. This supersedes
+the UNCLEARED verdict in Check 5. Remaining caveats: OpenAlex citer counts
+(32 for 2507.09061, 22 for 2301.11187) exceed Semantic Scholar (28/14) and
+Scholar (25/20) and its citer lists were not inspected (API 429); indexes lag
+by weeks; title/snippet-level scans can miss a result buried in a body.
+Scoop risk stays high.
+
+## Check 7: OpenAlex citer lists via web UI (2026-12-18)
+
+The API route was rate-limited (429, Check 5); the web UI in the user's
+Windows Chrome was not. Title-level scan, abstracts for flagged items.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | OpenAlex citers of W4414690251 (2507.09061) | "Cited by: 32", all 32/32 citing titles scanned. One contact flag: Suh, Pang, Zhao & Tedrake, "Dexterous contact-rich manipulation via the contact trust region" (arXiv 2505.02291) — contact-model trust region + MPC planning, empirical; no imitation error bound. No impact/grazing/nonsmooth/hybrid/friction/error-bounds titles |
+| 12-18 | OpenAlex citers of W7133201848 (2301.11187) | Panel says "Cited by: 22" but the list exposes 18 works; all 18/18 exposed titles scanned (a duplicate record with 4 citations also exists, likely the discrepancy). Only flag: Block et al. 2024 SGD-noise behavior cloning, already known. No contact/imitation/error-bounds titles |
+
+This closes the OpenAlex gap from Checks 5-6 except the 4-citation duplicate
+record discrepancy above. **Verdict stands: CLEAN** at Google Scholar +
+Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
+
+## Check 8: drift scaling with error size near contact in real engines and with a learned policy (before sim5 to sim7)
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -60,7 +124,7 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 **Verdict: CLEAN (web level).** The solver-floor observation in default robosuite is likely known to MuJoCo experts in general form; not claimed as new. Unchecked: Google Scholar.
 
-## Check 6: sensitivity near jamming or wedging (before sim8)
+## Check 9: sensitivity near jamming or wedging (before sim8)
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -71,6 +135,6 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 ## Standing gaps across all checks
 
-- Google Scholar was never checked; Semantic Scholar can lag by weeks.
+- All indexes lag by weeks; title/snippet scans can miss a buried body result.
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3 and 4 with Google Scholar and the citers of 2301.11187.
+- Before any submission, repeat checks 1, 3, 4, 6 and 7.
