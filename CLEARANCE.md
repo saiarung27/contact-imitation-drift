@@ -49,8 +49,35 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 **Verdict: CLEAN (quick check).** Unchecked: Google Scholar.
 
+## Check 5: finishing the standing gaps (2026-12-18, second pass)
+
+Tools: Semantic Scholar web (device browser), arXiv API + full-text keyword check,
+web search, OpenAlex/OpenCitations attempts, Google Scholar attempts (blocked, below).
+Raw arXiv outputs: `search/clearance-2026-12-18b/`.
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-18 | Semantic Scholar citers of 2507.09061, web | 28 citations shown; all 28/28 citing titles scanned. None contains contact, impact, grazing, nonsmooth, hybrid dynamics, friction, or error bounds. Chunking follow-ups only: Lazzati et al. 2026 (arXiv 2608.02547, already in Check 1; deterministic 1-Lipschitz dynamics), Goyal 2026 (empirical stability measurement), rest empirical VLA/robot-policy |
+| 12-18 | Semantic Scholar citers of 2301.11187, web | 14 citations shown; all 14/14 citing titles scanned. Only flag: Block et al. 2024, "Butterfly Effects of SGD Noise" (behavior cloning, smooth setting, no contact). No title contains contact, imitation, or error bounds. One citer TLDR mentions contact forces (Levy et al. 2024, model-based walking); not an imitation error-bound proof |
+| 12-18 | Semantic Scholar search "Nordmark grazing imitation learning" | 3 results, all animal-behavior imitation. Nothing on Nordmark maps, grazing, or robot imitation |
+| 12-18 | Semantic Scholar search "behavior cloning contact dynamics compounding error bound" | 78 results, top 10 inspected. Contact papers empirical (Seo et al. 2026 contact-rich manipulation; Cao et al. 2023/2025); bound papers generic/smooth (Stable-BC, linearized error dynamics; Xu et al. 2025, no contact stated). None proves imitation bounds under contact/impact/grazing |
+| 12-18 | arXiv 2611.19679, abstract + full text | Matin, Yeo & Delle Monache, "A discontinuous time to collision feedback..." (2026-11-15). Collision-time map regularity at grazing, Filippov solutions, Hamilton-Jacobi residual estimates. Full-text keyword check: no imitation, behavior cloning, chunking, anti-concentration, or compounding. Learned-feedback safety stated open. Not a threat; dynamics-side regularity, credited territory |
+| 12-18 | arXiv API keyword searches | `grazing AND "behavior cloning"` 0; `grazing AND "imitation learning"` 0; `"behavior cloning" AND contact AND theorem` 0; `"imitation learning" AND "contact dynamics" AND bound` 0; `"anti-concentration" AND contact AND imitation` 0; `Nordmark AND (learning OR control OR imitation)` 3, all irrelevant (author-name matches). `"compounding error" AND contact` 10, all empirical/world-model; near misses read: 2604.23000 (data curation), 2405.19307 (corrective labels, empirical) |
+| 12-18 | Web searches: Nordmark/grazing bounds in learning or control; chunking + contact theory; anti-concentration + contact margin; Simchowitz/Pfrommer 2026 + contact | No imitation bound under contact. Dynamics-side control near grazing only (Dankowicz & Jerrelind 2005; degeneration-stabilization literature), square-root singularity classical. Credited, not claimed |
+| 12-18 | Semantic Scholar API; OpenAlex citers endpoint | Both returned HTTP 429 (rate limit) from this network; stopped, not retried. OpenAlex counts only: 2507.09061 cited_by 32, 2301.11187 cited_by 22, 2307.14619 cited_by 57 (higher than Semantic Scholar's 28/14; the difference is uninspected). OpenCitations: empty for both arXiv DOIs |
+| 12-18 | Google Scholar, 5 queries (cited-by 2507.09061, cited-by 2301.11187, 3 keyword) | **Blocked, no results obtained.** Cloud browsers: reCAPTCHA, then non-interactive "automated queries" block; a solved reCAPTCHA did not clear Scholar search; user takeover saw the same block. Retry planned from the user's Windows Chrome (home network) |
+
+**Verdict: UNCLEARED.** CLEAN at Semantic Scholar + arXiv + web level for the
+narrowed imitation claim; no prior work found proving worst-case sqrt(eps),
+average O(eps) under anti-concentration, spacing conditions, or chunking effects
+under contact/impact/grazing. Not CLEAN overall until (a) Google Scholar
+cited-by/keyword queries run from a non-blocked network, and (b) the
+OpenAlex-vs-Semantic-Scholar citer-count gap (32 vs 28; 22 vs 14) is inspected.
+Semantic Scholar can also lag by weeks.
+
 ## Standing gaps across all checks
 
-- Google Scholar was never checked; Semantic Scholar can lag by weeks.
+- Google Scholar still unchecked (blocked 2026-12-18; Windows retry pending);
+  Semantic Scholar can lag by weeks; OpenAlex citer lists uninspected (429).
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3 and 4 with Google Scholar and the citers of 2301.11187.
+- Before any submission, repeat checks 1, 3 and 4 with Google Scholar.
