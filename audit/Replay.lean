@@ -9,7 +9,7 @@ open Lean
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let modules := #[`ContactDrift.Basic, `ContactDrift.SqrtBound, `ContactDrift.Grazing,
-    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift.Several, `ContactDrift]
+    `ContactDrift.WorstCase, `ContactDrift.Average, `ContactDrift.Several, `ContactDrift.FlatWall, `ContactDrift.Corner, `ContactDrift]
   let (first, _) ← readModuleData (← findOLean `ContactDrift.Basic)
   let mut env ← importModules first.imports {}
   if env.contains `ContactDrift.theorem1 then
@@ -32,7 +32,10 @@ def main : IO Unit := do
       `ContactDrift.halving_upper, `ContactDrift.prop3b_nonpos, `ContactDrift.prop3b_pos,
       `ContactDrift.lintegral_G_le_kappa, `ContactDrift.theorem2, `ContactDrift.imitation_gap,
       `ContactDrift.mean_envelope, `ContactDrift.theorem1_multi, `ContactDrift.measure_abs_le_le,
-      `ContactDrift.theorem2_multi] do
+      `ContactDrift.theorem2_multi, `ContactDrift.FlatWall.event_bound_v,
+      `ContactDrift.FlatWall.event_bound_q, `ContactDrift.FlatWall.two_walls_add,
+      `ContactDrift.FlatWall.wall2_not_sqrt, `ContactDrift.FlatWall.corner_jump_le,
+      `ContactDrift.FlatWall.newton_comm, `ContactDrift.Corner.corner_O1] do
     unless env.contains name do
       throw (IO.userError s!"missing after replay: {name}")
   IO.println s!"Kernel replay complete: {total} declarations."

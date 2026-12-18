@@ -14,15 +14,15 @@ if grep -nE '\b(sorry|admit)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lea
     exit 1
 fi
 
-for unit in Basic SqrtBound Grazing WorstCase Average Several; do
+for unit in Basic SqrtBound Grazing WorstCase Average Several FlatWall Corner; do
     echo "Checking ContactDrift.$unit"
     lean -DwarningAsError=true -o "$work/ContactDrift/$unit.olean" "ContactDrift/$unit.lean"
 done
 lean -DwarningAsError=true -o "$work/ContactDrift.olean" ContactDrift.lean | tee "$work/check.log"
 
 echo "Axiom check"
-n=$(grep -c "depends on axioms" "$work/check.log" || true)
-[ "$n" -ge 35 ] || { echo "FAIL: expected 35 axiom reports, got $n" >&2; exit 1; }
+n=$(grep -cE "depends on axioms|does not depend on any axioms" "$work/check.log" || true)
+[ "$n" -ge 77 ] || { echo "FAIL: expected 77 axiom reports, got $n" >&2; exit 1; }
 if grep -F "depends on axioms" "$work/check.log" \
     | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$"; then
     echo "FAIL: a theorem depends on a nonstandard axiom" >&2
@@ -32,6 +32,6 @@ if grep -F "sorryAx" "$work/check.log"; then
     echo "FAIL: sorryAx" >&2
     exit 1
 fi
-echo "All $n axiom reports use only propext, Classical.choice, Quot.sound."
+echo "All $n axiom reports use only propext, Classical.choice, Quot.sound (or no axioms)."
 
 lean --run audit/Replay.lean

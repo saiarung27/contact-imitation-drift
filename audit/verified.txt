@@ -6,6 +6,8 @@ Checking ContactDrift.Grazing
 Checking ContactDrift.WorstCase
 Checking ContactDrift.Average
 Checking ContactDrift.Several
+Checking ContactDrift.FlatWall
+Checking ContactDrift.Corner
 lemma2 : ∀ (h₁ h₂ m D : ℝ), |h₁ - m| ≤ D → |h₂ - m| ≤ D → |√(max h₁ 0) - √(max h₂ 0)| ≤ 2 * G m D
 @Grazing.jump_v : ∀ {a h E : ℝ},
   0 < a → ∀ (s : ℝ), Grazing.vHit a h E s - Grazing.vFree a s = -(1 + E) * Grazing.speed a h
@@ -165,8 +167,8 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
           μ.restrict (Set.Icc (-S) S) ≤ ENNReal.ofReal ps • MeasureTheory.volume.restrict (Set.Icc (-S) S) →
             μ {y | |y| ≤ Ls * d} ≤ ENNReal.ofReal (kappaC ps S Ls * d)
 @theorem2_multi : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n : ℕ} (m : ℕ → Fin n → Ω → ℝ)
-  (sgap : ℕ → Ω → ℝ) {ρ b ρbar ε Jc Ls ps S : ℝ} {K p M : Fin n → ℝ} {τ : ℕ},
+  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n nc : ℕ} (m : ℕ → Fin n → Ω → ℝ)
+  (sgap : ℕ → Fin nc → Ω → ℝ) {ρ b ρbar ε : ℝ} {K p M : Fin n → ℝ} {Jc Ls ps S : Fin nc → ℝ} {τ : ℕ},
   0 ≤ ρ →
     ρ < 1 →
       0 ≤ b →
@@ -175,13 +177,13 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
             (∀ (i : Fin n), 0 ≤ K i) →
               (∀ (i : Fin n), 0 ≤ p i) →
                 (∀ (i : Fin n), 0 < M i) →
-                  0 ≤ Jc →
-                    0 ≤ Ls →
-                      0 ≤ ps →
-                        0 < S →
+                  (∀ (k : Fin nc), 0 ≤ Jc k) →
+                    (∀ (k : Fin nc), 0 ≤ Ls k) →
+                      (∀ (k : Fin nc), 0 ≤ ps k) →
+                        (∀ (k : Fin nc), 0 < S k) →
                           (∀ (t : ℕ), Measurable (δ t)) →
                             (∀ (t : ℕ) (i : Fin n), Measurable (m t i)) →
-                              (∀ (t : ℕ), Measurable (sgap t)) →
+                              (∀ (t : ℕ) (k : Fin nc), Measurable (sgap t k)) →
                                 (∀ (t : ℕ) (ω : Ω), 0 ≤ δ t ω) →
                                   (∀ᵐ (ω : Ω) ∂P, δ 0 ω ≤ b / (1 - ρ) * ε) →
                                     (∀ (t : ℕ), ¬ev t → ∀ᵐ (ω : Ω) ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε) →
@@ -190,7 +192,7 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
                                             ∀ᵐ (ω : Ω) ∂P,
                                               δ (t + 1) ω ≤
                                                 ρbar * (δ t ω + ε) + ∑ i, K i * G (m t i ω) (δ t ω + ε) +
-                                                  cornerJump Jc Ls (sgap t ω) (δ t ω + ε)) →
+                                                  ∑ k, cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) →
                                         (∀ (t : ℕ),
                                             ev t →
                                               ∀ (i : Fin n),
@@ -204,17 +206,20 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
                                                         (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd κ) →
                                           (∀ (t : ℕ),
                                               ev t →
-                                                ∃ κ,
-                                                  ProbabilityTheory.IsMarkovKernel κ ∧
-                                                    (∀ (d : ℝ),
-                                                        (κ d).restrict (Set.Icc (-S) S) ≤
-                                                          ENNReal.ofReal ps •
-                                                            MeasureTheory.volume.restrict (Set.Icc (-S) S)) ∧
-                                                      MeasureTheory.Measure.map (fun ω => (δ t ω + ε, sgap t ω)) P =
-                                                        (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd κ) →
+                                                ∀ (k : Fin nc),
+                                                  ∃ κ,
+                                                    ProbabilityTheory.IsMarkovKernel κ ∧
+                                                      (∀ (d : ℝ),
+                                                          (κ d).restrict (Set.Icc (-S k) (S k)) ≤
+                                                            ENNReal.ofReal (ps k) •
+                                                              MeasureTheory.volume.restrict (Set.Icc (-S k) (S k))) ∧
+                                                        MeasureTheory.Measure.map (fun ω => (δ t ω + ε, sgap t k ω)) P =
+                                                          (MeasureTheory.Measure.map (fun ω => δ t ω + ε) P).compProd
+                                                            κ) →
                                             (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
                                               ρ ^ (τ - 1) *
-                                                    (ρbar + ∑ i, K i * kappa (p i) (M i) + Jc * kappaC ps S Ls) ≤
+                                                    (ρbar + ∑ i, K i * kappa (p i) (M i) +
+                                                      ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)) ≤
                                                   1 / 2 →
                                                 ∀ (t : ℕ),
                                                   ∫⁻ (ω : Ω), ENNReal.ofReal (δ t ω) ∂P ≤
@@ -222,10 +227,74 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
                                                       (max
                                                             (2 *
                                                               (ρbar + ∑ i, K i * kappa (p i) (M i) +
-                                                                Jc * kappaC ps S Ls))
+                                                                ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)))
                                                             1 *
                                                           A0 ρ b *
                                                         ε)
+@FlatWall.event_bound_v : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {a E : ℝ}
+  {ν g : W},
+  0 < a →
+    ‖ν‖ = 1 →
+      0 ≤ E →
+        ∀ {q₁ v₁ q₂ v₂ : W} {m D : ℝ},
+          |FlatWall.apexHeight a ν q₁ v₁ - m| ≤ D →
+            |FlatWall.apexHeight a ν q₂ v₂ - m| ≤ D →
+              ∀ (s : ℝ),
+                ‖FlatWall.vH a E ν g q₁ v₁ s - FlatWall.vH a E ν g q₂ v₂ s‖ ≤ ‖v₁ - v₂‖ + 2 * (1 + E) * √(2 * a) * G m D
+@FlatWall.event_bound_q : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {a E : ℝ}
+  {ν g : W},
+  0 < a →
+    ‖ν‖ = 1 →
+      0 ≤ E →
+        ∀ {q₁ v₁ q₂ v₂ : W} {m D : ℝ},
+          |FlatWall.apexHeight a ν q₁ v₁ - m| ≤ D →
+            |FlatWall.apexHeight a ν q₂ v₂ - m| ≤ D →
+              ∀ (s : ℝ),
+                ‖FlatWall.qOut a E ν g q₁ v₁ s - FlatWall.qOut a E ν g q₂ v₂ s‖ ≤
+                  ‖FlatWall.qF g q₁ v₁ s - FlatWall.qF g q₂ v₂ s‖ +
+                    (1 + E) *
+                      (2 * √(2 * a) * |s - FlatWall.apexTime a ν v₁| * G m D +
+                          FlatWall.speed a ν q₂ v₂ * |FlatWall.apexTime a ν v₁ - FlatWall.apexTime a ν v₂| +
+                        2 * |FlatWall.apexHeight a ν q₁ v₁ - FlatWall.apexHeight a ν q₂ v₂|)
+@FlatWall.wall2_after_wall1 : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {g : W}
+  {a₁ a₂ E₁ : ℝ} {ν₁ ν₂ : W},
+  0 < a₁ →
+    0 < a₂ →
+      inner ν₂ g = -a₂ →
+        ∀ (q v : W),
+          FlatWall.apexHeight a₂ ν₂ (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
+              (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) =
+            FlatWall.apexHeight a₂ ν₂ q v +
+                -(1 + E₁) * √(2 * a₁) * inner ν₁ ν₂ * inner ν₂ (FlatWall.vF g v (FlatWall.tImpact a₁ ν₁ q v)) / a₂ *
+                  √(max (FlatWall.apexHeight a₁ ν₁ q v) 0) +
+              (1 + E₁) ^ 2 * (2 * a₁) * inner ν₁ ν₂ ^ 2 / (2 * a₂) * max (FlatWall.apexHeight a₁ ν₁ q v) 0
+@FlatWall.two_walls_add : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {g : W}
+  {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W},
+  0 < a₁ →
+    0 < a₂ →
+      inner ν₂ g = -a₂ →
+        inner ν₁ ν₂ = 0 →
+          ∀ (q v : W) (s : ℝ),
+            FlatWall.vH a₂ E₂ ν₂ g (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
+                (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) (s - FlatWall.tImpact a₁ ν₁ q v) =
+              FlatWall.vF g v s - ((1 + E₁) * FlatWall.speed a₁ ν₁ q v) • ν₁ -
+                ((1 + E₂) * FlatWall.speed a₂ ν₂ q v) • ν₂
+@FlatWall.wall2_not_sqrt : ∀ {γ β : ℝ}, 0 < γ → 0 ≤ β → ∀ (C : ℝ), ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0)
+@FlatWall.corner_jump_le : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W]
+  (l₁ l₂ : List (ℝ × W)),
+  (∀ p ∈ l₁, ‖p.2‖ = 1 ∧ 0 ≤ p.1 ∧ p.1 ≤ 1) →
+    (∀ p ∈ l₂, ‖p.2‖ = 1 ∧ 0 ≤ p.1 ∧ p.1 ≤ 1) → ∀ (v : W), ‖FlatWall.impacts l₁ v - FlatWall.impacts l₂ v‖ ≤ 2 * ‖v‖
+@FlatWall.newton_comm : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] (E₁ E₂ : ℝ)
+  (ν₁ ν₂ v : W),
+  FlatWall.newton E₁ ν₁ (FlatWall.newton E₂ ν₂ v) - FlatWall.newton E₂ ν₂ (FlatWall.newton E₁ ν₁ v) =
+    ((1 + E₁) * (1 + E₂) * inner ν₁ ν₂) • (inner ν₂ v • ν₁ - inner ν₁ v • ν₂)
+@Corner.corner_O1 : ∀ {η : ℝ},
+  0 < η →
+    η < 1 →
+      Corner.runA η 0 - Corner.runB η 0 = (0, -2 * η) ∧
+        ∀ (t : ℝ),
+          1 + η < t →
+            ∃ vA vB, HasDerivAt (Corner.runA η) vA t ∧ HasDerivAt (Corner.runB η) vB t ∧ vA - vB = (-1 / 2, 1 / 2)
 'ContactDrift.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Grazing.xFree_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Grazing.vHit_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -261,13 +330,57 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
 'ContactDrift.measure_abs_le_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.lintegral_cornerJump_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.theorem2_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_neg_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qF_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_vF_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.vH_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.hasDerivAt_qH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.hasDerivAt_vH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.inner_qH_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.qH_eq_qOut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.qOut_eq_qF_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.apexHeight_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.apexTime_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_after_wall1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_unchanged_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.two_walls_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.event_bound_two_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.wall2_not_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.coupling_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_newton_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_impacts_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.corner_jump_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.newton_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.newton_comm_of_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.FlatWall.norm_newton_comm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.continuous_runA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_deriv₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_impact₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_slide_no_impact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_impact₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runA_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.continuous_runB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_deriv₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_deriv₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_impact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.runB_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Corner.corner_O1' depends on axioms: [propext, Classical.choice, Quot.sound]
 Axiom check
-All 35 axiom reports use only propext, Classical.choice, Quot.sound.
+All 77 axiom reports use only propext, Classical.choice, Quot.sound (or no axioms).
 Kernel replay: ContactDrift.Basic / 10 declarations
 Kernel replay: ContactDrift.SqrtBound / 3 declarations
 Kernel replay: ContactDrift.Grazing / 42 declarations
 Kernel replay: ContactDrift.WorstCase / 57 declarations
 Kernel replay: ContactDrift.Average / 17 declarations
 Kernel replay: ContactDrift.Several / 10 declarations
+Kernel replay: ContactDrift.FlatWall / 58 declarations
+Kernel replay: ContactDrift.Corner / 36 declarations
 Kernel replay: ContactDrift / 0 declarations
-Kernel replay complete: 139 declarations.
+Kernel replay complete: 233 declarations.

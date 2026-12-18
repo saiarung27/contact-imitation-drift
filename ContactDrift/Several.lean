@@ -13,11 +13,15 @@ dimensions with several frictionless constraints is the event bound (B):
   satisfies `|s| ≤ L_s D`, and then the step map jumps by at most `J_c` (Proposition 4).
 
 So the event bound used here is
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + J_c · 1{|s| ≤ L_s D}`.
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`.
 
-The local event bound itself (the many-degree-of-freedom grazing map, Fredriksson and Nordmark
-1997, and the corner jump) is the hand proof's input and is assumed here, not derived. This file
-checks what the hand proof derives from it.
+Where the ingredients are proved: the square-root term for each flat wall under constant
+acceleration in any dimension is `FlatWall.event_bound_v` / `FlatWall.event_bound_q`; that two
+walls in one step add their terms holds for orthogonal normals (`FlatWall.two_walls_add`,
+`FlatWall.event_bound_two_orthogonal`) and fails when the coupling is positive
+(`FlatWall.wall2_not_sqrt`), so the sum over `i` needs orthogonal normals or non-positive
+coupling; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
+state-dependent version of the grazing map is cited, not derived.
 
 ## Correction to the hand statement of Proposition 4
 
@@ -135,39 +139,49 @@ lemma lintegral_cornerJump_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {Jc L
 /-! ### Theorem 2 with several contacts and corners -/
 
 /-- **Theorem 2G with corners (average case).** Each event step satisfies
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + J_c · 1{|s| ≤ L_s D}`. Each margin `mᵢ` has, given `D`, a
-density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and the corner gap `s` has, given `D`, a density at most
-`p_s` on `[-S, S]`. With `L = ρ̄ + ∑ᵢ Kᵢ κ(pᵢ, Mᵢ) + J_c (2 p_s + 1/S) L_s` and spacing
-`ρ^(τ-1) L ≤ 1/2`, the mean deviation satisfies `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. -/
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`: several grazing contacts and
+several corners. Each margin `mᵢ` has, given `D`, a density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and each
+corner gap `s_k` has, given `D`, a density at most `p_k` on `[-S_k, S_k]`. With
+`L = ρ̄ + ∑ᵢ Kᵢ κ(pᵢ, Mᵢ) + ∑ₖ J_k (2 p_k + 1/S_k) L_k` and spacing `ρ^(τ-1) L ≤ 1/2`, the mean
+deviation satisfies `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. -/
 theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n : ℕ} (m : ℕ → Fin n → Ω → ℝ) (sgap : ℕ → Ω → ℝ)
-    {ρ b ρbar ε Jc Ls ps S : ℝ} {K p M : Fin n → ℝ} {τ : ℕ}
+    (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n nc : ℕ} (m : ℕ → Fin n → Ω → ℝ)
+    (sgap : ℕ → Fin nc → Ω → ℝ)
+    {ρ b ρbar ε : ℝ} {K p M : Fin n → ℝ} {Jc Ls ps S : Fin nc → ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hε : 0 ≤ ε)
     (hK : ∀ i, 0 ≤ K i) (hp : ∀ i, 0 ≤ p i) (hM : ∀ i, 0 < M i)
-    (hJc : 0 ≤ Jc) (hLs : 0 ≤ Ls) (hps : 0 ≤ ps) (hSpos : 0 < S)
+    (hJc : ∀ k, 0 ≤ Jc k) (hLs : ∀ k, 0 ≤ Ls k) (hps : ∀ k, 0 ≤ ps k) (hSpos : ∀ k, 0 < S k)
     (hδmeas : ∀ t, Measurable (δ t)) (hmmeas : ∀ t i, Measurable (m t i))
-    (hsmeas : ∀ t, Measurable (sgap t)) (hδnn : ∀ t ω, 0 ≤ δ t ω)
+    (hsmeas : ∀ t k, Measurable (sgap t k)) (hδnn : ∀ t ω, 0 ≤ δ t ω)
     (hδ0 : ∀ᵐ ω ∂P, δ 0 ω ≤ b / (1 - ρ) * ε)
     (hA : ∀ t, ¬ ev t → ∀ᵐ ω ∂P, δ (t + 1) ω ≤ ρ * δ t ω + b * ε)
     (hB : ∀ t, ev t → ∀ᵐ ω ∂P, δ (t + 1) ω ≤ ρbar * (δ t ω + ε)
-      + ∑ i, K i * G (m t i ω) (δ t ω + ε) + cornerJump Jc Ls (sgap t ω) (δ t ω + ε))
+      + ∑ i, K i * G (m t i ω) (δ t ω + ε)
+      + ∑ k, cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε))
     (hAC : ∀ t, ev t → ∀ i, ∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧
       (∀ d, (κ d).restrict (Icc (-M i) (M i))
         ≤ ENNReal.ofReal (p i) • volume.restrict (Icc (-M i) (M i))) ∧
       P.map (fun ω => (δ t ω + ε, m t i ω)) = (P.map (fun ω => δ t ω + ε)).compProd κ)
-    (hACc : ∀ t, ev t → ∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧
-      (∀ d, (κ d).restrict (Icc (-S) S) ≤ ENNReal.ofReal ps • volume.restrict (Icc (-S) S)) ∧
-      P.map (fun ω => (δ t ω + ε, sgap t ω)) = (P.map (fun ω => δ t ω + ε)).compProd κ)
+    (hACc : ∀ t, ev t → ∀ k, ∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧
+      (∀ d, (κ d).restrict (Icc (-S k) (S k))
+        ≤ ENNReal.ofReal (ps k) • volume.restrict (Icc (-S k) (S k))) ∧
+      P.map (fun ω => (δ t ω + ε, sgap t k ω)) = (P.map (fun ω => δ t ω + ε)).compProd κ)
     (hS : ∀ i t, ev i → ev t → i < t → i + τ ≤ t)
-    (hτ : ρ ^ (τ - 1) * (ρbar + ∑ i, K i * kappa (p i) (M i) + Jc * kappaC ps S Ls) ≤ 1 / 2) :
+    (hτ : ρ ^ (τ - 1) * (ρbar + ∑ i, K i * kappa (p i) (M i)
+      + ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)) ≤ 1 / 2) :
     ∀ t, ∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal
-      (max (2 * (ρbar + ∑ i, K i * kappa (p i) (M i) + Jc * kappaC ps S Ls)) 1 * A0 ρ b * ε) := by
+      (max (2 * (ρbar + ∑ i, K i * kappa (p i) (M i) + ∑ k, Jc k * kappaC (ps k) (S k) (Ls k))) 1
+        * A0 ρ b * ε) := by
   have hκi : ∀ i, 0 ≤ kappa (p i) (M i) := fun i => kappa_nonneg (hp i)
-  have hκC : 0 ≤ kappaC ps S Ls := by unfold kappaC; positivity
+  have hκC : ∀ k, 0 ≤ kappaC (ps k) (S k) (Ls k) := fun k => by
+    unfold kappaC; have := hps k; have := hSpos k; have := hLs k; positivity
   have hsum : ∀ i ∈ Finset.univ, 0 ≤ K i * kappa (p i) (M i) :=
     fun i _ => mul_nonneg (hK i) (hκi i)
-  have hL : 0 ≤ ρbar + ∑ i, K i * kappa (p i) (M i) + Jc * kappaC ps S Ls := by
+  have hsumC : ∀ k ∈ Finset.univ, 0 ≤ Jc k * kappaC (ps k) (S k) (Ls k) :=
+    fun k _ => mul_nonneg (hJc k) (hκC k)
+  have hL : 0 ≤ ρbar + ∑ i, K i * kappa (p i) (M i) + ∑ k, Jc k * kappaC (ps k) (S k) (Ls k) := by
     have := Finset.sum_nonneg hsum
+    have := Finset.sum_nonneg hsumC
     positivity
   refine mean_envelope P ev δ hρ0 hρ1 hb hε hL hδnn hδ0 hA ?_ hS hτ
   intro t h
@@ -189,44 +203,57 @@ theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
     simp_rw [ENNReal.ofReal_mul (hK i)]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
     exact mul_le_mul_left' hEG _
-  -- the corner
-  have hC : ∫⁻ ω, ENNReal.ofReal (cornerJump Jc Ls (sgap t ω) (δ t ω + ε)) ∂P
-      ≤ ENNReal.ofReal (Jc * kappaC ps S Ls) * X := by
-    obtain ⟨κ, hκM, hκd, hlaw⟩ := hACc t h
+  -- each corner
+  have hCk : ∀ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P
+      ≤ ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X := by
+    intro k
+    obtain ⟨κ, hκM, hκd, hlaw⟩ := hACc t h k
     haveI := hκM
-    exact lintegral_comp_kernel_le P hDmeas (hsmeas t) hDnn κ hlaw
-      (g := fun q => ENNReal.ofReal (cornerJump Jc Ls q.2 q.1))
-      (ENNReal.measurable_ofReal.comp (measurable_cornerJump Jc Ls)) (mul_nonneg hJc hκC)
-      (fun d hd => lintegral_cornerJump_le hJc hps hSpos hLs hd (hκd d))
+    exact lintegral_comp_kernel_le P hDmeas (hsmeas t k) hDnn κ hlaw
+      (g := fun q => ENNReal.ofReal (cornerJump (Jc k) (Ls k) q.2 q.1))
+      (ENNReal.measurable_ofReal.comp (measurable_cornerJump (Jc k) (Ls k))) (hsumC k (by simp))
+      (fun d hd => lintegral_cornerJump_le (hJc k) (hps k) (hSpos k) (hLs k) hd (hκd d))
   have hGimeas : ∀ i, Measurable (fun ω => ENNReal.ofReal (K i * G (m t i ω) (δ t ω + ε))) :=
     fun i => ENNReal.measurable_ofReal.comp
       ((measurable_G.comp ((hmmeas t i).prodMk hDmeas)).const_mul (K i))
-  have hCmeas : Measurable (fun ω => ENNReal.ofReal (cornerJump Jc Ls (sgap t ω) (δ t ω + ε))) :=
-    ENNReal.measurable_ofReal.comp ((measurable_cornerJump Jc Ls).comp (hDmeas.prodMk (hsmeas t)))
+  have hCmeas : ∀ k, Measurable
+      (fun ω => ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε))) :=
+    fun k => ENNReal.measurable_ofReal.comp
+      ((measurable_cornerJump (Jc k) (Ls k)).comp (hDmeas.prodMk (hsmeas t k)))
+  have hCsum : Measurable (fun ω =>
+      ∑ k, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε))) :=
+    Finset.measurable_sum _ (fun k _ => hCmeas k)
   calc ∫⁻ ω, ENNReal.ofReal (δ (t + 1) ω) ∂P
       ≤ ∫⁻ ω, (ENNReal.ofReal ρbar * ENNReal.ofReal (δ t ω + ε)
           + ∑ i, ENNReal.ofReal (K i * G (m t i ω) (δ t ω + ε))
-          + ENNReal.ofReal (cornerJump Jc Ls (sgap t ω) (δ t ω + ε))) ∂P := by
+          + ∑ k, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε))) ∂P := by
         apply lintegral_mono_ae
         filter_upwards [hB t h] with ω hω
         have h1 : 0 ≤ ρbar * (δ t ω + ε) := mul_nonneg hρbar (hDnn ω)
         have h2 : ∀ i ∈ Finset.univ, 0 ≤ K i * G (m t i ω) (δ t ω + ε) :=
           fun i _ => mul_nonneg (hK i) (G_nonneg (hDnn ω))
-        have h3 : 0 ≤ cornerJump Jc Ls (sgap t ω) (δ t ω + ε) := cornerJump_nonneg hJc _ _ _
+        have h3 : ∀ k ∈ Finset.univ, 0 ≤ cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε) :=
+          fun k _ => cornerJump_nonneg (hJc k) _ _ _
         rw [← ENNReal.ofReal_mul hρbar, ← ENNReal.ofReal_sum_of_nonneg h2,
+          ← ENNReal.ofReal_sum_of_nonneg h3,
           ← ENNReal.ofReal_add h1 (Finset.sum_nonneg h2),
-          ← ENNReal.ofReal_add (add_nonneg h1 (Finset.sum_nonneg h2)) h3]
+          ← ENNReal.ofReal_add (add_nonneg h1 (Finset.sum_nonneg h2)) (Finset.sum_nonneg h3)]
         exact ENNReal.ofReal_le_ofReal hω
     _ = ENNReal.ofReal ρbar * X + ∑ i, ∫⁻ ω, ENNReal.ofReal (K i * G (m t i ω) (δ t ω + ε)) ∂P
-          + ∫⁻ ω, ENNReal.ofReal (cornerJump Jc Ls (sgap t ω) (δ t ω + ε)) ∂P := by
-        rw [lintegral_add_right _ hCmeas, lintegral_add_left (hDmeas'.const_mul _),
-          lintegral_const_mul _ hDmeas', lintegral_finset_sum _ (fun i _ => hGimeas i)]
+          + ∑ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P := by
+        rw [lintegral_add_right _ hCsum, lintegral_add_left (hDmeas'.const_mul _),
+          lintegral_const_mul _ hDmeas', lintegral_finset_sum _ (fun i _ => hGimeas i),
+          lintegral_finset_sum _ (fun k _ => hCmeas k)]
     _ ≤ ENNReal.ofReal ρbar * X + ∑ i, ENNReal.ofReal (K i * kappa (p i) (M i)) * X
-          + ENNReal.ofReal (Jc * kappaC ps S Ls) * X :=
-        add_le_add (add_le_add le_rfl (Finset.sum_le_sum fun i _ => hGi i)) hC
-    _ = ENNReal.ofReal (ρbar + ∑ i, K i * kappa (p i) (M i) + Jc * kappaC ps S Ls) * X := by
-        rw [← Finset.sum_mul, ← add_mul, ← add_mul, ← ENNReal.ofReal_sum_of_nonneg hsum,
+          + ∑ k, ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X :=
+        add_le_add (add_le_add le_rfl (Finset.sum_le_sum fun i _ => hGi i))
+          (Finset.sum_le_sum fun k _ => hCk k)
+    _ = ENNReal.ofReal (ρbar + ∑ i, K i * kappa (p i) (M i)
+          + ∑ k, Jc k * kappaC (ps k) (S k) (Ls k)) * X := by
+        rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, ← add_mul,
+          ← ENNReal.ofReal_sum_of_nonneg hsum, ← ENNReal.ofReal_sum_of_nonneg hsumC,
           ← ENNReal.ofReal_add hρbar (Finset.sum_nonneg hsum),
-          ← ENNReal.ofReal_add (add_nonneg hρbar (Finset.sum_nonneg hsum)) (mul_nonneg hJc hκC)]
+          ← ENNReal.ofReal_add (add_nonneg hρbar (Finset.sum_nonneg hsum))
+            (Finset.sum_nonneg hsumC)]
 
 end ContactDrift
