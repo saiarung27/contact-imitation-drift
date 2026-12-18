@@ -10,4 +10,4 @@ Build (TeX Live with the latex-extra packages):
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-Status: draft for the author's review. Author affiliation and the license are not settled yet.
+Status: draft for the author's review. Byline: Sai Arun Gunuganti, no affiliation. The license is not settled yet.
