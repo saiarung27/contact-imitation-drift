@@ -83,8 +83,12 @@ Lower bound (tightness). Take the 1D wall with any controller for which the apex
 action with sensitivity |dh/du| >= c > 0, and an expert that grazes exactly (m = 0). A single error e = eps
 before the apex gives h^ >= c eps / 2 for small eps, so by Lemma 1 the post-event velocity deviation is
 (1 + E) sqrt(2 a c eps / 2) = Omega(sqrt(eps)). No O(eps) worst-case bound can hold, for any chunk size.
-Simulation: peak max deviation / eps in the grazing window grows by about x3 per decade of eps
-(margin_map.json: 1.3, 3.3, 9.7 for E = 0; 1.9, 5.2, 14.9 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5).
+Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about x2.7-2.9 per decade of eps
+(margin_map.json: 1.27, 3.47, 10.18 for E = 0; 2.18, 5.46, 15.52 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5;
+corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The same map has a second band at
+m = 5.6e-4 and 1e-3 where the worst of 200 runs does not shrink with eps (at m = 1e-3: 1.56, 13.91, 137.04
+for E = 0; 2.23, 20.75, 205.40 for E = 0.5). It sits at the same margin for every eps, so it is probably a later
+contact grazing at that amplitude; not diagnosed.
 
 Proposition 1b (the separation condition is necessary; added in the tightening pass). Fix tau, so that
 r := rho^(tau-1) does not shrink with eps, with r rhobar < 1, and let the margins be adversarial (each m_j

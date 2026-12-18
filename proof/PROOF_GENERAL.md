@@ -81,8 +81,10 @@ learner only if |s_j| <= L_s D_j. So:
   holds. With the density bound on [-S, S], the bound for every D_j is (2 p_s + 1/S) L_s J_max D_j. Lean:
   measure_abs_le_le, theorem2_multi, assuming the corner jump bound J_max and one corner per event step.]
 Credit: this is the jump-discontinuity mechanism with anti-concentration of Block, Simchowitz & Tedrake
-(arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Checked by hand only, not in
-simulation. Corner models other than sequential Newton impacts (e.g. simultaneous impulse laws) are not covered.
+(arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Status (updated Dec 18): the
+worst case (Corner.corner_O1), the jump bound (FlatWall.corner_jump_le) and the averaged recursion
+(theorem2_multi) are in Lean; the step "the order can differ only if |s_j| <= L_s D_j" enters theorem2_multi
+as the form of the corner term and is argued by hand. Not checked in simulation. Corner models other than sequential Newton impacts (e.g. simultaneous impulse laws) are not covered.
 
 ## Friction: numerical check, Dec 18
 1D block with Coulomb friction, exact piecewise integration with velocity-zero events, PD feedback plus a force
@@ -153,7 +155,8 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 ## Explicitly not covered (open)
 - Friction in general (2D friction cones, direction changes, Painleve paradoxes): no theorem. One 1D
   stick-slip case was checked numerically and looks Lipschitz (above).
-- Corners: only the sequential-Newton model, and only by hand (Proposition 4); worst case O(1).
+- Corners: only the sequential-Newton model (Proposition 4); worst case O(1) in Lean (Corner.corner_O1), jump
+  bound and averaged recursion in Lean, the order-switch window by hand; no simulation.
 - Lift-off from persistent contact when the contact force touches zero tangentially (a different grazing
   type). Not claimed.
 - Zeno chatter (bouncy pressed contact): margins accumulate at zero, the density assumption fails; the

@@ -27,7 +27,7 @@ All of this is recorded in `Setting`. Proved here:
 
 What stays an assumption here is the setting itself: smoothness and Lipschitz bounds on `U`, the
 curvature bounds along the runs (non-degenerate grazing), and that the runs stay in `U`. The case
-where only one of the two runs impacts is not treated in this file.
+where only one of the two runs impacts is `event_bound_one`, below.
 -/
 
 namespace ContactDrift.Curved
