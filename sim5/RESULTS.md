@@ -1,6 +1,6 @@
 # sim5: grazing in MuJoCo (soft-constraint contact) (Dec 18, 2026)
 
-Run with MuJoCo 4.2.0 (see `requirements-engines.txt`). Rerun Dec 19 in a clean copy (MuJoCo 4.2.0, Python 3.13): `mj_threshold.log` identical. `mj_onset.py` reads `mj_threshold.json`, so run it after `mj_threshold.py`.
+Run with MuJoCo 4.2.0 (see `requirements-engines.txt`). Rerun Dec 19 in a clean copy (MuJoCo 4.2.0, Python 3.13): `mj_threshold.log`, `mj_graze.log` and `mj_onset.log` identical, and `mj_threshold.json` and `mj_graze.json` identical (logs compared without numpy's RuntimeWarning lines). `mj_onset.py` reads `mj_threshold.json`, so run it after `mj_threshold.py`.
 
 Setup (`mj1d.py`): one body under PD control taps toward a wall placed so that its free apex would pass the wall by h. D(h) = largest change in position caused by the wall. a = acceleration away from the wall at the free apex (18.8 here), k = contact stiffness per unit mass.
 

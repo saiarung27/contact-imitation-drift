@@ -376,7 +376,7 @@ So the linear-in-$\eps$, linear-in-$T$ imitation-gap rate of the smooth case sur
 at a spacing that does not shrink with $\eps$, while the worst case at the same spacing does not vanish
 (Proposition~\ref{prop:1b}).
 
-\section{Several contacts, corners and curved walls}\label{sec:general}
+\section{Several contacts, corners, sampling straddles and curved walls}\label{sec:general}
 
 \paragraph{Several frictionless contacts.} \status{Lean, \lean{theorem1_multi}.} If each event step
 satisfies $\delta_{t+1}\le\rhob D_t+\sum_iK_iG(m_{t,i},D_t)$, Theorem~\ref{thm:worst} holds with
@@ -478,11 +478,11 @@ Regenerated from a clean copy, matched exactly & Not rerun (saved outputs only)\
 \file{sim2/}\{\file{e1},\file{e2},\file{e3},\file{margin_map},\file{friction_map}\}\file{.json};
 \file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} logs and json (1D close contacts);
 \file{sim2/diag_band.log}; all \file{sim3/} outputs; \file{sim4/expA_close_{both,one}.json}
-(logs differ only in printed run times); \file{sim5/mj_threshold.log} (MuJoCo 4.2.0);
+(logs differ only in printed run times); all \file{sim5/} outputs (MuJoCo 4.2.0);
 \file{sim8/drift8_mu1.0_th8.0_T80} (MuJoCo 3.3.2; arrays identical, two fitted slopes equal to a relative
 $2\times10^{-16}$)
 &
-the rest of \file{sim5/} (MuJoCo 4.2.0), \file{sim6/} (Drake 1.60; the first points of a rerun match), \file{sim7/} (robosuite 1.5.2 with MuJoCo
+\file{sim6/} (Drake 1.60; the points of a partial rerun match), \file{sim7/} (robosuite 1.5.2 with MuJoCo
 3.3.2; robosuite 1.5.2 needs MuJoCo 3.3.2 because 4.2.0 breaks it; the torch version used for training
 was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3.2)\\
 \bottomrule
@@ -585,7 +585,8 @@ measurable. Caveat: the tuned expert never tilts, so tilt is excited only by the
 
 \subsection{Compliant contact in MuJoCo and Drake}
 
-(Saved outputs, not rerun from a clean copy.) A 1D tap whose free apex would pass the wall by $h$;
+(MuJoCo outputs rerun from a clean copy and matched; Drake outputs saved, partly rerun.) A 1D tap whose free
+apex would pass the wall by $h$;
 $a$ is the acceleration away from the wall at the apex and $k$ the contact stiffness per unit mass.
 \textbf{Drake 1.60} (point contact, Hunt--Crossley damping \cite{hunt1975}): the deviation is
 $D=c\,k\,h^{1.5}$ with $c=0.022$ for $h\ll a/k$, the soft-impact normal form of Ma et al.\ \cite{ma2008},
