@@ -14,6 +14,7 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain},pdfauthor={Sai Arun Gunuganti},pdfkeywords={imitation learning, behavior cloning, compounding error, contact dynamics, grazing impact, Lean 4}}
 \usepackage{xcolor}
+\usepackage{graphicx}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -48,34 +49,33 @@ This text is licensed under CC BY 4.0.}}
 \maketitle
 
 \begin{abstract}
-Recent theory explains why behavior cloning compounds error and why action chunking or noise injection
-controls it, but only for smooth or incrementally stable dynamics. Contact breaks those assumptions; one
-of these works calls stabilizing contact dynamics an outstanding challenge, and the other leaves the role
-of smoothness open. We study a learner whose per-step action error is at most
-$\eps$, controlling a system that is exponentially stable between impacts with rigid unilateral
-constraints. The classical square-root law at a grazing impact turns an incoming deviation $D$ into an
-outgoing deviation of order $\sqrt{D}$. We show that this gives a worst-case deviation of order
-$\sqrt{\eps}$, which is tight, provided contact events are spaced about
-$\log(1/\eps)/(2\log(1/\rho))$ steps apart and no impact falls within $O(D)$ of a sampling instant of a
-feedback loop that reads velocity; that at a fixed spacing the worst case over adversarial
-geometries does not vanish with $\eps$ at all; and that the mean deviation stays of order $\eps$ at a
-fixed, $\eps$-independent spacing when each contact's margin has a bounded density given the incoming
-deviation. The smooth-case imitation-gap rate therefore survives impacts on average but not in the worst case.
-A sign condition governs close contacts: an impact can feed its square-root term into the next contact
-only when it pushes the learner towards that contact, and then back-to-back grazes halve the H\"older
-exponent per event. We extend the statements to several frictionless contacts, corners
-(where the worst case is of order one) and curved walls with state-dependent forces and mass matrices.
-Sampled-data control adds a corner of its own: when a sampling instant falls between the two runs'
-impacts, the controller reads one run before its impact and the other after, and the worst case is of
-the order of the impact speed, not $\sqrt{\eps}$, while the average stays linear.
-All theorems on the abstract deviation recursion, the flat-wall grazing map in any dimension, the
-corner results and the curved-wall event bound are checked in Lean~4 with mathlib (432 declarations
-replayed in the kernel, standard axioms only); the formalization corrected three constants and one claim
-of our own hand proofs. The chunking constant is a hand argument only. Simulations (1D and 2D exact-event
-models, a rigid tilting peg with Coulomb friction, MuJoCo, Drake, a learned chunked policy in robosuite
-and a tight slot that jams) agree with the theory where it applies and expose two effects it does not
-bound: unexplained micrometre jumps in the learned-policy runs and exponential sensitivity growth in
-rattling. All experiments are simulation only; no real robot was used.
+Behavior cloning compounds error, and recent theory shows that action chunking
+or exploratory data controls the compounding --- for smooth or incrementally
+stable dynamics. Contact breaks those assumptions, and the authors of that
+theory name it as open. We study a learner with per-step action error at most
+$\eps$ on a system that is exponentially stable between rigid impacts. A
+grazing impact turns an incoming deviation $D$ into one of order $\sqrt D$
+(classical), and the consequences for imitation are these. The worst-case
+deviation is of order $\sqrt\eps$, tight, if impacts are spaced about
+$\log(1/\eps)/(2\log(1/\rho))$ steps apart and stay away from the sampling
+instants of a feedback loop that reads velocity. At any fixed spacing,
+adversarial contact geometry keeps the worst case from vanishing with $\eps$
+at all. The mean deviation, by contrast, stays of order $\eps$ at fixed
+spacing when each contact's margin has a bounded density given the incoming
+deviation, so the smooth-case imitation-gap rate survives impacts on average.
+Close contacts chain --- the H\"older exponent halves per event --- only when
+an impact pushes the learner toward the next contact. Corners and sampling
+straddles give an order-one worst case with a linear average. The results
+extend to several frictionless contacts and to curved walls with
+state-dependent forces and mass matrices.
+
+The theorems on the abstract deviation recursion, the flat- and curved-wall
+event maps and the corner results are checked in Lean~4 with mathlib (432
+declarations replayed in the kernel, standard axioms only); the chunking
+constant and the sampling-straddle reduction are hand arguments.
+Simulations in exact-event models, MuJoCo, Drake, robosuite and a jamming
+slot agree with the theory where it applies and expose two effects it does
+not bound. Simulation only; no real robot was used.
 \end{abstract}
 
 \section{Introduction}
@@ -97,6 +97,16 @@ stabilizing systems with contact dynamics an outstanding challenge and asks for 
 that extends to non-smooth systems; \cite{zhang2025chunking} (Sec.~7) notes that smoothness fails in
 some applications, expects an extension to piecewise notions and leaves a sharp characterization of the
 role of smoothness open. This paper gives such a characterization for rigid impacts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_graze.pdf}
+\caption{Left: free flight near a wall; an exact graze ($h=0$) just touches,
+$h>0$ impacts. Right: the velocity jump is of order $\sqrt h$, not $h$
+(Lemma~\ref{lem:jump}), so a deviation $D$ before contact can leave as
+$\sqrt D$ after it.}
+\label{fig:graze}
+\end{figure}
 
 \paragraph{The mechanism.} At a grazing impact, a free trajectory that would just reach a wall is
 reflected. If two trajectories differ in apex height by $D$, their post-impact velocities differ by
@@ -490,6 +500,18 @@ was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3
 \end{tabular}
 \caption{Reproducibility status of the saved outputs quoted in this section.}\label{tab:repro}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_sims.pdf}
+\caption{Left: worst deviation over 200 seeds against margin $|m|$
+(\protect\file{sim2/margin_map.json}, $E=0$). Near $m=0$ the peak grows like
+$\sqrt\eps$; the spike at $|m|\approx10^{-3}$ is the sampling straddle.
+Right: worst-case exponent per tap for two opposite walls
+(\protect\file{sim2/two_walls.json}); at 1.0\,s spacing it halves per tap, at
+4.0\,s it does not chain.}
+\label{fig:sims}
+\end{figure}
 
 \subsection{Exact-event 1D wall}
 
