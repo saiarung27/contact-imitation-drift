@@ -1,6 +1,6 @@
 # sim6: grazing in Drake (compliant point contact) (Dec 18, 2026)
 
-Run with Drake 1.60 (see `requirements-engines.txt`). Not rerun for the repo snapshot, because Drake was not installed in the environment used to build the repo. `drake1d.py` imports `mj1d.py` from `../sim5` for the shared constants and the MuJoCo comparison.
+Run with Drake 1.60 (see `requirements-engines.txt`). Rerun 2026-12-19 in a clean copy (Drake 1.60.0, Python 3.13): all five `drake_graze` sweeps identical (logs except printed run times; json byte-identical). `drake1d.py` imports `mj1d.py` from `../sim5` for the shared constants and the MuJoCo comparison.
 
 Same tap as `sim5/`. Drake has no exactly rigid contact mode; this uses its continuous point contact with Hunt-Crossley damping.
 
