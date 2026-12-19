@@ -21,7 +21,11 @@ CurvedStep): for curved walls, state-dependent forces and a mass matrix, the ste
 used below is proved directly, comparing two runs with Gronwall and bounds on the gap curvature (no differentiation
 of the flow): Curved.Setting.event_bound (both runs impact), event_bound_one (one run impacts). Conditions: Lipschitz
 dynamics and gap derivatives on a region, curvature of the gap in [a_L, a_U] along the runs, runs stay in the region.
-Instance: a point bouncing off a round obstacle (Curved.Obstacle.setting).]
+Instance: a point bouncing off a round obstacle (Curved.Obstacle.setting). Lean (CurvedB, Dec 19): with the gap g
+L_g-Lipschitz on the region the apex heights differ by at most L_g delta', so |sqrt H1 - sqrt H2| <= 2 G(m, L_g delta')
+and both bounds hold in the form of (B) (Curved.Setting.event_bound_B, event_bound_one_B); the round obstacle has
+L_g = 2Q (Curved.Obstacle.setting_g_lip). In a sampled-data loop these bounds supply (B) only when no sampling
+instant of a loop that reads velocity falls between the two runs' impacts (sampling straddle, see PROOF_1D.md).]
 Near a non-degenerate grazing of constraint i, the step map satisfies, to leading order,
     Phi(z) = Phi_free(z) + sqrt(h_i(z)+) w_i(z) + O(h_i+),
 with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gradient. Hence

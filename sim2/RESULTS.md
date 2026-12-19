@@ -36,8 +36,14 @@ step of an impact in either run. All numbers below are D/eps.
   The figures 1.3, 3.3, 9.7 / 1.9, 5.2, 14.9 quoted in the note above came from the printed rows only
   (margin_map.py prints every other margin). The full map also has a second band at m = 5.6e-4 and 1e-3 where
   the worst of 200 runs does not shrink with eps: at m = 1e-3, max Dx/eps 1.56, 13.91, 137.04 (E=0) and
-  2.23, 20.75, 205.40 (E=0.5), mean 3.14 at E=0, eps=1e-5. It sits at the same margin for every eps, so it is
-  probably a later contact grazing at that amplitude (compare section 4); not diagnosed, no new run made.
+  2.23, 20.75, 205.40 (E=0.5), mean 3.14 at E=0, eps=1e-5. Diagnosed Dec 19 (`diag_band.py`, `diag_band.log`):
+  a sampling straddle, not a later graze. At m = 1e-3 the expert's impact falls just after a control-sampling
+  instant (step 62); the learner's falls just before it in every run above 1.6 eps (104, 92, 4 of 200 at
+  eps = 1e-3, 1e-4, 1e-5), so the policy reads one run before its impact and the other after (impact speed
+  0.0516) and the held actions differ by FB_V x 0.0516; that alone predicts 1.24e-3 against 1.37e-3 observed.
+  At m = 5.6e-4, eps = 1e-5, both runs impact in step 62 but in adjacent 5 ms physics substeps, where exact_sim
+  holds the PD acceleration (velocity enters through KD). Shifting the task by 1 ms relative to the sampling
+  grid removes both bands (largest Dx/eps outside the grazing window 1.54 at eps=1e-4, 1.14 at eps=1e-5).
 - With margins spread uniformly over +-2% (20000 episodes): medians and means stay at their linear values
   (mean Dx/eps 0.40-0.42 for E=0 k=1 across eps=1e-2..1e-5; 0.40-0.58 for E=0.5), while p999 and max grow
   as eps shrinks (max Dx stays ~1.4e-3 for E=0, ~3.2e-3 for E=0.5, set by the episode closest to grazing).

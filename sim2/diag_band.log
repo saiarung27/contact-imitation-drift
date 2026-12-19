@@ -1,0 +1,22 @@
+== (1) m = 1e-3: runs whose first impacts fall in different control steps
+  eps=1e-03: max Dx/eps    1.56; straddling runs 104/200; max Dx/eps among straddling    1.56, among the rest  0.68; runs above 1.6 eps that do not straddle: 0
+  eps=1e-04: max Dx/eps   13.91; straddling runs  92/200; max Dx/eps among straddling   13.91, among the rest  0.86; runs above 1.6 eps that do not straddle: 0
+  eps=1e-05: max Dx/eps  137.04; straddling runs   4/200; max Dx/eps among straddling  137.04, among the rest  0.86; runs above 1.6 eps that do not straddle: 0
+== (2) m = 5.6e-4, eps = 1e-5: substep replay of the worst run (both impact in control step 62)
+  run 39: Dx/eps 7.84; impact steps expert [62] learner [62]
+  substep 0: expert x 0.9997994653 v +0.0443092 impact False | learner x 0.9997949204 v +0.0443133 impact False
+  substep 1: expert x 0.9999999938 v -0.0001317 impact True | learner x 0.9999990031 v +0.0373198 impact False
+  substep 2: expert x 0.9999872967 v -0.0049471 impact False | learner x 0.9999834665 v -0.0066490 impact True
+  substep 3: expert x 0.9999511307 v -0.0095192 impact False | learner x 0.9999390138 v -0.0111321 impact False
+  end of step: expert v -0.0322514, learner v -0.0333872; replay matches stored states: True
+== (3) predicted jump at m = 1e-3: the expert's run with its step-62 action raised by FB_V x impact speed
+  sampled impact speed 0.0516; FB_V x speed 0.01549; predicted max |dx| 1.242e-03; observed 1.370e-03
+== (4) shift the task by a small time offset relative to the sampling grid (margins with |m| > 3.2e-4)
+  shift  0.0 ms eps=1e-04: max Dx/eps   13.91 at m=+1.0e-03; control-step straddles  92; max without them  1.03
+  shift  0.0 ms eps=1e-05: max Dx/eps  137.04 at m=+1.0e-03; control-step straddles   4; max without them  7.84
+  shift  0.2 ms eps=1e-04: max Dx/eps   13.74 at m=+1.0e-03; control-step straddles  41; max without them  1.16
+  shift  0.2 ms eps=1e-05: max Dx/eps    7.70 at m=+5.6e-04; control-step straddles   0; max without them  7.70
+  shift  0.5 ms eps=1e-04: max Dx/eps   13.62 at m=+1.0e-03; control-step straddles   8; max without them  1.16
+  shift  0.5 ms eps=1e-05: max Dx/eps    1.15 at m=+5.6e-04; control-step straddles   0; max without them  1.15
+  shift  1.0 ms eps=1e-04: max Dx/eps    1.54 at m=+3.2e-03; control-step straddles   0; max without them  1.54
+  shift  1.0 ms eps=1e-05: max Dx/eps    1.14 at m=+5.6e-04; control-step straddles   0; max without them  1.14

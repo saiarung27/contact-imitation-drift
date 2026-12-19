@@ -9,6 +9,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
@@ -28,6 +29,7 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\R}{\mathbb{R}}
 \usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
 \makeatletter\g@addto@macro{\UrlBreaks}{\do\.\do\_\do\/}\makeatother
 \DeclareUrlCommand\lean{\urlstyle{tt}}
 \DeclareUrlCommand\file{\urlstyle{tt}}
@@ -52,7 +54,8 @@ $\eps$, controlling a system that is exponentially stable between impacts with r
 constraints. The classical square-root law at a grazing impact turns an incoming deviation $D$ into an
 outgoing deviation of order $\sqrt{D}$. We show that this gives a worst-case deviation of order
 $\sqrt{\eps}$, which is tight, provided contact events are spaced about
-$\log(1/\eps)/(2\log(1/\rho))$ steps apart; that at a fixed spacing the worst case over adversarial
+$\log(1/\eps)/(2\log(1/\rho))$ steps apart and no impact falls within $O(D)$ of a sampling instant of a
+feedback loop that reads velocity; that at a fixed spacing the worst case over adversarial
 geometries does not vanish with $\eps$ at all; and that the mean deviation stays of order $\eps$ at a
 fixed, $\eps$-independent spacing when each contact's margin has a bounded density given the incoming
 deviation. So the smooth-case imitation-gap rate survives impacts on average but not in the worst case.
@@ -60,8 +63,11 @@ A sign condition governs close contacts: an impact can feed its square-root term
 only when it pushes the learner towards that contact, and then back-to-back grazes halve the H\"older
 exponent per event. We extend the statements to several frictionless contacts, corners
 (where the worst case is of order one) and curved walls with state-dependent forces and mass matrices.
+Sampled-data control adds a corner of its own: when a sampling instant falls between the two runs'
+impacts, the controller reads one run before its impact and the other after, and the worst case is of
+the order of the impact speed, not $\sqrt{\eps}$, while the average stays linear.
 All theorems on the abstract deviation recursion, the flat-wall grazing map in any dimension, the
-corner results and the curved-wall event bound are checked in Lean~4 with mathlib (419 declarations
+corner results and the curved-wall event bound are checked in Lean~4 with mathlib (432 declarations
 replayed in the kernel, standard axioms only); the formalization corrected three constants and one claim
 of our own hand proofs. The chunking constant is a hand argument only. Simulations (1D and 2D exact-event
 models, a rigid tilting peg with Coulomb friction, MuJoCo, Drake, a learned chunked policy in robosuite
@@ -102,8 +108,9 @@ grazing or near-grazing contacts, in the worst case and on average, with and wit
 with per-step action error at most $\eps$:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Worst case} (Theorem~\ref{thm:worst}). The deviation is $O(\sqrt{\eps})$ when contact
-events are spaced at least about $\log(1/\eps)/(2\log(1/\rho))$ steps apart, and a single graze shows
-that no bound $o(\sqrt\eps)$, in particular no Lipschitz bound, holds (Lemma~\ref{lem:jump}).
+events are spaced at least about $\log(1/\eps)/(2\log(1/\rho))$ steps apart and impacts stay away from
+the controller's sampling instants, and a single graze shows that no bound $o(\sqrt\eps)$, in particular
+no Lipschitz bound, holds (Lemma~\ref{lem:jump}).
 \item \textbf{Fixed spacing} (Proposition~\ref{prop:1b}). At a fixed spacing, margins chosen
 adversarially drive the deviation to an $\eps$-independent level after about $\log_2\log_2(1/\eps)$
 events.
@@ -116,17 +123,18 @@ the expected imitation gap is $O(T\eps)$ (Corollary~\ref{cor:gap}).
 grazes halve the H\"older exponent per event, and one impact's square-root term can enter the next
 contact's square root only if the coupling from that impact to the next margin is positive (a one-step
 statement; its consequence over a sequence of events is a hand argument).
-\item \textbf{Several contacts, corners, curved walls} (Section~\ref{sec:general}). The worst- and
-average-case theorems extend to several frictionless contacts and to corners; at a corner the worst case
-is of order one (explicit wedge), while the average stays linear. Two walls grazed in the same step add
+\item \textbf{Several contacts, corners, sampling straddles, curved walls} (Section~\ref{sec:general}).
+The worst- and average-case theorems extend to several frictionless contacts and to corners; at a corner
+the worst case is of order one (explicit wedge), while the average stays linear. A sampling instant that
+falls between the two runs' impacts acts in the same way. Two walls grazed in the same step add
 their square-root terms only for orthogonal normals or non-positive coupling; with positive coupling the
 term is of order $H^{1/4}$. For curved walls, state-dependent forces and mass matrices we prove the event
 bound under explicit smoothness and curvature conditions, without smooth dependence of ODE solutions on
 initial data.
 \item \textbf{Machine-checked proofs} (Section~\ref{sec:lean}). Every statement marked \status{Lean}
 below is proved in Lean~4 under exactly the hypotheses stated; Section~\ref{sec:lean} lists what is not
-checked (the chunking constant, the multi-event consequence of the sign condition, and the step from the
-curved-wall event bound to (B)). The formalization found three wrong constants and one wrong claim in our
+checked (the chunking constant, the multi-event consequence of the sign condition, and the reduction of
+a sampling straddle to the corner term). The formalization found three wrong constants and one wrong claim in our
 own hand proofs (Section~\ref{sec:corrections}).
 \item \textbf{Simulations} (Section~\ref{sec:experiments}) in exact-event toy models, MuJoCo, Drake and
 robosuite, including two effects outside the theory.
@@ -220,11 +228,17 @@ bounds on the gap curvature, so it needs no smooth dependence of ODE solutions o
 which the pinned mathlib lacks. The conditions are satisfiable by a genuinely curved wall: a point moving
 in a straight line past a ball of radius $R$ in any inner-product space satisfies all of them on
 $R/2\le\|q\|\le Q$, $\|v\|\le V_m$ (\lean{Curved.Obstacle.setting}). For a given robot the
-conditions have to be checked. These bounds are stated in the apex heights. Turning them into (B) also
-needs the two apex heights to lie within $O(\delta)$ of each other and of the expert's margin, so that
-Lemma~\ref{lem:2} applies. For flat walls this is proved (\lean{FlatWall.apexHeight_lipschitz}); for
-curved walls it is a hand step \status{hand}, and the formal setting does not even assume that the gap
-$g$ is Lipschitz, which that step needs.
+conditions have to be checked.
+
+These bounds are stated in the apex heights; (B) asks for $G(m,D)$. If in addition the gap $g$ is
+$L_g$-Lipschitz on $U$, the two apex heights differ by at most $L_g\delta'$, $\delta'=\delta e^{K(b-a)}$:
+with curvature $-g_2\ge a_L\ge0$ the gap along each run is concave, so each apex is the maximum of its
+run's gap over the whole window, and $H_1\ge g(z_1(s_2))\ge H_2-L_g\delta'$ and symmetrically
+(\lean{Curved.Setting.apex_height_compare}). With the second run's apex height as the margin $m$,
+Lemma~\ref{lem:2} then gives $|\sqrt{H_1}-\sqrt{H_2}|\le 2G(m,L_g\delta')$, and both event bounds hold
+with $2G(m,L_g\delta')$ in place of the square-root gap (\lean{Curved.Setting.event_bound_B},
+\lean{Curved.Setting.event_bound_one_B}). This is (B), with the coefficients of the event bound. The
+round obstacle satisfies the extra condition with $L_g=2Q$ (\lean{Curved.Obstacle.setting_g_lip}).
 
 \section{Worst case}\label{sec:worst}
 
@@ -253,6 +267,24 @@ order $o(\sqrt\eps)$ holds, for any chunk length (\lean{Grazing.grazing_not_lips
 \paragraph{No compounding across separated events.} Theorem~\ref{thm:worst} bounds every post-event
 deviation by the same $J_1$, whatever the number of events. Under the spacing condition the supremum
 over the horizon behaves like the largest single jump, not like a product over events.
+
+\paragraph{When (B) holds in a sampled-data loop.} The event bounds of Section~\ref{sec:event} compare
+the two runs after both impacts, under the same input. In a sampled-data loop the input is held between
+sampling instants and recomputed from the sampled state. If a sampling instant falls between the two
+runs' impact times, one run is sampled after its impact and the other before, their sampled velocities
+differ by about $(1+E)$ times the impact speed, and the held inputs differ by a feedback gain times that.
+(B) then fails at that step, and the jump is set by the gains and the impact speed, not by $D$. So the
+physical reading of Theorem~\ref{thm:worst} needs impacts to stay at a time distance of more than
+$L_sD$ from every sampling instant of a loop that reads velocity, where $L_s$ converts a state
+difference into an impact-time difference (about one over the normal impact speed). Section~\ref{sec:general}
+treats such sampling straddles as corners, and Section~\ref{sec:experiments} shows them in simulation.
+The mechanism itself is known in tracking control of systems with impacts: trajectories compared at equal
+times show a ``peaking'' error of the size of the velocity jump whenever their impact times differ
+\cite{biemond2013tracking}, and velocity feedback turns an impact-time mismatch into a spike in control
+effort \cite{yang2021impact}. Controllers that remove this, by projecting the feedback onto directions
+that impacts do not change \cite{yang2021impact} or by extending the reference across the impact
+\cite{rijnen2017reference}, would remove the straddle term; we have not checked them. What is new here
+is only its consequence for the imitation bounds.
 
 \begin{proposition}[Fixed spacing: the worst case does not vanish]\label{prop:1b}
 \status{Lean, \lean{prop1b}, \lean{prop1b_not_vanishing}.} Let $\tau\ge1$, $0<\rho<1$, $K>0$, $\eps>0$,
@@ -377,6 +409,18 @@ $1+\eta$.
 So no bound that vanishes with the incoming deviation holds at a corner, while the average stays linear
 by the corner bound above (\lean{theorem2_multi}).
 
+\paragraph{Sampling straddles.} \status{hand reduction; numerical evidence.} Let $s$ be the time from the
+expert's impact to the nearest sampling instant of a loop that reads velocity: the policy's zero-order
+hold, or a low-level loop that holds its output between samples. A straddle can occur only if
+$|s|\le L_sD$, and it adds to (B) a term $J_s\mathbf 1\{|s|\le L_sD\}$, where $J_s$ is of the order of the
+feedback gain times $(1+E)$ times the impact speed, propagated over one hold period
+(Section~\ref{sec:worst}). This is the corner term of \lean{theorem2_multi}. So if $s$ has, given $D$, a
+density at most $p_s$ on $[-S,S]$, the mean deviation stays $O(\eps)$ with the corner constant
+$(2p_s+1/S)L_sJ_s$. Such a density holds, for instance, when geometry that the policy does not observe
+spreads the impact time's phase relative to the sampling grid. Without it the worst case is of order
+$J_s$: for every $\eps$, some geometries put the expert's impact within $L_s\eps$ of a sampling instant.
+The 1D model shows the effect at both sampling rates it contains (Section~\ref{sec:experiments}).
+
 \paragraph{Two walls in one step.} \status{Lean, \lean{FlatWall.wall2_after_wall1},
 \lean{FlatWall.two_walls_add}, \lean{FlatWall.wall2_not_sqrt}.} Let a run graze wall~1 (normal $\nu_1$,
 apex height $H_1$) and then approach wall~2 in the same step. The wall-1 impact changes wall~2's apex
@@ -393,10 +437,10 @@ and no bound $C\sqrt{H_1}$ holds. So the summed event bound that \lean{theorem1_
 \lean{theorem2_multi} take as a hypothesis holds, for two walls grazed in the same step, only with
 orthogonal normals or non-positive coupling.
 
-\paragraph{Curved walls.} The curved-wall event bound of Section~\ref{sec:event} bounds the post-impact
-distance in terms of the incoming distance and the apex heights, for state-dependent forces and in any
-mass metric, under the conditions stated there. Supplying (B) from it needs, in addition, the apex-height
-comparison described at the end of Section~\ref{sec:event}, which is a hand step for curved walls.
+\paragraph{Curved walls.} \status{Lean, under stated conditions.} With the gap Lipschitz on the region,
+the curved-wall event bounds of Section~\ref{sec:event} supply (B) for state-dependent forces and in any
+mass metric (\lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}), under the
+conditions stated there and away from sampling straddles.
 
 \section{Action chunks}\label{sec:chunks}
 
@@ -416,27 +460,30 @@ impact; the worst velocity deviation is 112.5 with or without restarting.
 learned policy is named, the learner is the expert's action plus i.i.d.\ Gaussian error of standard
 deviation $\eps$ per action (a controlled policy error, not a trained network). Deviation is
 $\sup_t|x_{\rm learner}-x_{\rm expert}|$ (position) unless stated; equal-time velocity distance jumps by
-$O(1)$ whenever the two runs impact in different control steps, a timing artifact. All runs are seeded.
+$O(1)$ whenever the two runs impact in different control steps, a timing artifact (the peaking of
+\cite{biemond2013tracking}). All runs are seeded.
 Table~\ref{tab:repro} says which saved outputs were regenerated from a clean copy of the repository and
 matched exactly, and which were not rerun. Results in the second group are saved outputs from the
 research runs and have \emph{not} been reproduced from a clean copy; we label them so where they appear.
 
 \begin{table}[h]
 \centering\small
-\begin{tabular}{@{}p{0.47\linewidth}p{0.47\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
 \toprule
 Regenerated from a clean copy, matched exactly & Not rerun (saved outputs only)\\
 \midrule
 \file{proof/tighten_checks.log}; printed numbers of \file{symbolic_checks.py},
 \file{recursion_check.py}, \file{sim2/lemma1_check.py}; \file{sim/*.json};
 \file{sim2/}\{\file{e1},\file{e2},\file{e3},\file{margin_map},\file{friction_map}\}\file{.json};
-all \file{sim3/} outputs; \file{sim4/expA_close_{both,one}.json}
-(logs differ only in printed run times)
+\file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} logs and json (1D close contacts);
+\file{sim2/diag_band.log}; all \file{sim3/} outputs; \file{sim4/expA_close_{both,one}.json}
+(logs differ only in printed run times); \file{sim5/mj_threshold.log} (MuJoCo 4.2.0);
+\file{sim8/drift8_mu1.0_th8.0_T80} (MuJoCo 3.3.2; arrays identical, two fitted slopes equal to a relative
+$2\times10^{-16}$)
 &
-\file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} (1D close contacts);
-\file{sim5/} (MuJoCo 4.2.0), \file{sim6/} (Drake 1.60), \file{sim7/} (robosuite 1.5.2 with MuJoCo
+the rest of \file{sim5/} (MuJoCo 4.2.0), \file{sim6/} (Drake 1.60; the first points of a rerun match), \file{sim7/} (robosuite 1.5.2 with MuJoCo
 3.3.2; robosuite 1.5.2 needs MuJoCo 3.3.2 because 4.2.0 breaks it; the torch version used for training
-was not recorded), \file{sim8/} (MuJoCo 3.3.2)\\
+was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3.2)\\
 \bottomrule
 \end{tabular}
 \caption{Reproducibility status of the saved outputs quoted in this section.}\label{tab:repro}
@@ -462,11 +509,22 @@ for $E=0$ and 2.18, 5.46 and 15.52 for $E=0.5$ at $\eps=10^{-3},10^{-4},10^{-5}$
 The same map has a second band, at $m=5.6\times10^{-4}$ and $10^{-3}$, where the peak is larger and
 grows faster: at $m=10^{-3}$ it is 1.56, 13.91 and 137.04 for $E=0$ and 2.23, 20.75 and 205.40 for
 $E=0.5$, about a factor of 10 per decade, so there the worst of 200 runs does not shrink with $\eps$.
-The band sits at the same margin for every $\eps$, which points to a later contact in the horizon
-grazing at that amplitude rather than to the primary graze; this would be a chained graze in the sense of
-Proposition~\ref{prop:halving}, but we have not diagnosed it, and the band is excluded from the
-square-root reading above. The mean over seeds at $m=10^{-3}$ stays moderate (3.14 for $E=0$,
-$\eps=10^{-5}$).
+\item \textbf{Sampling straddles.} The band is the sampled-data effect of Section~\ref{sec:worst}, not a
+chained graze (\file{sim2/diag_band.py}, \file{sim2/diag_band.log}). At $m=10^{-3}$ the expert's impact
+falls just after a control-sampling instant ($\Delta t=0.05$\,s). Every run there with $D_x>1.6\eps$ has
+its impact in a different control step from the expert's (104, 92 and 4 of 200 runs at
+$\eps=10^{-3},10^{-4},10^{-5}$); among the other runs the peak is at most $0.86\eps$. The expert's
+sampled velocity just before its impact is 0.0516. Adding the velocity-feedback gain times that
+velocity to the expert's own input for one step reproduces a deviation of $1.24\times10^{-3}$, against
+$1.37\times10^{-3}$ observed. At $m=5.6\times10^{-4}$, $\eps=10^{-5}$, both runs impact in the same
+control step but in adjacent 5\,ms physics substeps, where the simulator holds the PD acceleration: one
+run is at the wall with zero velocity at the substep boundary, the other still moving at 0.037. Shifting
+the task by 1\,ms relative to the sampling grid removes both bands: the largest $D_x/\eps$ outside the
+grazing window drops to 1.54 ($\eps=10^{-4}$) and 1.14 ($\eps=10^{-5}$). So the band moves with the
+sampling phase, not with the margin. Its size is set by the gains and the impact speed, not by $\eps$,
+which is why the worst of 200 runs does not shrink there. The substep effect comes from how the
+simulator holds the PD acceleration; the control-step effect is what any controller with a zero-order
+hold that reads velocity does.
 \item \textbf{Average.} With margins spread uniformly over $\pm2\%$ (20000 episodes), the mean of
 $D_x/\eps$ is 0.40 to 0.42 for $E=0$, $k=1$, across $\eps=10^{-2}$ to $10^{-5}$ (\file{sim2/e1.json}).
 \item \textbf{No compounding.} With four taps and $N_g$ of them inside the grazing window
@@ -477,7 +535,7 @@ with $N_g$ (\file{sim2/e2.json}).
 \item \textbf{Friction.} A 1D Coulomb stick-slip case shows no square-root effect: peak
 $\max$ deviation$/\eps$ 0.028, 0.025, 0.023 at $\eps=10^{-3}$ to $10^{-5}$
 (\file{sim2/friction_map.log}). One case only; no theorem.
-\item \textbf{Close contacts} (saved outputs, not rerun from a clean copy). One wall with overdamped
+\item \textbf{Close contacts} (rerun from a clean copy, matched exactly). One wall with overdamped
 control: the coupling from impact to the next margin is $-0.23$ at 0.5\,s spacing and $-0.03$ at 1.0\,s
 (\file{sim2/close_coupling.log}) and the worst-case exponent is 0.50 at every tap
 (\file{sim2/close_contacts.log}): no chaining, as Proposition~\ref{prop:3b} predicts for $\gamma\le0$.
@@ -564,7 +622,8 @@ step, and MuJoCo's multi-CCD flag did not remove it.
 
 \subsection{A tight slot that jams}
 
-(Saved outputs, not rerun from a clean copy; MuJoCo 3.3.2, tight solver.) A 2D peg (position and tilt)
+(MuJoCo 3.3.2, tight solver. The flip and slope numbers below were rerun from a clean copy and matched;
+the rattling numbers are saved outputs, not rerun.) A 2D peg (position and tilt)
 enters a slot with 5\,mm clearance per side; it jams only at friction 1.0 among the values tried
 (0.3, 0.6, 1.0). A MuJoCo box--box contact artifact (a $10^{-13}$ change in start offset moved the contact
 points by the full peg thickness) was found and removed by using corner spheres. Over 1000 starts with a
@@ -581,13 +640,13 @@ converged (\file{sim8/RESULTS.md}).
 
 The formalization uses Lean 4.19.0 \cite{moura2021lean4} with mathlib \cite{mathlib2020} \texttt{v4.19.0}
 (commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources, compiles from a
-clean build with warnings as errors, prints the axioms of 96 main statements (all within
-\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorry}) and replays 419
+clean build with warnings as errors, prints the axioms of 104 main statements (all within
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorry}) and replays 432
 declarations in the kernel; its run log is \file{audit/verified.txt}, and CI reruns it.
 
 \begin{table}[h]
 \centering\small
-\begin{tabular}{@{}p{0.43\linewidth}p{0.51\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.51\linewidth}@{}}
 \toprule
 Result & Lean (file)\\
 \midrule
@@ -600,6 +659,7 @@ Several contacts and corners (average) & \lean{theorem1_multi}, \lean{theorem2_m
 Flat walls, two walls, corner jump & \lean{FlatWall.event_bound_v}, \lean{FlatWall.event_bound_q}, \lean{FlatWall.wall2_after_wall1}, \lean{FlatWall.wall2_not_sqrt}, \lean{FlatWall.corner_jump_le}, \lean{FlatWall.newton_comm}\\
 Proposition~\ref{prop:corner} & \lean{Corner.corner_O1} (\file{Corner.lean})\\
 Curved walls & \lean{Curved.ApexRun.impact_speed_compare}, \lean{Curved.Gap.impact_compare}, \lean{Curved.Setting.event_bound}, \lean{Curved.Setting.event_bound_one}, \lean{Curved.Obstacle.setting}\\
+Curved walls, form of (B) & \lean{Curved.Setting.apex_height_compare}, \lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}, \lean{Curved.Obstacle.setting_g_lip} (\file{CurvedB.lean})\\
 \bottomrule
 \end{tabular}
 \caption{Results and their Lean statements.}\label{tab:lean}
@@ -613,8 +673,8 @@ constant acceleration near the apex; the general smooth case is the cited discon
 \cite{dibernardo2008}, except where the curved-wall results apply, under their stated conditions. The
 several-contact and corner theorems take the summed event bound as a hypothesis; its ingredients are
 proved separately in the flat-wall model. Not machine-checked: the chunking constant
-(Section~\ref{sec:chunks}); the multi-event consequence of Proposition~\ref{prop:3b}; for curved walls,
-the comparison of the two apex heights that turns the curved event bound into (B); whether a physical
+(Section~\ref{sec:chunks}); the multi-event consequence of Proposition~\ref{prop:3b}; the reduction of a
+sampling straddle to the corner term (Section~\ref{sec:general}); whether a physical
 task produces the adversarial margins of Proposition~\ref{prop:1b} (simulated only); anything about
 friction; and assumption (AC) on real data.
 
@@ -638,7 +698,10 @@ non-positive coupling; with positive coupling the wall-2 term is of order $H_1^{
 \end{enumerate}
 Two assumptions were also corrected by hand before the formalization: the square-root worst case needs
 the $\eps$-dependent spacing (which led to Proposition~\ref{prop:1b}), and (AC) conditions on the incoming
-deviation rather than the whole past.
+deviation rather than the whole past. A third was found later, by diagnosing a simulation result rather
+than by the formalization: in a sampled-data loop, (B) needs impacts away from the sampling instants
+(Sections~\ref{sec:worst} and~\ref{sec:general}). An earlier draft read the resulting band in the 1D margin
+map as a possible chained graze.
 
 \section{Related work}\label{sec:related}
 
@@ -664,6 +727,15 @@ is the normal form of Ma et al.\ \cite{ma2008}. We use these results; our contri
 consequence for the imitation gap, in the worst case and on average, and the sign condition for chaining
 in that setting.
 
+\paragraph{Tracking control through impacts.} Comparing two trajectories of a system with impacts at
+equal times gives a ``peaking'' error whenever their impact times differ; Biemond et al.\
+\cite{biemond2013tracking} design tracking controllers and distance functions around it. Yang and Posa
+\cite{yang2021impact} show that velocity feedback converts an impact-time mismatch into a spike in control
+effort and project the feedback onto impact-invariant directions; reference spreading
+\cite{rijnen2017reference} extends the reference across the impact instead. The sampling straddle of
+Sections~\ref{sec:worst} and~\ref{sec:general} is this mechanism seen through a sampled-data policy; our
+use of it is only the resulting term in the imitation bounds.
+
 \paragraph{Clearance.} Before posting we searched Google Scholar, Semantic Scholar, OpenAlex, arXiv and
 the web, including all citing papers of \cite{zhang2025chunking} and \cite{block2023smoothed}, for an
 imitation-learning bound under impact, contact or grazing dynamics, and found none
@@ -680,6 +752,8 @@ data. It can fail when the policy's error correlates with the contact geometry.
 \item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs only. Jamming in a
 rigid Coulomb model (non-unique) is not treated.
 \item The chunking constant is a hand argument.
+\item In sampled-data control the square-root worst case holds only away from sampling straddles; the
+reduction of a straddle to the corner term is a hand argument, shown in simulation only in the 1D model.
 \item Not covered: Zeno chatter on a bouncy pressed contact (margins pile up at zero and (AC) fails),
 lift-off from persistent contact, a single wall under a lightly damped controller (sign of the coupling
 unresolved), rattling (no bound on the number of bounces or the growth per bounce), and the cause of
@@ -705,7 +779,7 @@ an AI assistant (Claude, by Anthropic) working under the author's direction. The
 for the content. Every theorem marked \status{Lean} is checked by the Lean kernel as described in
 Section~\ref{sec:lean}; everything else should be checked independently before it is relied on.
 
-\bibliographystyle{plain}
+\bibliographystyle{plainnat}
 \bibliography{refs}
 
 \end{document}

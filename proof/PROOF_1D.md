@@ -87,8 +87,13 @@ Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about
 (margin_map.json: 1.27, 3.47, 10.18 for E = 0; 2.18, 5.46, 15.52 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5;
 corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The same map has a second band at
 m = 5.6e-4 and 1e-3 where the worst of 200 runs does not shrink with eps (at m = 1e-3: 1.56, 13.91, 137.04
-for E = 0; 2.23, 20.75, 205.40 for E = 0.5). It sits at the same margin for every eps, so it is probably a later
-contact grazing at that amplitude; not diagnosed.
+for E = 0; 2.23, 20.75, 205.40 for E = 0.5). Diagnosed Dec 19 as a sampling straddle (sim2/diag_band.py): the
+expert's impact falls just after a sampling instant and the learner's just before it, so a feedback loop that
+reads velocity sees one run before its impact and the other after. (B) then fails at that step: the jump is of
+order gain x impact speed, not sqrt(D). It has the corner form J_s 1{|s| <= L_s D} with s the time from the
+expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
+of theorem2_multi), while the worst case is O(1). The square-root worst case needs impacts away from sampling
+instants.
 
 Proposition 1b (the separation condition is necessary; added in the tightening pass). Fix tau, so that
 r := rho^(tau-1) does not shrink with eps, with r rhobar < 1, and let the margins be adversarial (each m_j

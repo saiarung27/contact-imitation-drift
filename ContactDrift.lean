@@ -5,6 +5,7 @@ import ContactDrift.Several
 import ContactDrift.FlatWall
 import ContactDrift.Corner
 import ContactDrift.CurvedStep
+import ContactDrift.CurvedB
 import ContactDrift.Obstacle
 
 /-!
@@ -36,7 +37,8 @@ no project axioms).
 | Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
 | Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
-| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting` |
+| Curved walls in the form of (B): apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
+| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
 -/
 
 open ContactDrift
@@ -72,7 +74,11 @@ open ContactDrift
 #check @Curved.Gap.impact_compare
 #check @Curved.Setting.event_bound
 #check @Curved.Setting.event_bound_one
+#check @Curved.Setting.apex_height_compare
+#check @Curved.Setting.event_bound_B
+#check @Curved.Setting.event_bound_one_B
 #check @Curved.Obstacle.setting
+#check @Curved.Obstacle.setting_g_lip
 
 #print axioms ContactDrift.lemma2
 #print axioms ContactDrift.Grazing.xFree_tImpact
@@ -170,3 +176,11 @@ open ContactDrift
 #print axioms ContactDrift.Curved.Obstacle.setting
 #print axioms ContactDrift.Curved.Obstacle.norm_inversion_sub
 #print axioms ContactDrift.Curved.Obstacle.curvature
+#print axioms ContactDrift.Curved.Gap.le_apex_all
+#print axioms ContactDrift.Curved.Setting.dist_le_driftB
+#print axioms ContactDrift.Curved.Setting.apex_height_compare
+#print axioms ContactDrift.Curved.Setting.apex_sqrt_compare
+#print axioms ContactDrift.Curved.Setting.stepX_mono
+#print axioms ContactDrift.Curved.Setting.event_bound_B
+#print axioms ContactDrift.Curved.Setting.event_bound_one_B
+#print axioms ContactDrift.Curved.Obstacle.setting_g_lip

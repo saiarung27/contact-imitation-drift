@@ -11,6 +11,7 @@ Checking ContactDrift.Corner
 Checking ContactDrift.CurvedApex
 Checking ContactDrift.CurvedGap
 Checking ContactDrift.CurvedStep
+Checking ContactDrift.CurvedB
 Checking ContactDrift.Obstacle
 lemma2 : ∀ (h₁ h₂ m D : ℝ), |h₁ - m| ≤ D → |h₂ - m| ≤ D → |√(max h₁ 0) - √(max h₂ 0)| ≤ 2 * G m D
 @Grazing.jump_v : ∀ {a h E : ℝ},
@@ -394,9 +395,109 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
                                                 Real.exp (↑S.K * (b - a)) *
                                                   (S.driftB δ a b +
                                                     (1 + Er) * S.MV * (aU * √(2 / aL)) * |√(S.g (z₁ s₁)) - √H₂|)
+@Curved.Setting.apex_height_compare : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (S : Curved.Setting E) {Lg aL aU δ a b : ℝ},
+  0 ≤ Lg →
+    (∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) →
+      0 ≤ aL →
+        ∀ {z₁ z₂ : ℝ → E},
+          S.IsTraj z₁ a b →
+            S.IsTraj z₂ a b →
+              (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₁ t)) →
+                (∀ t ∈ Set.Icc a b, -S.g₂ (z₁ t) ≤ aU) →
+                  (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₂ t)) →
+                    (∀ t ∈ Set.Icc a b, -S.g₂ (z₂ t) ≤ aU) →
+                      ‖z₁ a - z₂ a‖ ≤ δ →
+                        ∀ {s₁ s₂ : ℝ},
+                          s₁ ∈ Set.Icc a b →
+                            s₂ ∈ Set.Icc a b →
+                              S.g₁ (z₁ s₁) = 0 → S.g₁ (z₂ s₂) = 0 → |S.g (z₁ s₁) - S.g (z₂ s₂)| ≤ Lg * S.driftB δ a b
+@Curved.Setting.event_bound_B : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (S : Curved.Setting E) {Er aL aU M W δ a b Lg : ℝ},
+  0 ≤ Er →
+    0 < aL →
+      0 ≤ M →
+        0 ≤ δ →
+          0 ≤ Lg →
+            (∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) →
+              ∀ {z₁ z₂ w₁ w₂ : ℝ → E},
+                S.IsTraj z₁ a b →
+                  S.IsTraj z₂ a b →
+                    (∀ t ∈ Set.Icc a b, ‖S.F (z₂ t)‖ ≤ M) →
+                      (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₁ t)) →
+                        (∀ t ∈ Set.Icc a b, -S.g₂ (z₁ t) ≤ aU) →
+                          (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₂ t)) →
+                            (∀ t ∈ Set.Icc a b, -S.g₂ (z₂ t) ≤ aU) →
+                              ‖z₁ a - z₂ a‖ ≤ δ →
+                                ∀ {s₁ s₂ u₁ u₂ : ℝ},
+                                  s₁ ∈ Set.Icc a b →
+                                    s₂ ∈ Set.Icc a b →
+                                      S.g₁ (z₁ s₁) = 0 →
+                                        S.g₁ (z₂ s₂) = 0 →
+                                          a ≤ s₁ - W →
+                                            a ≤ s₂ - W →
+                                              u₁ ∈ Set.Icc 0 W →
+                                                u₂ ∈ Set.Icc 0 W →
+                                                  S.g (z₁ (s₁ - u₁)) = 0 →
+                                                    S.g (z₂ (s₂ - u₂)) = 0 →
+                                                      S.IsTraj w₁ (s₁ - u₁) b →
+                                                        S.IsTraj w₂ (s₂ - u₂) b →
+                                                          (∀ t ∈ Set.Icc (s₁ - u₁) b, ‖S.F (w₁ t)‖ ≤ M) →
+                                                            (∀ t ∈ Set.Icc (s₂ - u₂) b, ‖S.F (w₂ t)‖ ≤ M) →
+                                                              w₁ (s₁ - u₁) = S.reset Er (z₁ (s₁ - u₁)) →
+                                                                w₂ (s₂ - u₂) = S.reset Er (z₂ (s₂ - u₂)) →
+                                                                  ∀ {t : ℝ},
+                                                                    s₁ - u₁ ≤ t →
+                                                                      s₂ - u₂ ≤ t →
+                                                                        t ≤ b →
+                                                                          ‖w₁ t - w₂ t‖ ≤
+                                                                            S.stepX Er M aL aU W δ a b
+                                                                              (2 *
+                                                                                G (S.g (z₂ s₂)) (Lg * S.driftB δ a b))
+                                                                              (S.g (z₂ s₂))
+@Curved.Setting.event_bound_one_B : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  (S : Curved.Setting E) {Er aL aU W δ a b Lg : ℝ},
+  0 ≤ Er →
+    0 < aL →
+      0 ≤ δ →
+        0 ≤ Lg →
+          (∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) →
+            ∀ {z₁ z₂ w₁ : ℝ → E},
+              S.IsTraj z₁ a b →
+                S.IsTraj z₂ a b →
+                  (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₁ t)) →
+                    (∀ t ∈ Set.Icc a b, -S.g₂ (z₁ t) ≤ aU) →
+                      (∀ t ∈ Set.Icc a b, aL ≤ -S.g₂ (z₂ t)) →
+                        (∀ t ∈ Set.Icc a b, -S.g₂ (z₂ t) ≤ aU) →
+                          ‖z₁ a - z₂ a‖ ≤ δ →
+                            ∀ {s₁ u₁ s₂ : ℝ},
+                              s₁ ∈ Set.Icc a b →
+                                S.g₁ (z₁ s₁) = 0 →
+                                  a ≤ s₁ - W →
+                                    u₁ ∈ Set.Icc 0 W →
+                                      S.g (z₁ (s₁ - u₁)) = 0 →
+                                        s₂ ∈ Set.Icc a b →
+                                          S.g₁ (z₂ s₂) = 0 →
+                                            S.g (z₂ s₂) ≤ 0 →
+                                              S.IsTraj w₁ (s₁ - u₁) b →
+                                                w₁ (s₁ - u₁) = S.reset Er (z₁ (s₁ - u₁)) →
+                                                  ∀ {t : ℝ},
+                                                    s₁ - u₁ ≤ t →
+                                                      t ≤ b →
+                                                        ‖w₁ t - z₂ t‖ ≤
+                                                          Real.exp (↑S.K * (b - a)) *
+                                                            (S.driftB δ a b +
+                                                              (1 + Er) * S.MV * (aU * √(2 / aL)) *
+                                                                (2 * G (S.g (z₂ s₂)) (Lg * S.driftB δ a b)))
 @Curved.Obstacle.setting : {W : Type u_1} →
   [inst : NormedAddCommGroup W] →
     [inst_1 : InnerProductSpace ℝ W] → (R Qm Vm : ℝ) → 0 < R → 0 ≤ Qm → 0 ≤ Vm → Curved.Setting (W × W)
+@Curved.Obstacle.setting_g_lip : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W]
+  (R Qm Vm : ℝ) (hR : 0 < R) (hQm : 0 ≤ Qm) (hVm : 0 ≤ Vm),
+  ∀ x ∈ (Curved.Obstacle.setting R Qm Vm hR hQm hVm).U,
+    ∀ x' ∈ (Curved.Obstacle.setting R Qm Vm hR hQm hVm).U,
+      |(Curved.Obstacle.setting R Qm Vm hR hQm hVm).g x - (Curved.Obstacle.setting R Qm Vm hR hQm hVm).g x'| ≤
+        2 * Qm * ‖x - x'‖
 'ContactDrift.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Grazing.xFree_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Grazing.vHit_tImpact' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -493,8 +594,16 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
 'ContactDrift.Curved.Obstacle.setting' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Curved.Obstacle.norm_inversion_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ContactDrift.Curved.Obstacle.curvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Gap.le_apex_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.dist_le_driftB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.apex_height_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.apex_sqrt_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.stepX_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.event_bound_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Setting.event_bound_one_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ContactDrift.Curved.Obstacle.setting_g_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
 Axiom check
-All 96 axiom reports use only propext, Classical.choice, Quot.sound (or no axioms).
+All 104 axiom reports use only propext, Classical.choice, Quot.sound (or no axioms).
 Kernel replay: ContactDrift.Basic / 10 declarations
 Kernel replay: ContactDrift.SqrtBound / 3 declarations
 Kernel replay: ContactDrift.Grazing / 42 declarations
@@ -506,6 +615,7 @@ Kernel replay: ContactDrift.Corner / 36 declarations
 Kernel replay: ContactDrift.CurvedApex / 41 declarations
 Kernel replay: ContactDrift.CurvedGap / 36 declarations
 Kernel replay: ContactDrift.CurvedStep / 65 declarations
-Kernel replay: ContactDrift.Obstacle / 44 declarations
+Kernel replay: ContactDrift.CurvedB / 12 declarations
+Kernel replay: ContactDrift.Obstacle / 45 declarations
 Kernel replay: ContactDrift / 0 declarations
-Kernel replay complete: 419 declarations.
+Kernel replay complete: 432 declarations.

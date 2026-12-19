@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: Please cite the archived preprint when referring to these results.
+title: "Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain"
+type: software
+authors:
+  - family-names: Gunuganti
+    given-names: Sai Arun
+version: 1.0.0
+url: https://github.com/saiarung27/contact-imitation-drift
+repository-code: https://github.com/saiarung27/contact-imitation-drift
+keywords:
+  - imitation learning
+  - behavior cloning
+  - contact dynamics
+  - grazing impact
+  - Lean 4
+abstract: >-
+  AI-assisted study of how far a behavior-cloned policy with per-step action
+  error eps drifts from its expert when the task has rigid impacts. Worst case
+  of order sqrt(eps) under an eps-dependent event spacing and away from
+  sampling straddles, not vanishing at a fixed spacing; mean of order eps under
+  margin anti-concentration; a sign condition for chaining; several contacts,
+  corners and curved walls. The theorems on the abstract deviation recursion,
+  the flat- and curved-wall event maps and the corner results are checked in
+  Lean 4 with mathlib. Simulation only; not peer reviewed.

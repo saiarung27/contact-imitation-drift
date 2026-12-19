@@ -183,4 +183,26 @@ noncomputable def setting (R Qm Vm : ℝ) (hR : 0 < R) (hQm : 0 ≤ Qm) (hVm : 0
     field_simp
     ring
 
+/-- The gap `R² - ‖q‖²` is `2 Q`-Lipschitz on the region: the extra hypothesis of
+`Setting.event_bound_B` and `Setting.event_bound_one_B` holds for the round obstacle. -/
+theorem setting_g_lip (R Qm Vm : ℝ) (hR : 0 < R) (hQm : 0 ≤ Qm) (hVm : 0 ≤ Vm) :
+    ∀ x ∈ (setting (W := W) R Qm Vm hR hQm hVm).U, ∀ x' ∈ (setting (W := W) R Qm Vm hR hQm hVm).U,
+      |(setting (W := W) R Qm Vm hR hQm hVm).g x - (setting (W := W) R Qm Vm hR hQm hVm).g x'|
+        ≤ 2 * Qm * ‖x - x'‖ := by
+  intro x hx x' hx'
+  obtain ⟨_, hq, _⟩ := hx
+  obtain ⟨_, hq', _⟩ := hx'
+  have h1 : |‖x.1‖ - ‖x'.1‖| ≤ ‖x - x'‖ :=
+    (abs_norm_sub_norm_le _ _).trans (by simpa using norm_fst_le (x - x'))
+  have hsum : ‖x.1‖ + ‖x'.1‖ ≤ 2 * Qm := by linarith
+  have hsplit : (setting (W := W) R Qm Vm hR hQm hVm).g x - (setting (W := W) R Qm Vm hR hQm hVm).g x'
+      = -((‖x.1‖ - ‖x'.1‖) * (‖x.1‖ + ‖x'.1‖)) := by
+    show gObs R x - gObs R x' = _
+    unfold gObs
+    ring
+  rw [hsplit, abs_neg, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ ‖x.1‖ + ‖x'.1‖)]
+  calc |‖x.1‖ - ‖x'.1‖| * (‖x.1‖ + ‖x'.1‖) ≤ ‖x - x'‖ * (2 * Qm) :=
+        mul_le_mul h1 hsum (by positivity) (norm_nonneg _)
+    _ = 2 * Qm * ‖x - x'‖ := by ring
+
 end ContactDrift.Curved.Obstacle

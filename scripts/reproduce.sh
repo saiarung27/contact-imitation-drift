@@ -41,6 +41,11 @@ python3 experiments.py e1 > e1.out & python3 experiments.py e2 > e2.out & python
 for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
 python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
 python3 lemma1_check.py
+echo "== sim2 close contacts and the margin-map band diagnosis (~3 min)"
+for f in close_coupling close_coupling_underdamped coupling_crosscheck close_contacts close_contacts_underdamped two_walls diag_band; do
+  python3 $f.py > $f.out
+  diff -q $f.out "$ROOT/sim2/$f.log" > /dev/null && echo "SAME  sim2/$f.log" || { echo "DIFF  sim2/$f.log"; exit 1; }
+done
 echo "== sim3 (2D peg-in-hole)"
 cd "$SCR/sim3"
 python3 peg2d_coupling.py > coupling.out & python3 peg2d_close.py > close.out & wait
@@ -50,4 +55,3 @@ echo "== sim4 (rigid peg, friction) self-tests, ~70 s"
 cd "$SCR/sim4"
 python3 rigidpeg_selftest.py | diff - "$ROOT/sim4/rigidpeg_selftest.log" && echo "sim4/rigidpeg_selftest.log reproduced"
 echo "sim4/expA_close.py both|one take ~52 min each and are not run here; sim5-sim7 need the engine or robosuite setups."
-echo "1D close-contact scripts (close_*.py, two_walls.py, coupling_crosscheck.py) are not rerun here; run them in $SCR/sim2 if needed."
