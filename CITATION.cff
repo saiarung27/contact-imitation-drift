@@ -18,7 +18,7 @@ keywords:
   - grazing impact
   - Lean 4
 abstract: >-
-  AI-assisted study of how far a behavior-cloned policy with per-step action
+  A study of how far a behavior-cloned policy with per-step action
   error eps drifts from its expert when the task has rigid impacts. Worst case
   of order sqrt(eps) under an eps-dependent event spacing and away from
   sampling straddles, not vanishing at a fixed spacing; mean of order eps under

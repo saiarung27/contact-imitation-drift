@@ -1,6 +1,6 @@
 # Prior-work clearance ledger
 
-Rule followed: confirm no one has solved it before doing anything (Sai, 2026-12-17). All checks dated 2026-12-18 (UTC). Tools: WebSearch/WebFetch and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable from the shell at some points, and WebFetch on arXiv was rate-limited at times. Original working ledger: [search/ledger.md](search/ledger.md).
+Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). All checks dated 2026-12-18 (UTC). Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. Original working ledger: [search/ledger.md](search/ledger.md).
 
 Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (search incomplete), KILL (solved or crowded).
 
@@ -65,7 +65,7 @@ Raw arXiv outputs: `search/clearance-2026-12-18b/`.
 | 12-18 | arXiv API keyword searches | `grazing AND "behavior cloning"` 0; `grazing AND "imitation learning"` 0; `"behavior cloning" AND contact AND theorem` 0; `"imitation learning" AND "contact dynamics" AND bound` 0; `"anti-concentration" AND contact AND imitation` 0; `Nordmark AND (learning OR control OR imitation)` 3, all irrelevant (author-name matches). `"compounding error" AND contact` 10, all empirical/world-model; near misses read: 2604.23000 (data curation), 2405.19307 (corrective labels, empirical) |
 | 12-18 | Web searches: Nordmark/grazing bounds in learning or control; chunking + contact theory; anti-concentration + contact margin; Simchowitz/Pfrommer 2026 + contact | No imitation bound under contact. Dynamics-side control near grazing only (Dankowicz & Jerrelind 2005; degeneration-stabilization literature), square-root singularity classical. Credited, not claimed |
 | 12-18 | Semantic Scholar API; OpenAlex citers endpoint | Both returned HTTP 429 (rate limit) from this network; stopped, not retried. OpenAlex counts only: 2507.09061 cited_by 32, 2301.11187 cited_by 22, 2307.14619 cited_by 57 (higher than Semantic Scholar's 28/14; the difference is uninspected). OpenCitations: empty for both arXiv DOIs |
-| 12-18 | Google Scholar, 5 queries (cited-by 2507.09061, cited-by 2301.11187, 3 keyword) | **Blocked, no results obtained.** Cloud browsers: reCAPTCHA, then non-interactive "automated queries" block; a solved reCAPTCHA did not clear Scholar search; user takeover saw the same block. Retry planned from the user's Windows Chrome (home network) |
+| 12-18 | Google Scholar, 5 queries (cited-by 2507.09061, cited-by 2301.11187, 3 keyword) | **Blocked, no results obtained.** Hosted browsers: reCAPTCHA, then a non-interactive "automated queries" block; a solved reCAPTCHA did not clear Scholar search, and a manual attempt saw the same block. Retry planned from the author's browser (Windows Chrome, home network) |
 
 **Verdict: UNCLEARED.** CLEAN at Semantic Scholar + arXiv + web level for the
 narrowed imitation claim; no prior work found proving worst-case sqrt(eps),
@@ -77,7 +77,7 @@ Semantic Scholar can also lag by weeks.
 
 ## Check 6: Google Scholar from a non-blocked network (2026-12-18)
 
-Run in the user's Windows Chrome (home network); no CAPTCHA or block.
+Run in the author's browser (Windows Chrome, home network); no CAPTCHA or block.
 Title/snippet-level, plus one full-text follow-up below.
 
 | Date | Query or source | Result |
@@ -101,12 +101,12 @@ Scoop risk stays high.
 
 ## Check 7: OpenAlex citer lists via web UI (2026-12-18)
 
-The API route was rate-limited (429, Check 5); the web UI in the user's
+The API route was rate-limited (429, Check 5); the web UI in the author's
 Windows Chrome was not. Title-level scan, abstracts for flagged items.
 
 | Date | Query or source | Result |
 |---|---|---|
-| 12-18 | OpenAlex citers of W4414690251 (2507.09061) | "Cited by: 32", all 32/32 citing titles scanned. One contact flag: Suh, Pang, Zhao & Tedrake, "Dexterous contact-rich manipulation via the contact trust region" (arXiv 2505.02291) — contact-model trust region + MPC planning, empirical; no imitation error bound. No impact/grazing/nonsmooth/hybrid/friction/error-bounds titles |
+| 12-18 | OpenAlex citers of W4414690251 (2507.09061) | "Cited by: 32", all 32/32 citing titles scanned. One contact flag: Suh, Pang, Zhao & Tedrake, "Dexterous contact-rich manipulation via the contact trust region" (arXiv 2505.02291): contact-model trust region + MPC planning, empirical; no imitation error bound. No impact/grazing/nonsmooth/hybrid/friction/error-bounds titles |
 | 12-18 | OpenAlex citers of W7133201848 (2301.11187) | Panel says "Cited by: 22" but the list exposes 18 works; all 18/18 exposed titles scanned (a duplicate record with 4 citations also exists, likely the discrepancy). Only flag: Block et al. 2024 SGD-noise behavior cloning, already known. No contact/imitation/error-bounds titles |
 
 This closes the OpenAlex gap from Checks 5-6 except the 4-citation duplicate
@@ -136,11 +136,11 @@ Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 ## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC)
 
 Run before the manuscript, as the standing gaps below require. Tools: web search
-(extended), Semantic Scholar web and OpenAlex web in the cloud browser (Semantic
-Scholar showed a human check; the user took control and cleared it), arXiv
-abstract page and arXiv search in the cloud browser. Google Scholar was not
-reachable: the cloud browser is blocked there (Check 5) and the user's Chrome
-was not connected to this session.
+(extended), Semantic Scholar web and OpenAlex web in a hosted browser (Semantic
+Scholar showed a human check, which the author cleared by hand), arXiv
+abstract page and arXiv search. Google Scholar was not reachable: hosted
+browsers are blocked there (Check 5) and the author's own browser was not
+available at the time.
 
 | Date | Check | Query or source | Result |
 |---|---|---|---|
@@ -152,14 +152,14 @@ was not connected to this session.
 | 12-18 | 1 | Semantic Scholar citers of 2307.14619 | Still 48 (same as Check 1). Newest 8 rescanned (inner-product regularization for IL; coverage and reliability in policy pretraining; re-timing demonstrations; Flex-pi; B-spline policy; Flow as Flow; TMRL; Seo 2604.14484, already read in Check 6). None on contact theory |
 | 12-18 | 3 | arXiv 2611.19679 abstract page | Still v1 only (15 Nov 2026); abstract unchanged, says learned-feedback safety is open. Not a threat |
 | 12-18 | 7 | OpenAlex web: W4414690251 (2507.09061) and W7133201848 (2301.11187) | Cited-by counts 32 and 22, the same as Check 7, so no new OpenAlex citers since this morning |
-| 12-18 | 6 | Google Scholar cited-by and keyword queries | **Not rerun.** Needs the user's own browser (Check 6 setup) |
+| 12-18 | 6 | Google Scholar cited-by and keyword queries | **Not rerun.** Needs the author's own browser (Check 6 setup) |
 
 **Verdict: CLEAN** at Semantic Scholar + OpenAlex + arXiv + web level, rerun on
 2026-12-18. No paper found that proves or measures the main claims (worst-case
 sqrt(eps), average O(eps) under anti-concentration, spacing conditions, the
 close-event sign condition, corner and curved-wall results, or the simulator
 scaling). Check 6 (Google Scholar) is the one part not repeated; it should be
-run from the user's browser right before posting, together with a last look at
+run from the author's browser right before posting, together with a last look at
 new arXiv listings, because indexes lag by weeks and scoop risk stays high.
 
 ## Standing gaps across all checks

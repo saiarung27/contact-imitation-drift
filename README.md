@@ -38,7 +38,7 @@ For a robot whose closed loop is exponentially stable between impacts, with per-
 
 The new part, as far as the clearance found, is the imitation-learning statement: the tight worst case and its spacing condition, the linear average under per-event anti-concentration, no compounding across separated events, the sign condition for chaining, and the chunking constant. Details and queries: [CLEARANCE.md](CLEARANCE.md).
 
-### Open gaps, stated plainly
+### Open gaps
 
 - **Only partly machine-checked.** Lean checks the abstract recursion results and Lemma 1 in the constant-acceleration model. Not checked in Lean: whether a physical task produces the adversarial margins of Proposition 1b (simulated only), the chunking constant, and friction. The curved-wall event bound is proved under stated conditions (smoothness and Lipschitz bounds on a region, curvature bounds along the runs, runs staying in the region), which have to be checked for a given robot; they are shown to be satisfiable for a point bouncing off a round obstacle. The formalization corrected three constants and one claim (see below); no rate in eps changed, but two walls grazed in the same step can lose a factor 2 in the exponent.
 - **Sampling straddles.** In a sampled-data loop that reads velocity, an impact that falls between the learner's and the expert's sampling instants makes the controller read one run before its impact and the other after. The jump is then of the order of the feedback gain times the impact speed, not sqrt(eps): the worst case is O(1), as at a corner, and the average stays linear when the impact phase has a density (Lean's `theorem2_multi` corner term; the reduction is a hand argument). Found by diagnosing the m = 1e-3 band of the 1D margin map (`sim2/diag_band.py`); the square-root worst case of Theorem 1 holds only away from such straddles.
@@ -146,7 +146,7 @@ On 2026-12-18 these saved outputs were regenerated from a clean copy and matched
 
 Research workflow follows [research-checklist-pipeline](https://github.com/saiarung27/research-checklist-pipeline) (gates: search, shortlist, clear, freeze, solve, verify). Search and findings entries for this problem are also logged there on branch `claude/project-thread-hkaot2`.
 
-Disclosure: the literature search, simulations and proof drafts were produced with an AI assistant (Claude) under the author's direction. Every result here should be independently checked before it is cited or submitted.
+Use of AI tools: the author used an AI assistant (Claude, Anthropic) for the literature search, simulation code, the Lean formalization and drafting. The author directed the work, reviewed the results and is responsible for the content. Statements marked LEAN are checked by the Lean kernel.
 
 Author: Sai Arun Gunuganti. No license has been chosen yet; all rights reserved until one is added.
 

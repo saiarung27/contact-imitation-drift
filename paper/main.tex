@@ -59,7 +59,7 @@ $\log(1/\eps)/(2\log(1/\rho))$ steps apart and no impact falls within $O(D)$ of 
 feedback loop that reads velocity; that at a fixed spacing the worst case over adversarial
 geometries does not vanish with $\eps$ at all; and that the mean deviation stays of order $\eps$ at a
 fixed, $\eps$-independent spacing when each contact's margin has a bounded density given the incoming
-deviation. So the smooth-case imitation-gap rate survives impacts on average but not in the worst case.
+deviation. The smooth-case imitation-gap rate therefore survives impacts on average but not in the worst case.
 A sign condition governs close contacts: an impact can feed its square-root term into the next contact
 only when it pushes the learner towards that contact, and then back-to-back grazes halve the H\"older
 exponent per event. We extend the statements to several frictionless contacts, corners
@@ -226,7 +226,7 @@ $e^{K(b-a)}\bigl(\delta e^{K(b-a)}+(1+E)M_V a_U\sqrt{2/a_L}\,|\sqrt{H_1}-\sqrt{H
 $K$ is the Lipschitz constant of $F$ and $M_V$ bounds $\|V\|$ on $U$
 (\lean{Curved.Setting.event_bound_one}). The proof compares the two trajectories with Gronwall's inequality (from mathlib) and
 bounds on the gap curvature, so it needs no smooth dependence of ODE solutions on initial conditions,
-which the pinned mathlib lacks. The conditions are satisfiable by a genuinely curved wall: a point moving
+which the pinned mathlib lacks. The conditions are satisfiable by a curved wall: a point moving
 in a straight line past a ball of radius $R$ in any inner-product space satisfies all of them on
 $R/2\le\|q\|\le Q$, $\|v\|\le V_m$ (\lean{Curved.Obstacle.setting}). For a given robot the
 conditions have to be checked.
@@ -274,7 +274,7 @@ the two runs after both impacts, under the same input. In a sampled-data loop th
 sampling instants and recomputed from the sampled state. If a sampling instant falls between the two
 runs' impact times, one run is sampled after its impact and the other before, their sampled velocities
 differ by about $(1+E)$ times the impact speed, and the held inputs differ by a feedback gain times that.
-(B) then fails at that step, and the jump is set by the gains and the impact speed, not by $D$. So the
+(B) then fails at that step, and the jump is set by the gains and the impact speed, not by $D$. The
 physical reading of Theorem~\ref{thm:worst} needs impacts to stay at a time distance of more than
 $L_sD$ from every sampling instant of a loop that reads velocity, where $L_s$ converts a state
 difference into an impact-time difference (about one over the normal impact speed). Section~\ref{sec:general}
@@ -297,7 +297,7 @@ and let $c=\rho^{\tau-1}K$. There is a trajectory satisfying (A), (B), (S), (I),
 In particular there is $L>0$ such that for every $\eps>0$ some step has $\delta_t\ge L$.
 \end{proposition}
 
-So (A), (B), (S) at a fixed spacing cannot give any bound that vanishes with $\eps$; the level is reached
+Assumptions (A), (B), (S) at a fixed spacing therefore cannot give any bound that vanishes with $\eps$; the level is reached
 after about $\log_2\log_2(1/\eps)$ events. This is a statement about the abstract model with margins
 chosen adversarially. Whether a physical task produces such margins is a separate question, examined
 numerically in Section~\ref{sec:experiments}.
@@ -326,7 +326,7 @@ so the square-root term of event $j$ never enters the next square root. If $\gam
 is an exact graze ($m+l+r=0$), the next square root equals $\sqrt\gamma\,(h_j^+)^{1/4}$.
 \end{proposition}
 
-So close events chain only if the impact pushes the learner towards the next contact. The multi-event
+Close events thus chain only if the impact pushes the learner towards the next contact. The multi-event
 consequence, that with $\gamma\le0$ the worst case stays $O(\sqrt\eps)$ over a sequence of close events,
 is a hand argument \status{hand}. The same sign controls two walls in one step
 (Section~\ref{sec:general}), and the propagation of a square-root term through later impact iterates of
@@ -372,7 +372,7 @@ per-step cost is $L_c$-Lipschitz in the state, then
 $\E\bigl|\sum_{t<T}(c^{\rm learner}_t-c^{\rm expert}_t)\bigr|\le L_cTC\eps$.
 \end{corollary}
 
-So the linear-in-$\eps$, linear-in-$T$ imitation-gap rate of the smooth case survives impacts on average,
+The linear-in-$\eps$, linear-in-$T$ imitation-gap rate of the smooth case survives impacts on average,
 at a spacing that does not shrink with $\eps$, while the worst case at the same spacing does not vanish
 (Proposition~\ref{prop:1b}).
 
@@ -407,7 +407,7 @@ law and the derivatives, have velocities differing by exactly $(-\tfrac12,\tfrac
 $1+\eta$.
 \end{proposition}
 
-So no bound that vanishes with the incoming deviation holds at a corner, while the average stays linear
+No bound that vanishes with the incoming deviation can hold at a corner, while the average stays linear
 by the corner bound above (\lean{theorem2_multi}).
 
 \paragraph{Sampling straddles.} \status{hand reduction; numerical evidence.} Let $s$ be the time from the
@@ -415,7 +415,7 @@ expert's impact to the nearest sampling instant of a loop that reads velocity: t
 hold, or a low-level loop that holds its output between samples. A straddle can occur only if
 $|s|\le L_sD$, and it adds to (B) a term $J_s\mathbf 1\{|s|\le L_sD\}$, where $J_s$ is of the order of the
 feedback gain times $(1+E)$ times the impact speed, propagated over one hold period
-(Section~\ref{sec:worst}). This is the corner term of \lean{theorem2_multi}. So if $s$ has, given $D$, a
+(Section~\ref{sec:worst}). This is the corner term of \lean{theorem2_multi}: if $s$ has, given $D$, a
 density at most $p_s$ on $[-S,S]$, the mean deviation stays $O(\eps)$ with the corner constant
 $(2p_s+1/S)L_sJ_s$. Such a density holds, for instance, when geometry that the policy does not observe
 spreads the impact time's phase relative to the sampling grid. Without it the worst case is of order
@@ -434,7 +434,7 @@ H_2+\gamma\sqrt{H_1^+}+\beta H_1^+,\quad
 with $v_F$ the free velocity at the wall-1 impact time. For orthogonal normals the two square-root terms
 add. If $\gamma>0$ then for every $C$ there is $h>0$ with
 $C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the wall-2 term is of order $H_1^{1/4}$ at an exact graze
-and no bound $C\sqrt{H_1}$ holds. So the summed event bound that \lean{theorem1_multi} and
+and no bound $C\sqrt{H_1}$ holds. Hence the summed event bound that \lean{theorem1_multi} and
 \lean{theorem2_multi} take as a hypothesis holds, for two walls grazed in the same step, only with
 orthogonal normals or non-positive coupling.
 
@@ -521,7 +521,7 @@ $1.37\times10^{-3}$ observed. At $m=5.6\times10^{-4}$, $\eps=10^{-5}$, both runs
 control step but in adjacent 5\,ms physics substeps, where the simulator holds the PD acceleration: one
 run is at the wall with zero velocity at the substep boundary, the other still moving at 0.037. Shifting
 the task by 1\,ms relative to the sampling grid removes both bands: the largest $D_x/\eps$ outside the
-grazing window drops to 1.54 ($\eps=10^{-4}$) and 1.14 ($\eps=10^{-5}$). So the band moves with the
+grazing window drops to 1.54 ($\eps=10^{-4}$) and 1.14 ($\eps=10^{-5}$). The band moves with the
 sampling phase, not with the margin. Its size is set by the gains and the impact speed, not by $\eps$,
 which is why the worst of 200 runs does not shrink there. The substep effect comes from how the
 simulator holds the PD acceleration; the control-step effect is what any controller with a zero-order
@@ -595,7 +595,7 @@ and follows the square-root law (local slope 0.50 to 0.55) for $h\gg a/k$ (\file
 and $D=0$, with $h^\ast/(a/k)=0.9992$ at $k=10^8$, because MuJoCo's constraint force vanishes whenever the
 free acceleration already exceeds its reference acceleration; just above $h^\ast$,
 $D\approx2\times10^{6}(h-h^\ast)^{1.5}$ at $k=10^8$; for large margins the square-root law
-(\file{sim5/}). So compliant contact caps the square-root effect rather than removing it: the worst-case
+(\file{sim5/}). Compliant contact therefore caps the square-root effect rather than removing it: the worst-case
 gain $D/\eps$ peaks near $\eps\sim a/k$, at about $\sqrt{k/a}$.
 
 \subsection{A learned chunked policy in robosuite}
@@ -774,12 +774,11 @@ the outputs. MuJoCo and Drake runs need \file{requirements-engines.txt}; the rob
 \file{requirements-robosuite.txt} (MuJoCo 3.3.2) in a separate environment. \file{paper/NUMBERS.md} maps
 every number in this paper to the file it comes from.
 
-\section*{AI assistance}
+\section*{Use of AI tools}
 
-The literature search, simulations, Lean formalization and drafts of this manuscript were produced with
-an AI assistant (Claude, by Anthropic) working under the author's direction. The author is responsible
-for the content. Every theorem marked \status{Lean} is checked by the Lean kernel as described in
-Section~\ref{sec:lean}; everything else should be checked independently before it is relied on.
+The author used an AI assistant (Claude, Anthropic) for the literature search, simulation code, the Lean
+formalization and drafting. The author directed the work, reviewed the results and is responsible for
+the content. Statements marked \status{Lean} are checked by the Lean kernel (Section~\ref{sec:lean}).
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

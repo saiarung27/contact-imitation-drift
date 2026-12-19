@@ -36,6 +36,6 @@ General Coulomb friction in 2D or more, Painleve paradoxes, tangential lift-off 
 
 ## Candidate card summary (from search, 2026-12-18)
 
-- Score (reader value / tractability / verification / fallback, 0-2): 2 / 1 / 1 / 2 = 6. Selected by Sai on 2026-12-18 over the 3RR pentad real-count problem and sliding-squares hardness (see `search/`).
+- Score (reader value / tractability / verification / fallback, 0-2): 2 / 1 / 1 / 2 = 6. Selected on 2026-12-18 over the 3RR pentad real-count problem and sliding-squares hardness (see `search/`).
 - Scoop risk: high. The posing groups say they expect the extension.
 - Smallest result worth keeping: a clean lower-bound example showing the O(eps) worst case fails at grazing, plus the linear average under anti-concentration.

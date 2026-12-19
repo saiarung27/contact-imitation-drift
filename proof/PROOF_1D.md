@@ -217,4 +217,4 @@ open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): m
 - Simulator note: v1 of the simulator missed impacts shallower than about 1e-5 (it checked only the end of
   each substep). Fixed Dec 18; all experiments rerun; conclusions unchanged, numbers above are from the fix.
 - Prior-work gaps: no Google Scholar check; Semantic Scholar citer sweep of arXiv 2301.11187 not possible
-  from this workspace.
+  at the time (rate limits).
