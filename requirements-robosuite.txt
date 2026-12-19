@@ -1,6 +1,6 @@
 # sim7 (learned policy in robosuite NutAssemblySquare) and sim8 (tight slot, MuJoCo only), CPU only. Use its own virtual environment.
 # MuJoCo must stay at 3.3.2: MuJoCo 4.2.0 breaks robosuite 1.5.2.
-numpy>=2.0
+numpy>=2.0,<3
 robosuite==1.5.2
 mujoco==3.3.2
 torch           # CPU build; the exact torch version was not recorded when the policies were trained

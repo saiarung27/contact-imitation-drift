@@ -1,5 +1,5 @@
 # sim5 (MuJoCo) and sim6 (Drake). Versions as recorded when the runs were made.
 # Keep this separate from requirements-robosuite.txt: sim5 used MuJoCo 4.2.0, which breaks robosuite 1.5.2.
-numpy>=2.0
+numpy>=2.0,<3
 mujoco==4.2.0
 drake~=1.60.0   # recorded as "Drake 1.60"; the patch release was not recorded
