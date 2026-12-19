@@ -6,6 +6,9 @@ authors:
   - family-names: Gunuganti
     given-names: Sai Arun
 version: 1.0.0
+license:
+  - MIT
+  - CC-BY-4.0
 url: https://github.com/saiarung27/contact-imitation-drift
 repository-code: https://github.com/saiarung27/contact-imitation-drift
 keywords:

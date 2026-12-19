@@ -149,3 +149,7 @@ Research workflow follows [research-checklist-pipeline](https://github.com/saiar
 Disclosure: the literature search, simulations and proof drafts were produced with an AI assistant (Claude) under the author's direction. Every result here should be independently checked before it is cited or submitted.
 
 Author: Sai Arun Gunuganti. No license has been chosen yet; all rights reserved until one is added.
+
+## License
+
+Code (Lean sources, Python simulators and scripts, audit and CI files): MIT, see [LICENSE](LICENSE). Manuscript and written record (paper/, README, CLAIMS, CLEARANCE, LOG, PROBLEM, proof/ drafts, RESULTS notes): CC BY 4.0, see [paper/LICENSE.md](paper/LICENSE.md). To cite, see [CITATION.cff](CITATION.cff).

@@ -10,4 +10,4 @@ Build (TeX Live with the latex-extra packages):
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-Status: draft for the author's review. Byline: Sai Arun Gunuganti, no affiliation. The license is not settled yet.
+Status: draft for the author's review. Byline: Sai Arun Gunuganti, no affiliation. License: CC BY 4.0 for the manuscript (`LICENSE.md`); the code is MIT (`../LICENSE`).
