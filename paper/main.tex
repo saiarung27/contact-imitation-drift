@@ -38,15 +38,16 @@
 square-root worst case, linear average, and when contacts chain}
 \author{Sai Arun Gunuganti\thanks{Code, Lean proofs
 and every saved output: \url{https://github.com/saiarung27/contact-imitation-drift}.}}
-\date{Draft, December 18, 2026}
+\date{Draft, December 19, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Recent theory explains why behavior cloning compounds error and why action chunking or noise injection
-controls it, but only for smooth or incrementally stable dynamics. Contact breaks those assumptions, and
-two groups state the contact case as open. We study a learner whose per-step action error is at most
+controls it, but only for smooth or incrementally stable dynamics. Contact breaks those assumptions; one
+of these works calls stabilizing contact dynamics an outstanding challenge, and the other leaves the role
+of smoothness open. We study a learner whose per-step action error is at most
 $\eps$, controlling a system that is exponentially stable between impacts with rigid unilateral
 constraints. The classical square-root law at a grazing impact turns an incoming deviation $D$ into an
 outgoing deviation of order $\sqrt{D}$. We show that this gives a worst-case deviation of order
@@ -55,8 +56,9 @@ $\log(1/\eps)/(2\log(1/\rho))$ steps apart; that at a fixed spacing the worst ca
 geometries does not vanish with $\eps$ at all; and that the mean deviation stays of order $\eps$ at a
 fixed, $\eps$-independent spacing when each contact's margin has a bounded density given the incoming
 deviation. So the smooth-case imitation-gap rate survives impacts on average but not in the worst case.
-Close contacts halve the H\"older exponent per event exactly when the impact pushes the learner towards
-the next contact, a sign condition. We extend the statements to several frictionless contacts, corners
+A sign condition governs close contacts: an impact can feed its square-root term into the next contact
+only when it pushes the learner towards that contact, and then back-to-back grazes halve the H\"older
+exponent per event. We extend the statements to several frictionless contacts, corners
 (where the worst case is of order one) and curved walls with state-dependent forces and mass matrices.
 All theorems on the abstract deviation recursion, the flat-wall grazing map in any dimension, the
 corner results and the curved-wall event bound are checked in Lean~4 with mathlib (419 declarations
@@ -81,11 +83,12 @@ improvements under (open-loop) incremental stability. Both results assume dynami
 incrementally stable.
 
 Contact-rich manipulation (insertion, pushing, tapping, grasping) is where imitation policies fail in
-practice, and contact dynamics are neither smooth nor incrementally stable. Both groups state this case
-as open: \cite{block2023provable} names dynamics with discontinuities or non-smoothness, for example
-contact, in its discussion, and \cite{zhang2025chunking} (Sec.~7) expects an extension to piecewise
-notions and leaves a sharp characterization of the role of smoothness open. This paper gives such a
-characterization for rigid impacts.
+practice, and contact dynamics are neither smooth nor incrementally stable. Both works point at this
+gap: \cite{block2023provable} assumes smooth dynamics and, in its limitations (Sec.~3.4), calls
+stabilizing systems with contact dynamics an outstanding challenge and asks for a stability approach
+that extends to non-smooth systems; \cite{zhang2025chunking} (Sec.~7) notes that smoothness fails in
+some applications, expects an extension to piecewise notions and leaves a sharp characterization of the
+role of smoothness open. This paper gives such a characterization for rigid impacts.
 
 \paragraph{The mechanism.} At a grazing impact, a free trajectory that would just reach a wall is
 reflected. If two trajectories differ in apex height by $D$, their post-impact velocities differ by
@@ -109,9 +112,10 @@ event's margin has a density at most $p$ near zero given the incoming deviation 
 mean deviation is at most $C\eps$, with $C$ independent of $\eps$, the horizon and the number of events;
 the expected imitation gap is $O(T\eps)$ (Corollary~\ref{cor:gap}).
 \item \textbf{No compounding across separated events, and a sign condition for chaining}
-(Propositions~\ref{prop:halving} and~\ref{prop:3b}). Separated events do not compound. Close events
-halve the H\"older exponent per event, and this happens exactly when the coupling from one impact to
-the next contact's margin is positive.
+(Propositions~\ref{prop:halving} and~\ref{prop:3b}). Separated events do not compound. Back-to-back
+grazes halve the H\"older exponent per event, and one impact's square-root term can enter the next
+contact's square root only if the coupling from that impact to the next margin is positive (a one-step
+statement; its consequence over a sequence of events is a hand argument).
 \item \textbf{Several contacts, corners, curved walls} (Section~\ref{sec:general}). The worst- and
 average-case theorems extend to several frictionless contacts and to corners; at a corner the worst case
 is of order one (explicit wedge), while the average stays linear. Two walls grazed in the same step add
@@ -119,8 +123,10 @@ their square-root terms only for orthogonal normals or non-positive coupling; wi
 term is of order $H^{1/4}$. For curved walls, state-dependent forces and mass matrices we prove the event
 bound under explicit smoothness and curvature conditions, without smooth dependence of ODE solutions on
 initial data.
-\item \textbf{Machine-checked proofs} (Section~\ref{sec:lean}). Items 1--5, except the chunking
-constant, are proved in Lean~4. The formalization found three wrong constants and one wrong claim in our
+\item \textbf{Machine-checked proofs} (Section~\ref{sec:lean}). Every statement marked \status{Lean}
+below is proved in Lean~4 under exactly the hypotheses stated; Section~\ref{sec:lean} lists what is not
+checked (the chunking constant, the multi-event consequence of the sign condition, and the step from the
+curved-wall event bound to (B)). The formalization found three wrong constants and one wrong claim in our
 own hand proofs (Section~\ref{sec:corrections}).
 \item \textbf{Simulations} (Section~\ref{sec:experiments}) in exact-event toy models, MuJoCo, Drake and
 robosuite, including two effects outside the theory.
@@ -202,8 +208,9 @@ gap $g$, rate $g_1=Dg\cdot F$ and curvature term $g_2=Dg_1\cdot F$, with $g_1,g_
 Newton's law in any mass metric, $R(z)=z-(1+E)g_1(z)V(z)$, where $V$ moves only the velocity and is
 normalized so that $g_1(R z)=-E g_1(z)$ (\texttt{Curved.Setting.g\textsubscript{1}\_reset}). If two free runs start within
 $\delta$ of each other, stay in $U$, graze with gap curvature $-g_2\in[a_L,a_U]$, $a_L>0$, and both
-impact, then their states after the impact differ by an explicit expression linear in $\delta$ and in
-$|\sqrt{H_1}-\sqrt{H_2}|$, where $H_i$ are the apex heights (\lean{Curved.Setting.event_bound}).
+impact, then their states after the impact differ by an explicit expression in $\delta$ and
+$|\sqrt{H_1}-\sqrt{H_2}|$, where $H_i$ are the apex heights; its coefficients depend on $\sqrt{H_2}$, so
+it is linear in $\delta$ and $|\sqrt{H_1}-\sqrt{H_2}|$ for bounded $H_2$ (\lean{Curved.Setting.event_bound}).
 If only run~1 impacts and run~2's apex height satisfies $H_2\le0$, then at every later time $t\le b$
 the distance is at most
 $e^{K(b-a)}\bigl(\delta e^{K(b-a)}+(1+E)M_V a_U\sqrt{2/a_L}\,|\sqrt{H_1}-\sqrt{H_2}|\bigr)$ on a time window $[a,b]$, where
@@ -213,7 +220,11 @@ bounds on the gap curvature, so it needs no smooth dependence of ODE solutions o
 which the pinned mathlib lacks. The conditions are satisfiable by a genuinely curved wall: a point moving
 in a straight line past a ball of radius $R$ in any inner-product space satisfies all of them on
 $R/2\le\|q\|\le Q$, $\|v\|\le V_m$ (\lean{Curved.Obstacle.setting}). For a given robot the
-conditions have to be checked.
+conditions have to be checked. These bounds are stated in the apex heights. Turning them into (B) also
+needs the two apex heights to lie within $O(\delta)$ of each other and of the expert's margin, so that
+Lemma~\ref{lem:2} applies. For flat walls this is proved (\lean{FlatWall.apexHeight_lipschitz}); for
+curved walls it is a hand step \status{hand}, and the formal setting does not even assume that the gap
+$g$ is Lipschitz, which that step needs.
 
 \section{Worst case}\label{sec:worst}
 
@@ -363,8 +374,8 @@ law and the derivatives, have velocities differing by exactly $(-\tfrac12,\tfrac
 $1+\eta$.
 \end{proposition}
 
-So no bound that vanishes with the incoming deviation holds at a corner, while
-the average stays linear by Theorem~2G above.
+So no bound that vanishes with the incoming deviation holds at a corner, while the average stays linear
+by the corner bound above (\lean{theorem2_multi}).
 
 \paragraph{Two walls in one step.} \status{Lean, \lean{FlatWall.wall2_after_wall1},
 \lean{FlatWall.two_walls_add}, \lean{FlatWall.wall2_not_sqrt}.} Let a run graze wall~1 (normal $\nu_1$,
@@ -378,11 +389,14 @@ H_2+\gamma\sqrt{H_1^+}+\beta H_1^+,\quad
 with $v_F$ the free velocity at the wall-1 impact time. For orthogonal normals the two square-root terms
 add. If $\gamma>0$ then for every $C$ there is $h>0$ with
 $C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the wall-2 term is of order $H_1^{1/4}$ at an exact graze
-and no bound $C\sqrt{H_1}$ holds. The summed event bound of Theorems 1G and 2G therefore needs orthogonal
-normals or non-positive coupling.
+and no bound $C\sqrt{H_1}$ holds. So the summed event bound that \lean{theorem1_multi} and
+\lean{theorem2_multi} take as a hypothesis holds, for two walls grazed in the same step, only with
+orthogonal normals or non-positive coupling.
 
-\paragraph{Curved walls.} The curved-wall event bound of Section~\ref{sec:event} supplies (B) for a
-curved wall under the conditions stated there, for state-dependent forces and in any mass metric.
+\paragraph{Curved walls.} The curved-wall event bound of Section~\ref{sec:event} bounds the post-impact
+distance in terms of the incoming distance and the apex heights, for state-dependent forces and in any
+mass metric, under the conditions stated there. Supplying (B) from it needs, in addition, the apex-height
+comparison described at the end of Section~\ref{sec:event}, which is a hand step for curved walls.
 
 \section{Action chunks}\label{sec:chunks}
 
@@ -599,7 +613,8 @@ constant acceleration near the apex; the general smooth case is the cited discon
 \cite{dibernardo2008}, except where the curved-wall results apply, under their stated conditions. The
 several-contact and corner theorems take the summed event bound as a hypothesis; its ingredients are
 proved separately in the flat-wall model. Not machine-checked: the chunking constant
-(Section~\ref{sec:chunks}); the multi-event consequence of Proposition~\ref{prop:3b}; whether a physical
+(Section~\ref{sec:chunks}); the multi-event consequence of Proposition~\ref{prop:3b}; for curved walls,
+the comparison of the two apex heights that turns the curved event bound into (B); whether a physical
 task produces the adversarial margins of Proposition~\ref{prop:1b} (simulated only); anything about
 friction; and assumption (AC) on real data.
 
@@ -630,8 +645,9 @@ deviation rather than the whole past.
 \paragraph{Imitation learning theory.} Compounding error in BC goes back at least to Ross, Gordon and
 Bagnell \cite{ross2011dagger}. For continuous control, \cite{block2023provable} gives guarantees for
 generative BC on top of a stabilizing low-level controller, and \cite{zhang2025chunking} shows that action
-chunking and exploratory data mitigate compounding error under incremental stability. Both name
-non-smooth or contact dynamics as open, which is the question addressed here. Block, Simchowitz and
+chunking and exploratory data mitigate compounding error under incremental stability. The first calls
+stabilizing contact dynamics an outstanding challenge and the second leaves the role of smoothness open
+(see the Introduction); contact is the question addressed here. Block, Simchowitz and
 Tedrake \cite{block2023smoothed} use anti-concentration (smoothed online learning) to handle the
 discontinuities of piecewise-affine systems in prediction; our assumption (AC) and the corner bound use
 the same idea for imitation.

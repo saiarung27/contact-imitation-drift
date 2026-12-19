@@ -6,9 +6,9 @@ How far does an imitation-learned robot policy drift from its expert when the ta
 
 ## The problem
 
-Recent theory explains why behavior cloning compounds error and why action chunking or noise injection fixes it, but only for smooth or incrementally stable dynamics. Contact breaks those assumptions, and contact-rich manipulation is where imitation policies fail in practice. Two groups state the contact case as open:
+Recent theory explains why behavior cloning compounds error and why action chunking or noise injection fixes it, but only for smooth or incrementally stable dynamics. Contact breaks those assumptions, and contact-rich manipulation is where imitation policies fail in practice. Two groups point at this gap:
 
-- Block, Jadbabaie, Pfrommer, Simchowitz, Tedrake, NeurIPS 2023 ([arXiv 2307.14619](https://arxiv.org/abs/2307.14619)), Discussion: the case where "discontinuities (or even non-smoothness) are allowed in the dynamics", for example contact dynamics.
+- Block, Jadbabaie, Pfrommer, Simchowitz, Tedrake, NeurIPS 2023 ([arXiv 2307.14619](https://arxiv.org/abs/2307.14619)), Sec. 3.4 (limitations): stabilizing systems with contact dynamics is an outstanding challenge, and a stability approach that extends to non-smooth systems is future work. (An earlier version of this README quoted their Discussion on "discontinuities (or even non-smoothness)"; that sentence could not be found in arXiv v5 on 2026-12-19, so the quote was removed.)
 - Zhang, Pfrommer, Pan, Matni, Simchowitz, ICLR 2026 ([arXiv 2507.09061](https://arxiv.org/abs/2507.09061)), Sec. 7: they believe their results extend to piecewise notions and leave a sharp characterization of the role of smoothness as open.
 
 Full statement, setting and what counts as an answer: [PROBLEM.md](PROBLEM.md).
