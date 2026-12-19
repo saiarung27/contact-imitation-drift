@@ -167,3 +167,23 @@ new arXiv listings, because indexes lag by weeks and scoop risk stays high.
 - All indexes lag by weeks; title/snippet scans can miss a buried body result.
 - Scoop risk is high because the groups that posed the problem expect the extension.
 - Before any submission, repeat checks 1, 3, 4, 6 and 7.
+
+## Check 11: pre-publication rerun incl. Google Scholar (2026-12-19)
+
+Run at the author's order before any publication, covering the claims added
+since Check 10 (sampling straddles, curved walls, corners).
+
+| Date | Query or source | Result |
+|---|---|---|
+| 12-19 | Google Scholar cited-by 2507.09061 (author's iPhone browser, no block) | Cited by 25, all 25/25 titles scanned. No contact/impact/grazing/nonsmooth/hybrid/friction/error-bounds titles. 2026 citers are chunking theory (smooth) and empirical VLA/robot work |
+| 12-19 | Google Scholar cited-by 2301.11187 | Cited by 20, all 20/20 scanned. Only flag: Block et al. SGD-noise behavior cloning, no contact. No contact/imitation titles |
+| 12-19 | Scholar keyword: behavior cloning contact dynamics compounding error bound | Top 10 inspected. Closest: Seo, "Behavior Cloning Under PD Control" (arXiv 2604.14484v3, full text rechecked 12-19: contact appears only as a caveat, no contact/impact/grazing theorem). Rest smooth theory or empirical contact work |
+| 12-19 | Scholar keyword: imitation learning impact sampling instant velocity feedback | Top 10 inspected. Nothing on sampling straddles or sampled-data impact timing in imitation |
+| 12-19 | Scholar keyword: grazing impact behavior cloning square root error | Top 10 inspected. Nothing combining grazing square-root dynamics with imitation bounds |
+| 12-19 | arXiv API: BC+contact+bound; imitation+grazing; anti-concentration+contact+imitation; chunking+contact+theorem | 0 results each. BC+impact+error: 4, none relevant. Compounding error+contact: 10, empirical/world-model |
+| 12-19 | Web: BC compounding under contact 2026; sampled-data impact timing in imitation; Simchowitz/Pfrommer contact work | Only known smooth-dynamics theory (2507.09061, 2503.09722), credited tracking-control mechanism (Biemond/Yang/Rijnen), empirical contact work. No imitation bound under contact, no sampling-straddle imitation result |
+
+**Verdict: CLEAN** at Google Scholar + Semantic Scholar + OpenAlex + arXiv +
+web level as of 2026-12-19, including the sampling-straddle, corner and
+curved-wall claims. Caveats unchanged: indexes lag by weeks, title/snippet
+scans can miss a buried body result, scoop risk high.
