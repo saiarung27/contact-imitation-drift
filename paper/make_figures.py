@@ -11,9 +11,13 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 t = np.linspace(-1, 1, 400)
 a = 1.0
 fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.4), gridspec_kw={"width_ratios": [1.3, 1]})
-for h, lab in [(0.0, "exact graze, $h=0$"), (0.04, "$h>0$: impact")]:
-    x = h - a * t**2 / 2
-    axes[0].plot(t, np.minimum(x, 0) if h > 0 else x, label=lab)
+axes[0].plot(t, -a * t**2 / 2, label="exact graze, $h=0$")
+h, E = 0.04, 0.0
+ti = -np.sqrt(2 * h / a)          # impact time, free apex would be h
+vi = np.sqrt(2 * a * h)           # speed into the wall
+x = np.where(t < ti, h - a * t**2 / 2,
+             -E * vi * (t - ti) - a * (t - ti)**2 / 2)  # Newton impact, leaves at once
+axes[0].plot(t, x, label="$h>0$: impact, $E=0$")
 axes[0].axhline(0, color="k", lw=1)
 axes[0].text(0.55, 0.012, "wall", fontsize=8)
 axes[0].set_xlabel("time"); axes[0].set_ylabel("gap $x(t)$")
@@ -32,7 +36,7 @@ fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.4))
 for eps in ["1e-03", "1e-04", "1e-05"]:
     rows = mm[f"E0.0_eps{eps}"]
     m = [r["m"] for r in rows]; y = [r["dx_max"] for r in rows]  # already Dx/eps
-    axes[0].loglog(np.abs(m), y, "o-", ms=3, label=f"$\\varepsilon={eps}$")
+    axes[0].loglog(np.abs(m), y, "o-", ms=3, label=f"$\\varepsilon=10^{{-{int(eps[-1])}}}$")
 axes[0].set_xlabel("margin $|m|$"); axes[0].set_ylabel(r"max $D_x/\varepsilon$")
 axes[0].legend(frameon=False, fontsize=8)
 taps = np.arange(1, 6)
