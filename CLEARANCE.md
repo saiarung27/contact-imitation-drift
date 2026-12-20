@@ -113,11 +113,11 @@ This closes the OpenAlex gap from Checks 5-6 except the 4-citation duplicate
 record discrepancy above. **Verdict stands: CLEAN** at Google Scholar +
 Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 
-## Check 8: drift scaling with error size near contact in real engines and with a learned policy (before sim5 to sim7)
+## Check 8: drift scaling with error size near contact in simulation engines and with a learned policy (before sim5 to sim7)
 
 | Date | Query or source | Result |
 |---|---|---|
-| 12-18 | Web searches on imitation-policy drift near contact in simulators and with learned policies | Nobody found measuring how drift scales with error size near grazing contact in a real engine or with a learned policy |
+| 12-18 | Web searches on imitation-policy drift near contact in simulators and with learned policies | Nobody found measuring how drift scales with error size near grazing contact in a simulation engine or with a learned policy |
 | 12-18 | Goyal arXiv 2610.01626 | Per-state amplification in action chunking over 12 tasks; no contact analysis, no scaling in error size. Related; **credited** |
 | 12-18 | Lazzati et al. arXiv 2608.02547; Seo arXiv 2604.14484; Park & Levine arXiv 2610.07056 | Smooth dynamics assumed; BC under PD control, linear, contact named as future work; OCBench, contact not analyzed. Related |
 | 12-18 | Ma, Ing, Banerjee, Wiercigroch & Pavlovskaia (2008), soft-impact normal forms | Exponents 1/2 and 3/2 for soft impacts: the mechanism behind the Drake and MuJoCo results. **Credited** |

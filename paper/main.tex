@@ -111,7 +111,9 @@ standard axioms only); the straddle reduction is a hand argument and
 chunking is open. Simulations in exact-event models, MuJoCo, Drake,
 robosuite and a jamming slot agree with the theory where it applies and
 expose effects it does not bound, including unexplained robosuite jumps and
-rattling in the slot. Simulation only; no real robot was used. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same
+historical rattling runs in the slot (no saved output, not rerun, not
+verified; Section~\ref{sec:experiments}). Simulation only; no real robot
+was used. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same
 day. This corrected manuscript is not published. No Lean statement was
 changed in this correction.
 \end{abstract}
@@ -524,7 +526,7 @@ integrals, so no integrability conditions are added.
 \end{theorem}
 
 \begin{corollary}[Imitation gap]\label{cor:gap}
-\status{Lean, \lean{imitation_gap}.} If every per-step mean deviation is at most $C\eps$ and the
+\status{Lean, \lean{imitation_gap}.} If $C\ge0$ and $L_c\ge0$, every per-step mean deviation is at most $C\eps$ and the
 per-step cost is $L_c$-Lipschitz in the state, then
 $\E\bigl|\sum_{t<T}(c^{\rm learner}_t-c^{\rm expert}_t)\bigr|\le L_cTC\eps$.
 \end{corollary}
@@ -583,7 +585,8 @@ $(1+E_1)(1+E_2)\langle\nu_1,\nu_2\rangle\bigl(\langle\nu_2,v\rangle\nu_1-\langle
 which vanishes for orthogonal normals.
 
 \begin{proposition}[Corners: worst case of order one]\label{prop:corner}
-\status{Lean, \lean{Corner.corner_O1}.} Consider the $135^\circ$ wedge with walls $x\le0$ and $x+y\le0$,
+\status{Lean, \lean{Corner.corner_O1}, with the run checks
+\lean{Corner.runA_*} and \lean{Corner.runB_*}.} Consider the $135^\circ$ wedge with walls $x\le0$ and $x+y\le0$,
 plastic impacts ($E=0$) and no force. For every $\eta\in(0,1)$, the two runs starting at $(-1,-1-\eta)$
 and $(-1,-1+\eta)$ with velocity $(1,1)$, at distance $2\eta$, both checked against the walls, Newton's
 law and the derivatives, have velocities differing by exactly $(-\tfrac12,\tfrac12)$ at every time
@@ -692,13 +695,24 @@ $\eps=10^{-5}$.
 
 \paragraph{Scope and provenance.} All experiments in this section are
 simulations only; no real robot was used and no physical experiment is
-reported. Unless a learned policy is named, the learner is the expert's
-action plus i.i.d.\ Gaussian error of standard deviation $\eps$ per action
-(a controlled policy error, not a trained network). Deviation is
+reported. The i.i.d.\ Gaussian action error of standard deviation $\eps$
+per action (a controlled policy error, not a trained network) describes
+only the seeded exact-event runs that use it: the 1D margin map, average,
+no-compounding and chunk runs and the close-contact and two-wall runs
+below, and the 2D peg and rigid-peg close-contact
+runs. The other runs are not Gaussian per-action error: the square-root
+law, coupling, self-test and compliant-contact (MuJoCo and Drake) results
+are deterministic sweeps over a prescribed overshoot $h$ or amplitude
+offset, with no action noise; the abstract-recursion check uses
+adversarial exact grazes and uniform margins; the 1D friction map uses
+uniform action error in $[-\eps,\eps]$; and the robosuite and slot runs
+apply a single one-step perturbation of size $\eps$ in a fixed seeded
+direction (the learned robosuite policy itself is named where it is used).
+Deviation is
 $\sup_t|x_{\rm learner}-x_{\rm expert}|$ (position) unless stated;
 equal-time velocity distance jumps by $O(1)$ whenever the two runs impact
 in different control steps, a timing artifact (the peaking of
-\cite{biemond2013tracking}). All runs are seeded.
+\cite{biemond2013tracking}). Randomised runs use fixed seeds; the deterministic sweeps have no random input.
 Table~\ref{tab:repro} records the historical clean-copy reruns of
 December 18--19, 2026, on the code and saved outputs as they then stood,
 and which saved outputs were not rerun then. Those exact-match statements
@@ -1011,7 +1025,7 @@ The formalization uses Lean 4.19.0 \cite{moura2021lean4} with mathlib \cite{math
 (commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources, compiles from a
 clean build with warnings as errors, prints the axioms of 104 main statements (all within
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorry}) and replays 432
-declarations in the kernel; its run log is \file{audit/verified.txt}, and CI reruns it. Table~\ref{tab:lean} maps each result to its Lean statement; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations.
+declarations in the kernel; its run log is \file{audit/verified.txt}, and CI reruns it. Table~\ref{tab:lean} maps each result to its Lean statement; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names---Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.
 
 \begin{table}[h]
 \centering\small
@@ -1026,7 +1040,7 @@ Propositions~\ref{prop:1b}, \ref{prop:halving}, \ref{prop:3b} & \lean{prop1b}, \
 Lemma~\ref{lem:key}, Theorem~\ref{thm:avg}, Corollary~\ref{cor:gap} & \lean{integral_G_le}, \lean{lintegral_G_le_kappa}, \lean{theorem2}, \lean{imitation_gap} (\file{Average.lean})\\
 Several contacts: worst case (no corner term) and average case with corners & \lean{theorem1_multi} (worst case), \lean{theorem2_multi} (average, with corner terms), \lean{measure_abs_le_le}, \lean{lintegral_cornerJump_le} (\file{Several.lean})\\
 Flat walls, two walls, corner jump & \lean{FlatWall.event_bound_v}, \lean{FlatWall.event_bound_q}, \lean{FlatWall.wall2_after_wall1}, \lean{FlatWall.wall2_not_sqrt}, \lean{FlatWall.corner_jump_le}, \lean{FlatWall.newton_comm}\\
-Proposition~\ref{prop:corner} & \lean{Corner.corner_O1} (\file{Corner.lean})\\
+Proposition~\ref{prop:corner} & \lean{Corner.corner_O1}, \lean{Corner.runA_*}, \lean{Corner.runB_*} (\file{Corner.lean})\\
 Curved walls & \lean{Curved.ApexRun.impact_speed_compare}, \lean{Curved.Gap.impact_compare}, \lean{Curved.Setting.event_bound}, \lean{Curved.Setting.event_bound_one}, \lean{Curved.Obstacle.setting}\\
 Curved walls, $G$ term & \lean{Curved.Setting.apex_height_compare}, \lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}, \lean{Curved.Obstacle.setting_g_lip} (\file{CurvedB.lean})\\
 \bottomrule
@@ -1146,14 +1160,14 @@ repeated before any new submission, as \file{CLEARANCE.md} records.
 \section{Limitations}\label{sec:limits}
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-\item No real robot. Every experiment is simulation; the toy models use a scripted expert and synthetic
-Gaussian action error; the one learned policy measured for drift is a small
+\item No real robot. Every experiment is simulation; the toy models use a scripted expert, with synthetic
+Gaussian action error only in the seeded runs named in Section~\ref{sec:experiments} and deterministic overshoot sweeps, uniform error or one-step perturbations elsewhere; the one learned policy measured for drift is a small
 chunked MLP, whose reported 15-of-30 success count comes from a historical
 run with no saved output and was not rerun, and the diffusion policy never
 succeeded in its saved evaluation log.
 \item Assumption (AC) is a statement about the task distribution and is unchecked on real manipulation
 data. It can fail when the policy's error correlates with the contact geometry.
-\item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs only. Jamming in a
+\item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry) only; general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
 rigid Coulomb model (non-unique) is not treated.
 \item Action chunking is open: replacing $\eps$ by a chunk constant would need the decay, spacing and anti-concentration conditions rechecked inside a chunk (Section~\ref{sec:chunks}). The sampling-straddle reduction is a hand argument. No multi-event consequence of the one-step sign statement is claimed, in either direction.
 \item In sampled-data control the square-root worst case holds only away from sampling straddles; the
@@ -1172,8 +1186,10 @@ Lean.
 \section*{Reproducibility}\label{sec:repro}
 
 Code, saved outputs, Lean sources and the audit are in the repository
-named on the title page. The core checks need Python 3.13 with numpy 2.5
-and sympy 1.14 (\file{requirements.txt});
+named on the title page. The core checks were tested on Python 3.13 with
+numpy 2.5 and sympy 1.14; \file{requirements.txt} states the version
+ranges they are run under (and lists matplotlib, used only by
+\file{paper/make_figures.py} to build the figures, not by the checks);
 \file{scripts/reproduce.sh quick} runs the proof checks, sim3 self-tests
 and unit tests, and \file{scripts/reproduce.sh full} reruns the listed
 core simulators that do not need an external engine and compares those
@@ -1194,13 +1210,15 @@ within those tolerances, not required to match in type or exactly. The
 rounding-level sim3 diagnostics \file{expert_vs_free} and
 \file{free_violation} are not compared for equality; they are checked only
 against loose bounds ($0\le$ \file{expert_vs_free} $\le0.02$ and
-$|$\file{free_violation}$|\le10^{-12}$ entrywise), in both the JSON and
-the log comparisons. The exact-match reruns in Table~\ref{tab:repro} are
+$|$\file{free_violation}$|\le10^{-12}$ entrywise in the JSON, and
+$0\le$ printed maximum free violation $\le10^{-12}$ in the logs, with
+nan or infinite values failing either check). The exact-match reruns in Table~\ref{tab:repro} are
 the historical December 18--19, 2026 reruns on the code as it then stood,
 before these tolerances and rounding changes; the latest full-run
-evidence, with its environment, is recorded in \file{LOG.md}. MuJoCo and
-Drake runs need \file{requirements-engines.txt}; the robosuite and slot
-runs need \file{requirements-robosuite.txt} (MuJoCo 3.3.2) in a separate
+evidence, with its environment, is recorded in \file{LOG.md}. The MuJoCo
+and Drake runs were tested on the versions in
+\file{requirements-engines.txt}; the robosuite and slot runs were tested
+on \file{requirements-robosuite.txt} (MuJoCo 3.3.2) in a separate
 environment. \file{paper/NUMBERS.md} maps the numbers derived from saved
 outputs to the files they come from; the historical numbers labelled in
 the text as having no saved output, not rerun and not verified have no

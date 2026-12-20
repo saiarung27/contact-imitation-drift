@@ -43,4 +43,6 @@ def main : IO Unit := do
       `ContactDrift.Curved.Setting.event_bound_one_B, `ContactDrift.Curved.Obstacle.setting_g_lip] do
     unless env.contains name do
       throw (IO.userError s!"missing after replay: {name}")
+  unless total == 432 do
+    throw (IO.userError s!"expected exactly 432 declarations replayed, got {total}")
   IO.println s!"Kernel replay complete: {total} declarations."

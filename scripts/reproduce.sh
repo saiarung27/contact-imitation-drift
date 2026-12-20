@@ -32,7 +32,15 @@ cd "$ROOT"
 echo "== reproduce $MODE"
 echo "commit: $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
 if git -C "$ROOT" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-  if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
+  # A failed git status must never read as a clean tree: report the state
+  # as unknown and refuse to run, so the header cannot certify evidence
+  # about a tree whose state was not actually checked.
+  if ! status_out="$(git -C "$ROOT" status --porcelain 2>/dev/null)"; then
+    echo "working tree: unknown (git status failed)"
+    echo "error: git status failed in $ROOT; refusing to run with an unknown working-tree state" >&2
+    exit 2
+  fi
+  if [ -n "$status_out" ]; then
     echo "working tree: dirty"
   else
     echo "working tree: clean"
@@ -54,7 +62,11 @@ echo "== tests"
 python3 -m pytest -q
 [ "$MODE" = "full" ] || exit 0
 
-SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
+# Scratch copy in a fresh mktemp directory, removed on exit. Never
+# rm -rf a fixed path such as "$ROOT/scratch": that could be the user's
+# own directory with their files in it.
+SCR="$(mktemp -d "${TMPDIR:-/tmp}/contact-reproduce.XXXXXX")"
+trap 'rm -rf "$SCR"' EXIT
 cp -r sim sim2 sim3 sim4 "$SCR/"
 same() {  # compare JSON payloads numerically, ignoring text before the first '{'
   # Numbers are compared with math.isclose(rel_tol=REL, abs_tol=1e-9): REL
@@ -70,7 +82,9 @@ same() {  # compare JSON payloads numerically, ignoring text before the first '{
   # The sim3 diagnostics expert_vs_free / free_violation are rounding-level
   # quantities amplified tap by tap; they are not compared for equality, but
   # both sides must satisfy loose bounds (0 <= expert_vs_free <= 0.02,
-  # |free_violation| <= 1e-12 entrywise), so a gross change still fails.
+  # |free_violation| <= 1e-12 entrywise; in the log check the printed
+  # maximum must satisfy 0 <= max free violation <= 1e-12, and nan/inf
+  # fail both checks), so a gross change still fails.
   python3 - "$1" "$2" "${3:-1e-9}" <<'EOF_PY'
 import json, math, sys
 REL = float(sys.argv[3])
@@ -134,17 +148,29 @@ same_log() {
   # The bounds check must fail the comparison explicitly: do not rely on
   # set -e propagating a failing command inside a function.
   python3 - "$1" "$2" <<'EOF_PY' || return 1
-import re, sys
+import math, re, sys
+# The value pattern must also match nan/inf (either sign, any case) and
+# signed or capital-E scientific notation: a value the pattern misses
+# would escape the bounds check and could then pass the text diff below
+# unchanged on both sides. float() parses nan/inf, and the explicit
+# isfinite / sign checks make every such value fail here.
+NUM = r"[-+]?(?:nan|inf(?:inity)?|[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)"
 for f in sys.argv[1:3]:
     t = open(f).read()
-    for v in re.findall(r"max free violation ([0-9.e+-]+)", t):
-        assert abs(float(v)) <= 1e-12, (f, "free violation", v)
-    for v in re.findall(r"expert vs free ([0-9.e+-]+)", t):
-        assert 0 <= float(v) <= 0.02, (f, "expert vs free", v)
+    for v in re.findall(r"max free violation (" + NUM + r")", t, re.IGNORECASE):
+        x = float(v)
+        assert math.isfinite(x) and 0 <= x <= 1e-12, (f, "free violation", v)
+    for v in re.findall(r"expert vs free (" + NUM + r")", t, re.IGNORECASE):
+        x = float(v)
+        assert math.isfinite(x) and 0 <= x <= 0.02, (f, "expert vs free", v)
 EOF_PY
   a="$(mktemp)"; b="$(mktemp)"
-  sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$1" > "$a"
-  sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$2" > "$b"
+  # Strip exactly the values the bounds check above validates (same
+  # pattern, including nan/inf/signed forms), so nothing unchecked is
+  # removed before the diff and nothing checked is left to diff.
+  num='[-+]?([Nn][Aa][Nn]|[Ii][Nn][Ff]([Ii][Nn][Ii][Tt][Yy])?|[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?)'
+  sed -E "s/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation $num/max free violation X/; s/expert vs free $num/expert vs free X/" "$1" > "$a"
+  sed -E "s/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation $num/max free violation X/; s/expert vs free $num/expert vs free X/" "$2" > "$b"
   if diff -q "$a" "$b" > /dev/null; then echo "SAME  $2"; rm -f "$a" "$b";
   else echo "DIFF  $2"; diff "$a" "$b" | head -20; rm -f "$a" "$b"; return 1; fi
 }
