@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope: this MIT license covers the code in this repository (the Lean sources,
-the Python simulators and scripts, and the audit and CI files). The manuscript
-in paper/ (main.tex, main.pdf, NUMBERS.md, README.md) and the written research
-record (README.md, CLAIMS.md, CLEARANCE.md, LOG.md, PROBLEM.md, the proof/
-drafts and the RESULTS.md notes) are licensed under the Creative Commons
-Attribution 4.0 International License (CC BY 4.0); see paper/LICENSE.md.

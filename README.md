@@ -148,7 +148,7 @@ On 2026-12-18 these saved outputs were regenerated from a clean copy and matched
 
 Research workflow follows [research-checklist-pipeline](https://github.com/saiarung27/research-checklist-pipeline) (gates: search, shortlist, clear, freeze, solve, verify).
 
-Use of AI tools: the author used an AI assistant (Claude, Anthropic) for the literature search, simulation code, the Lean formalization and drafting. The author directed the work, reviewed the results and is responsible for the content. Statements marked LEAN are checked by the Lean kernel.
+Use of AI tools: AI tools assisted the author with the literature search, simulation code, the Lean formalization and drafting. The author directed the work, reviewed the results and is responsible for the content. Statements marked LEAN are checked by the Lean kernel.
 
 Author: Sai Arun Gunuganti.
 

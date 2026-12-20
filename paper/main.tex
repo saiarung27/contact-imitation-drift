@@ -49,11 +49,13 @@ This text is licensed under CC BY 4.0.}}
 \maketitle
 
 \begin{abstract}
-Behavior cloning compounds error, and recent theory shows that action chunking
-or exploratory data controls the compounding --- for smooth or incrementally
-stable dynamics. Contact breaks those assumptions, and the authors of that
-theory name it as open. We study a learner with per-step action error at most
-$\eps$ on a system that is exponentially stable between rigid impacts. A
+Behavior cloning compounds error, and two recent papers explain how a
+stabilizing low-level controller, or action chunking and exploratory data, keep
+the compounding in check for smooth or incrementally stable dynamics. Contact
+breaks those assumptions: the first paper calls stabilizing contact dynamics an
+outstanding challenge, and the second leaves the role of smoothness open. We study a learner whose per-step action error is at most $\eps$ on the
+states it visits, on a system that is exponentially stable between rigid
+impacts. A
 grazing impact turns an incoming deviation $D$ into one of order $\sqrt D$
 (classical), and the consequences for imitation are these. The worst-case
 deviation is of order $\sqrt\eps$, tight, if impacts are spaced about
@@ -63,9 +65,10 @@ adversarial contact geometry keeps the worst case from vanishing with $\eps$
 at all. The mean deviation, by contrast, stays of order $\eps$ at fixed
 spacing when each contact's margin has a bounded density given the incoming
 deviation, so the smooth-case imitation-gap rate survives impacts on average.
-Close contacts chain --- the H\"older exponent halves per event --- only when
-an impact pushes the learner toward the next contact. Corners and sampling
-straddles give an order-one worst case with a linear average. The results
+Close contacts chain, halving the H\"older exponent per event, only when an
+impact pushes the learner toward the next contact. Corners and sampling
+straddles give an order-one worst case; the average stays linear when their
+timing has a bounded density. The results
 extend to several frictionless contacts and to curved walls with
 state-dependent forces and mass matrices.
 
@@ -88,11 +91,15 @@ does not happen in continuous control. Block, Jadbabaie, Pfrommer, Simchowitz an
 closed loop incrementally stable, and Zhang, Pfrommer, Pan, Matni and Simchowitz
 \cite{zhang2025chunking} show that action chunking and exploratory data collection give exponential
 improvements under (open-loop) incremental stability. Both results assume dynamics that are smooth or
-incrementally stable.
+incrementally stable. Simchowitz, Pfrommer and Jadbabaie \cite{simchowitz2025pitfalls} show that the
+policy class matters as well: even with exponentially stable dynamics, a smooth deterministic imitator trained only
+on expert data can suffer execution error exponentially larger in the horizon than its error on the
+expert's distribution, unless the imitator is non-smooth, non-Markovian or strongly state-dependent in
+its randomness, or the expert data is sufficiently spread.
 
 Contact-rich manipulation (insertion, pushing, tapping, grasping) is where imitation policies fail in
-practice, and contact dynamics are neither smooth nor incrementally stable. Both works point at this
-gap: \cite{block2023provable} assumes smooth dynamics and, in its limitations (Sec.~3.4), calls
+practice, and contact dynamics are neither smooth nor incrementally stable. Block et al.\ and Zhang
+et al.\ both point at this gap: \cite{block2023provable} assumes smooth dynamics and, in its limitations (Sec.~3.4), calls
 stabilizing systems with contact dynamics an outstanding challenge and asks for a stability approach
 that extends to non-smooth systems; \cite{zhang2025chunking} (Sec.~7) notes that smoothness fails in
 some applications, expects an extension to piecewise notions and leaves a sharp characterization of the
@@ -163,7 +170,10 @@ peer reviewed.
 zero-order hold over control steps $t=0,1,\dots$. Unilateral constraints $\phi_i(q)\le 0$ are enforced by
 Newton impacts with restitution $E\in[0,1]$. The expert policy $\pi^\star$ generates the expert run
 $z_t$; the learner applies $\hat u_t=\pi^\star(\hat z_t)+e_t$ with $|e_t|\le\eps$, an arbitrary
-(possibly adversarial) sequence. The deviation is $\delta_t=\|\hat z_t-z_t\|$ in a fixed norm.
+(possibly adversarial) sequence. The deviation is $\delta_t=\|\hat z_t-z_t\|$ in a fixed norm. Since
+$e_t$ is the error at the learner's own state $\hat z_t$, the bound is an assumption about the learned
+policy on the states it visits; a small error on the expert's states does not in general imply it
+\cite{simchowitz2025pitfalls}. Our results describe how contact amplifies a given per-step error.
 
 \paragraph{Margins and events.} In a step where the expert's free (constraint-removed) flight reaches a
 local maximum of the gap, let its apex height be the \emph{margin} $m_t$: $m_t>0$ means the free flight
@@ -505,8 +515,10 @@ was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3
 \centering
 \includegraphics[width=0.92\linewidth]{fig_sims.pdf}
 \caption{Left: worst deviation over 200 seeds against margin $|m|$
-(\protect\file{sim2/margin_map.json}, $E=0$). Near $m=0$ the peak grows like
-$\sqrt\eps$; the spike at $|m|\approx10^{-3}$ is the sampling straddle.
+(\protect\file{sim2/margin_map.json}, $E=0$); filled markers and solid lines are
+impacts ($m>0$), open markers and dashed lines are misses ($m<0$). Near $m=0$ the
+peak grows like $\sqrt\eps$; the spike at $m\approx10^{-3}$, on the impact side
+only, is the sampling straddle.
 Right: worst-case exponent per tap for two opposite walls
 (\protect\file{sim2/two_walls.json}); at 1.0\,s spacing it halves per tap, at
 4.0\,s it does not chain.}
@@ -735,7 +747,13 @@ Bagnell \cite{ross2011dagger}. For continuous control, \cite{block2023provable} 
 generative BC on top of a stabilizing low-level controller, and \cite{zhang2025chunking} shows that action
 chunking and exploratory data mitigate compounding error under incremental stability. The first calls
 stabilizing contact dynamics an outstanding challenge and the second leaves the role of smoothness open
-(see the Introduction); contact is the question addressed here. Block, Simchowitz and
+(see the Introduction); contact is the question addressed here. Simchowitz, Pfrommer and Jadbabaie
+\cite{simchowitz2025pitfalls} show that without suitable policy structure the execution error of a
+smooth imitator can grow exponentially in the horizon even under exponential stability; we assume the
+per-step error bound $\eps$ on the learner's own states and study what contact does to it, so our
+results sit downstream of theirs. Seo \cite{seo2026pd} analyzes, over a finite horizon, how the gains of
+the PD loop that executes BC actions amplify action errors into position errors, including under
+exact zero-order-hold discretization; we study what impacts do to such errors. Block, Simchowitz and
 Tedrake \cite{block2023smoothed} use anti-concentration (smoothed online learning) to handle the
 discontinuities of piecewise-affine systems in prediction; our assumption (AC) and the corner bound use
 the same idea for imitation.
@@ -799,9 +817,9 @@ every number in this paper to the file it comes from.
 
 \section*{Use of AI tools}
 
-The author used an AI assistant (Claude, Anthropic) for the literature search, simulation code, the Lean
-formalization and drafting. The author directed the work, reviewed the results and is responsible for
-the content. Statements marked \status{Lean} are checked by the Lean kernel (Section~\ref{sec:lean}).
+AI tools assisted the author with the literature search, simulation code, the Lean formalization
+and drafting. The author directed the work, reviewed the results and is responsible for the content.
+Statements marked \status{Lean} are checked by the Lean kernel (Section~\ref{sec:lean}).
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
