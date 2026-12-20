@@ -32,7 +32,7 @@ no project axioms).
 | Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
 | Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
 | n-D grazing map, flat wall, constant acceleration: velocity/position bound ingredients, not (B) itself and not composed into it | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
-| Two walls in one step: velocity terms add for orthogonal normals, with separate apex deviations and no composition into the summed state bound; fourth-root failure only at an exact second graze with positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
+| Two walls in one step: velocity terms add for orthogonal normals under the hypotheses of `two_walls_add`, with separate apex deviations and no composition into the summed state bound (`event_bound_two_orthogonal` is the algebraic bound on that expression, with no orthogonality hypothesis of its own); summed bound false for general non-positive coupling; fourth-root failure only at an exact second graze with positive coupling | `FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`, `FlatWall.wall2_not_sqrt` |
 | Corner jump bound `J_c ≤ 2 ‖v‖`; exact swap formula, vanishing for orthogonal normals (sufficient, not necessary) | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
 | Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |

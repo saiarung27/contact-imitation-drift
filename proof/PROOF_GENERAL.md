@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional on its step inequalities; the fourth-root term needs an exact second graze.
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is false for general non-positive coupling, by the explicit counterexample in the manuscript, Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional on its step inequalities; the fourth-root term needs an exact second graze.
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -46,7 +46,7 @@ order,
 with w_i the (smooth, bounded) impulse direction and h_i smooth with bounded gradient. That cited
 form motivates an event bound of the shape
     ||Phi(z) - Phi(z')|| <= L ||z - z'|| + K_i |sqrt(h_i(z)+) - sqrt(h_i(z')+)|,
-which with Lemma 2 of PROOF_1D.md has the shape of (B) with G(m, D) = min(sqrt D, D / sqrt|m|). It is
+which with Lemma 2 of PROOF_1D.md has the shape of (B) with G(0, D) = sqrt(D) by convention and, for m != 0, G(m, D) = min(sqrt D, D / sqrt|m|). It is
 not proved here in that generality, and the Lean flat-wall and curved-wall bounds above do not by
 themselves discharge (B) for a given system.
 
@@ -54,7 +54,11 @@ themselves discharge (B) for a given system.
 Events are indexed over all constraints. Two different constraints grazing in the same step add their
 terms only under the summed-bound hypothesis, K_1 G(m_1, D) + K_2 G(m_2, D). That hypothesis is not
 proved in general. For two flat walls with orthogonal normals, Lean proves that the velocity terms
-add, each with its own apex deviation (`FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`).
+add, each with its own apex deviation, under the hypotheses of
+`FlatWall.two_walls_add` (a1, a2 > 0, <n2, g> = -a2 and <n1, n2> = 0).
+`FlatWall.event_bound_two_orthogonal` is an algebraic bound on the resulting
+velocity expression and has no orthogonality hypothesis of its own, so it is
+an ingredient only together with `two_walls_add`.
 Composing those terms into the summed state bound is not proved, so even the orthogonal case leaves
 the summed bound as a hypothesis. Where (A), (S) and (I) hold with the summed bound in place of (B), the worst case is still order
 sqrt(eps) under the spacing condition of Theorem 1 with K summed (theorem1_multi, which has no
@@ -69,10 +73,28 @@ gamma sqrt(H_1+) + beta H_1+, with gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2,
 (FlatWall.wall2_after_wall1). Orthogonal normals give gamma = beta = 0, and the velocity terms add
 with separate apex deviations. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0) the wall-2 square
 root at an exact second graze (H2 = 0) is of order H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt); for fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0.
-That calculation is separate from Proposition 3b. Non-positive coupling alone does not prove the summed bound
-either: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are
-O(D). The claim that non-positive coupling suffices appeared in version 1.0.0, posted on December 19,
-2026 and withdrawn the same day, and it is false.] Theorems 1 and 2 then hold under (A), (S) and (I) with the summed bound assumed in place of (B),
+That calculation is separate from Proposition 3b. Non-positive coupling does not give the summed bound
+either, and the claim that it does is false, not merely unproved. Explicit
+counterexample: a1 = a2 = 1/2, E1 = E2 = 0, unit normals with
+<n1, n2> = 1/2, constant acceleration g with <n_i, g> = -1/2 for i = 1, 2.
+The expert starts with <n1, v> = 2, <n2, v> = 4, <n1, q> = -3 and
+<n2, q> = -61/4, so H1 = 1 and H2 = 3/4. The learner starts with the same
+velocity and q shifted by u with <n1, u> = D and <n2, u> = 0 for small
+D > 0, so its incoming deviation is |u| = 2D/sqrt(3) and its apex heights
+are H1 = 1 + D and H2 = 3/4. The margins m1 = 1 and m2 = 3/4 are bounded
+away from zero. At the expert's wall-1 impact <n2, v_F> = 1, so gamma = -1,
+beta = 1/4 and the wall-2 apex height after the wall-1 impact is
+3/4 - 1 + 1/4 = 0. At the learner's wall-1 impact
+<n2, v_F> = 2 - sqrt(1 + D), so gamma = -(2 - sqrt(1 + D)) < 0, beta = 1/4
+and its wall-2 apex height after the wall-1 impact is
+2 + 5D/4 - 2 sqrt(1 + D) >= D/4. Both couplings are negative. Reading both
+velocities at a common time after the wall-2 apex, the outgoing velocities
+differ by at least sqrt(D)/2 - D/2, while the summed bound would give
+O(D), since G(1, D') = D' and G(3/4, D') = 2D'/sqrt(3) for D' proportional
+to D and small. For sufficiently small D that is incompatible with any
+fixed constants in the summed bound. The claim that non-positive coupling
+suffices appeared in version 1.0.0, posted on December 19, 2026 and withdrawn
+the same day, and it is false.] Theorems 1 and 2 then hold under (A), (S) and (I) with the summed bound assumed in place of (B),
 with K replaced by sum_i K_i over constraints that can be active in one step, under the spacing
 conditions of those theorems and, for the average, (AC) for each margin, bounded corner-gap
 densities and rho^(tau-1)L <= 1/2.
@@ -83,7 +105,7 @@ A physical reading additionally needs that summed bound, and (A), discharged for
 question, which is not done in general here: frictionless unilateral constraints with Newton
 restitution, non-degenerate grazing and incremental exponential stability off impacts are the
 modelling setting, not a discharge of the summed bound.
-  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps (the spacing
+  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, for 0 < rho < 1 (the spacing
        condition of Theorem 1, with K summed), sup_t delta_t = O(sqrt(eps)), and this is tight in the
        constant-acceleration graze. In the abstract recursion with K > 0 and 0 < rho < 1, at a fixed spacing, adversarial exact-graze margins reach an eps-independent level after about log2 log2(1/eps) events (PROOF_1D.md, Proposition 1b); with K = 0 there is no such term, and physical realization is separate.
   (2G) if each event margin satisfies (AC) (density <= p near zero given the incoming deviation) and
@@ -91,7 +113,7 @@ modelling setting, not a discharge of the summed bound.
        tau satisfying rho^(tau-1)L <= 1/2 with the corner terms in L, E delta_t <= C eps for
        all t, and the expected imitation gap of a Lipschitz cost is O(T eps). Fixed spacing alone,
        without (AC), the corner densities and the threshold, gives no such bound.
-  (3G) conditional iteration only: if a deviation sequence satisfies x_{k+1} >= c sqrt(x_k) throughout, or x_{k+1} <= C sqrt(x_k) throughout, then the corresponding Holder-exponent bound halves per step. The abstract recursion alone does not imply either step inequality for close events; margins bounded away from zero give a linear term and K = 0 gives none.
+  (3G) conditional iteration only: with c, C, eps > 0, if a deviation sequence satisfies x_0 >= eps and x_{k+1} >= c sqrt(x_k) throughout, or 0 <= x_0 <= eps and x_{k+1} <= C sqrt(x_k) throughout, then the corresponding Holder-exponent bound halves per step. The abstract recursion alone does not imply either step inequality for close events; margins bounded away from zero give a linear term and K = 0 gives none.
        Proposition 3b is only a one-step algebraic statement about the learner's own margin. It does
        not compare the learner's kick with the expert's, so a non-positive coupling alone does not
        rule out a larger deviation when the expert takes the larger kick. No multi-event consequence
@@ -150,7 +172,7 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Exact grazes (sim3/peg2d_close.py): alternating walls, exponent per tap 0.50, 0.25, 0.13, 0.07, 0.04 (0.5 s, E=0) and
   0.50, 0.28, 0.15, 0.08, 0.04 (1.0 s, E=0); E=0.5 similar. Same wall or 4 s spacing: 0.498 to 0.515 on every tap.
 - Caveat: with alternating walls, rounding-level error in the expert's tuned grazes is amplified tap by tap in the saved log (expert-versus-free deviation 6.5e-3 at 0.5 s, E=0, and 1.3e-3 at 1.0 s, E=0), so the later "exact grazes" are slightly past grazing. The per-tap intermediate values quoted in earlier drafts are not in the saved output and are not claimed here.
-- Average case (tap amplitudes spread +-2%): mean deviation exponent 1.00 to 1.14 in every setup; mean dev/eps 0.391 to 3.657 over the full saved table (the narrower ranges quoted earlier were endpoint or subset readings).
+- Average case (tap amplitudes spread +-2%): mean deviation exponent 1.00 to 1.13 in every setup; mean dev/eps 0.391 to 3.657 over the full saved table (the narrower ranges quoted earlier were endpoint or subset readings).
 - Not covered by this check: friction at the walls, peg orientation (a point peg has no jamming or wedging), a
   non-diagonal controller.
 
@@ -183,10 +205,10 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1.0 (the only tested value that jams),
 tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were discontinuous here; sim8/RESULTS.md item 2).
 Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
-- Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5..1e-2; each flip moves the peg by about
+- Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10.2%, 35.3% at 1e-5..1e-2; each flip moves the peg by about
   0.78, and the largest deviation is already 0.783 at eps = 1e-5 (max_over_eps 78322.878 in the saved
   json), so the worst case is O(1) (exponent 0) for eps >= 1e-5. The flip percentages grow
-  sublinearly, by factors of about 8.0, 3.2 and 3.5 per decade of eps. A log-log fit of the flip percentages gives exponent 0.634 and the endpoint ratio gives 0.648. Their mean contribution
+  sublinearly, by factors of about 8.0, 3.2 and 3.5 per decade of eps. A log-log fit of the flip percentages gives exponent 0.634 and the endpoint ratio, using the exact flip fractions 0.004 and 0.353, gives 0.649. Their mean contribution
   therefore scales roughly like eps^0.63 to eps^0.65 over the measured range, which is worse than linear. No
   O(eps) mean contribution is claimed from these runs. The median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data.
 - Rattling: historical runs with no saved output in this repository and no rerun reported about 2% of inserted starts bouncing between the walls about 20 times after a near-jam, with linear gain growing about 3x per

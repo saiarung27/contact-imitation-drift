@@ -9,7 +9,7 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 
 > **Correction, Dec 18 ~14:30 UTC.** Simulator v1 missed impacts shallower than about 1e-5 (it only checked
 > whether the end of each substep was past the wall). Fixed in exact_sim.py (v1 kept as exact_sim_v1_buggy.py,
-> its outputs in v1_buggy_outputs/). All experiments were rerun. Conclusions are unchanged; corrected numbers:
+> its outputs in v1_buggy_outputs/). The sim2 experiments then in this file (e1, e2, e3 and the margin map) were rerun with the fixed simulator; that rerun did not cover the later sim3-sim8 experiments. Conclusions are unchanged; corrected numbers:
 > margin-map peak max Dx/eps 1.3, 3.3, 9.7 (E=0) and 1.9, 5.2, 14.9 (E=0.5) at eps 1e-3, 1e-4, 1e-5
 > [wrong: these read only the printed every-other margins; see the correction of Dec 18 ~18:30 UTC in section 1];
 > e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst Dx/eps 9.8 -> 11.3 (two taps already 11.3)

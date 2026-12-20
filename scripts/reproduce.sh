@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce the checks and experiments.
-#   scripts/reproduce.sh quick   proof checks + tests (seconds)
-#   scripts/reproduce.sh full    also reruns the listed core simulators (sim, sim2, sim3 and the sim4 self-test) in a scratch copy and diffs against saved outputs. It does not rerun sim4 experiment A, sim5, sim6, sim7 or sim8.
+#   scripts/reproduce.sh quick   proof checks + sim3 self-tests + unit tests (seconds)
+#   scripts/reproduce.sh full    quick, plus reruns the listed core simulators (sim, sim2, sim3 and the sim4 self-test) in a scratch copy and compares them against the saved outputs. It does not rerun sim4 experiment A, sim5, sim6, sim7 or sim8.
+# Comparisons: JSON floats within the stated relative tolerance and 1e-9
+# absolute (see same() below); structure, keys, strings and integers exact.
+# The rounding-level sim3 diagnostics expert_vs_free / free_violation are
+# checked only against loose bounds, not for equality (see same/same_log).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-quick}"
@@ -10,6 +14,13 @@ case "$MODE" in
   *) echo "usage: scripts/reproduce.sh [quick|full]" >&2; exit 2 ;;
 esac
 cd "$ROOT"
+# Tie the run to a commit and an environment in the output, so a passing run
+# recorded in LOG.md can be checked against what produced it.
+echo "== reproduce $MODE"
+echo "commit: $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
+echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+python3 -c "import platform, sys; print('python:', sys.version.split()[0], platform.platform())"
+python3 -c "import numpy, sympy; print('numpy:', numpy.__version__, 'sympy:', sympy.__version__)" 2>/dev/null || echo "numpy/sympy: not importable"
 echo "== proof checks"
 (cd proof && python3 symbolic_checks.py && python3 recursion_check.py)
 (cd proof && python3 tighten_checks.py | diff - tighten_checks.log && echo "tighten_checks.log reproduced")
@@ -24,9 +35,16 @@ python3 -m pytest -q
 SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
 cp -r sim sim2 sim3 sim4 "$SCR/"
 same() {  # compare JSON payloads numerically, ignoring text before the first '{'
-  # Floats are compared within 1e-9 relative: last-digit BLAS differences vary
-  # across numpy builds and machines, and exact equality would fail on those
-  # alone. Structure, keys, strings and integers must match exactly.
+  # Floats are compared with math.isclose(rel_tol=REL, abs_tol=1e-9): REL is
+  # 1e-9 by default (1e-3 for the two sim3 comparisons, see below) and the
+  # absolute tolerance is always 1e-9, so values near zero need not agree to
+  # 1e-9 relative. Last-digit BLAS differences vary across numpy builds and
+  # machines, and exact equality would fail on those alone. Structure, keys,
+  # strings and integers must match exactly.
+  # The sim3 diagnostics expert_vs_free / free_violation are rounding-level
+  # quantities amplified tap by tap; they are not compared for equality, but
+  # both sides must satisfy loose bounds (0 <= expert_vs_free <= 0.02,
+  # |free_violation| <= 1e-12 entrywise), so a gross change still fails.
   python3 - "$1" "$2" "${3:-1e-9}" <<'PY'
 import json, math, sys
 REL = float(sys.argv[3])
@@ -36,10 +54,22 @@ def close(a, b):
     if isinstance(a, float) or isinstance(b, float):
         return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=REL, abs_tol=1e-9)
     if isinstance(a, dict):
-        # expert_vs_free / free_violation are rounding-level diagnostics amplified
-        # tap by tap; their values vary across BLAS builds and are not results.
-        return isinstance(b, dict) and a.keys() == b.keys() and all(
-            close(a[k], b[k]) for k in a if k not in ("expert_vs_free", "free_violation"))
+        if not (isinstance(b, dict) and a.keys() == b.keys()):
+            return False
+        for k in a:
+            if k == "expert_vs_free":
+                if not all(isinstance(x, (int, float)) and 0 <= x <= 0.02
+                           for x in (a[k], b[k])):
+                    return False
+            elif k == "free_violation":
+                for x in (a[k], b[k]):
+                    vals = x if isinstance(x, list) else [x]
+                    if not all(isinstance(v, (int, float)) and abs(v) <= 1e-12
+                               for v in vals):
+                        return False
+            elif not close(a[k], b[k]):
+                return False
+        return True
     if isinstance(a, list):
         return isinstance(b, list) and len(a) == len(b) and all(close(x, y) for x, y in zip(a, b))
     return a == b
@@ -65,9 +95,21 @@ python3 experiments.py e3 > e3.out & p3=$!
 python3 margin_map.py > margin_map.out & p4=$!
 wait $p1; wait $p2; wait $p3; wait $p4
 for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
-# Compare the listed logs as text, removing only printed run times.
+# Compare the listed logs as text after removing printed run times and the
+# rounding-level sim3 diagnostics (max free violation / expert vs free).
+# Those diagnostics are not removed unchecked: both logs' values must first
+# satisfy the same loose bounds as in same() above.
 same_log() {
   local a b
+  python3 - "$1" "$2" <<'PY'
+import re, sys
+for f in sys.argv[1:3]:
+    t = open(f).read()
+    for v in re.findall(r"max free violation ([0-9.e+-]+)", t):
+        assert abs(float(v)) <= 1e-12, (f, "free violation", v)
+    for v in re.findall(r"expert vs free ([0-9.e+-]+)", t):
+        assert 0 <= float(v) <= 0.02, (f, "expert vs free", v)
+PY
   a="$(mktemp)"; b="$(mktemp)"
   sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$1" > "$a"
   sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$2" > "$b"
@@ -91,7 +133,8 @@ python3 peg2d_coupling.py > coupling.out & p1=$!
 python3 peg2d_close.py > close.out & p2=$!
 wait $p1; wait $p2
 # sim3 at eps=1e-8 amplifies rounding differences to about 3e-4 relative across
-# BLAS builds, so these two comparisons use 1e-3 relative (see README).
+# BLAS builds, so these two comparisons use 1e-3 relative (abs_tol stays 1e-9;
+# see README).
 same peg2d_coupling.json "$ROOT/sim3/peg2d_coupling.json" 1e-3
 same peg2d_close.json "$ROOT/sim3/peg2d_close.json" 1e-3
 same_log coupling.out "$ROOT/sim3/peg2d_coupling.log"

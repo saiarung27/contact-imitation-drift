@@ -6,6 +6,11 @@
 """
 import numpy as np, sympy as sp
 
+# np.trapezoid is numpy >= 2.0; np.trapz is the same rule on older numpy.
+# Choose lazily: getattr(np, 'trapezoid', np.trapz) would evaluate np.trapz
+# even on numpy >= 2.0, where that alias is deprecated.
+_trapezoid = np.trapezoid if hasattr(np, 'trapezoid') else np.trapz
+
 D, M, m = sp.symbols('D M m', positive=True)
 # D >= M: on |m| <= M, D/sqrt|m| >= D/sqrt(M) >= sqrt(D), so min = sqrt(D)
 I_big = 2*M*sp.sqrt(D)
@@ -17,7 +22,7 @@ for _ in range(20000):
     Mv = 10**rng.uniform(-3, 1); Dv = Mv*10**rng.uniform(-6, 3); p = 1/(2*Mv)
     ms = np.linspace(-Mv, Mv, 4000)
     Gv = np.minimum(np.sqrt(Dv), Dv/np.sqrt(np.abs(ms)))
-    EG = getattr(np, 'trapezoid', np.trapz)(Gv, ms)*p  # trapz on numpy < 2.0, same rule
+    EG = _trapezoid(Gv, ms)*p
     kappa = 4*p*np.sqrt(Mv) + 1/np.sqrt(Mv)
     worst = max(worst, EG/(kappa*Dv))
 print(f"(1) max over random (M, D) of E[G]/(kappa D) = {worst:.3f}  (must be <= 1)")

@@ -3,7 +3,16 @@ import ContactDrift.WorstCase
 /-!
 # Average case: Theorem 2 and its corollary
 
-Theorem 2 of `proof/PROOF_1D.md`. At a fixed event spacing `τ` that does not depend on `ε` and satisfies the contraction threshold `ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation stays of order `ε`, provided each event margin, given the incoming deviation, has a density at most `p` on `[-M, M]` (assumption (AC)). Fixed spacing alone is not enough.
+Theorem 2 of `proof/PROOF_1D.md`. Under (A) off events, (B) at events, (S)
+event spacing and (I) the initial bound `δ 0 ≤ b / (1 - ρ) * ε` almost
+surely, together with the positivity, measurability and non-negativity
+hypotheses in the statement (`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`,
+`0 ≤ ε`, `0 ≤ p`, `0 < M`), at a fixed event spacing `τ` that does not
+depend on `ε` and satisfies the contraction threshold
+`ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation stays of order `ε`, provided
+each event margin, given the incoming deviation, has a density at most `p`
+on `[-M, M]` (assumption (AC)). Fixed spacing alone is not enough: (AC) and
+the threshold are part of the result.
 
 ## How (AC) is stated
 
@@ -167,9 +176,11 @@ lemma lintegral_comp_kernel_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
         simp_rw [ENNReal.ofReal_mul hc]
         exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
-/-- **Mean-level envelope.** If the mean deviation obeys (A) off events, each event step
-multiplies the mean incoming deviation by at most `L`, events are spaced by `τ`, and
-`ρ^(τ-1) L ≤ 1/2`, then `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. Theorem 2 and its
+/-- **Mean-level envelope.** If the deviation is non-negative and obeys (A)
+off events and (I) `δ 0 ≤ b / (1 - ρ) * ε` almost surely, each event step
+multiplies the mean incoming deviation by at most `L`, events are spaced by
+`τ` as in (S), `ρ^(τ-1) L ≤ 1/2`, and `0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ε`,
+`0 ≤ L`, then `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. Theorem 2 and its
 several-contact version both reduce to this. -/
 theorem mean_envelope {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ}
@@ -290,10 +301,13 @@ lemma event_mean_single {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPr
         rw [← mul_assoc, ← ENNReal.ofReal_mul hK, ← add_mul,
           ← ENNReal.ofReal_add hρbar (mul_nonneg hK hκ0)]
 
-/-- **Theorem 2 (average case).** Under (A), (B), (S) and (AC), at a fixed spacing with
-`ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean deviation satisfies
-`E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The constant does not depend on `ε`, on the
-horizon, or on the number of events. -/
+/-- **Theorem 2 (average case).** Under (A), (B), (S), (I) and (AC), with
+`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`, `0 ≤ ε`, `0 ≤ p`, `0 < M`,
+measurability and non-negativity of the deviation process, at a fixed
+spacing with `ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean
+deviation satisfies `E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The
+constant does not depend on `ε`, on the horizon, or on the number of
+events. -/
 theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)

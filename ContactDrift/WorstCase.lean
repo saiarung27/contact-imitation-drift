@@ -8,7 +8,13 @@ The abstract deviation recursion of `proof/PROOF_1D.md`, Section 3:
 * (A) off events: `δ (t+1) ≤ ρ δ t + b ε`, with `0 ≤ ρ < 1`;
 * (B) at an event step `t` with incoming `D = δ t + ε`:
   `δ (t+1) ≤ ρ̄ D + K G(m t, D)`;
-* (S) two event steps `i < t` satisfy `i + τ ≤ t`.
+* (S) two event steps `i < t` satisfy `i + τ ≤ t`;
+* (I) `δ 0 ≤ b / (1 - ρ) * ε` (the initial deviation need not be zero).
+
+The theorems also carry the positivity hypotheses in their statements
+(`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`, `0 ≤ ε`, and strict positivity
+where a statement says so, for instance `K > 0` and `0 < ρ < 1` in
+Proposition 1b and `c, C, ε > 0` in the conditional iteration bounds).
 
 `A₀ = b / (1 - ρ) + 1`. Event steps are a fixed set `ev : ℕ → Prop`; margins `m t` are arbitrary
 (adversarial).
@@ -129,9 +135,11 @@ end Envelope
 
 /-! ### Theorem 1 -/
 
-/-- **Theorem 1 (worst case, upper bound).** Under (A), (B), (S) with spacing
-`ρ^(τ-1) J ≤ A₀ ε`, every deviation is at most `max (J, A₀ ε)`, and every incoming deviation at
-an event is at most `2 A₀ ε`. Margins `m` are arbitrary. -/
+/-- **Theorem 1 (worst case, upper bound).** Under (A), (B), (S) and (I),
+with `0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`, `0 ≤ ε` and spacing
+`ρ^(τ-1) J ≤ A₀ ε`, every deviation is at most `max (J, A₀ ε)`, and every
+incoming deviation at an event is at most `2 A₀ ε`. Margins `m` are
+arbitrary. -/
 theorem theorem1 (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
     (hδ0 : δ 0 ≤ b / (1 - ρ) * ε)
@@ -180,7 +188,9 @@ theorem theorem1 (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : ℝ
     have := main t
     linarith
 
-/-- **Theorem 1, order `√ε`.** For `ε ≤ 1` the bound of Theorem 1 is at most
+/-- **Theorem 1, order `√ε`.** Under the hypotheses of Theorem 1 ((A), (B),
+(S), (I), the positivity hypotheses and the spacing condition) and for
+`ε ≤ 1`, the bound of Theorem 1 is at most
 `(2 ρ̄ A₀ + K √(2 A₀) + A₀) √ε`. -/
 theorem theorem1_sqrt (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
@@ -268,9 +278,10 @@ These are conditional bounds on a sequence satisfying a square-root step inequal
 The abstract recursion alone does not imply either step inequality for close grazes: margins bounded
 away from zero give a linear term, and `K = 0` gives no square-root term. -/
 
-/-- **Conditional iteration, lower bound.** If `x (k+1) ≥ c √(x k)` for every `k` and `x 0 ≥ ε`,
-then `x k ≥ c^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it does not derive it
-from the abstract recursion or from close grazes. -/
+/-- **Conditional iteration, lower bound.** With `c > 0` and `ε > 0`, if
+`x (k+1) ≥ c √(x k)` for every `k` and `x 0 ≥ ε`, then
+`x k ≥ c^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it
+does not derive it from the abstract recursion or from close grazes. -/
 theorem halving_lower {x : ℕ → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) (h0 : ε ≤ x 0)
     (hstep : ∀ k, c * √(x k) ≤ x (k + 1)) :
     ∀ k, c ^ (2 - 2 * (1 / 2 : ℝ) ^ k) * ε ^ ((1 / 2 : ℝ) ^ k) ≤ x k := by
@@ -289,9 +300,11 @@ theorem halving_lower {x : ℕ → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
       _ ≤ c * √(x k) := by gcongr
       _ ≤ x (k + 1) := hstep k
 
-/-- **Conditional iteration, upper bound.** If `x (k+1) ≤ C √(x k)` for every `k` and `x 0 ≤ ε`,
-then `x k ≤ C^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it does not derive it
-from the abstract recursion or from close grazes. -/
+/-- **Conditional iteration, upper bound.** With `C > 0` and `ε > 0`, if
+`x (k+1) ≤ C √(x k)` for every `k` and `x 0 ≤ ε` (in particular if
+`0 ≤ x 0 ≤ ε`, the form stated in the manuscript), then
+`x k ≤ C^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it
+does not derive it from the abstract recursion or from close grazes. -/
 theorem halving_upper {x : ℕ → ℝ} {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) (h0 : x 0 ≤ ε)
     (hstep : ∀ k, x (k + 1) ≤ C * √(x k)) :
     ∀ k, x k ≤ C ^ (2 - 2 * (1 / 2 : ℝ) ^ k) * ε ^ ((1 / 2 : ℝ) ^ k) := by

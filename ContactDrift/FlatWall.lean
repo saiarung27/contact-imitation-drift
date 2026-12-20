@@ -350,8 +350,16 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 `β = (1 + E₁)² 2a₁ ⟪ν₁, ν₂⟫² / (2a₂) ≥ 0`.
 
 * Orthogonal normals: `H₂' = H₂`, the two corrections are independent and the velocity terms add,
-  each with its own apex deviation (`two_walls_add`, `event_bound_two_orthogonal`). That addition
-  does not by itself compose into the summed state bound.
+  each with its own apex deviation. The addition itself is `two_walls_add`,
+  under its hypotheses `0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂` and
+  `⟪ν₁, ν₂⟫ = 0`. `event_bound_two_orthogonal` is only the algebraic bound on
+  the resulting velocity expression `vF - c₁ν₁ - c₂ν₂`; it has no
+  orthogonality hypothesis (and no hypothesis on `g`) of its own, so it is an
+  ingredient for the two-wall reading only together with `two_walls_add`,
+  which identifies that expression with the sequential outgoing velocity.
+  That addition does not by itself compose into the summed state bound, and
+  the summed bound is false for general non-positive coupling (explicit
+  counterexample in the manuscript, Section 6).
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
   wall-2 graze (`H₂ = 0`) the second square root is of order `H₁^(1/4)`, not bounded by any
   `C √H₁` (`wall2_not_sqrt`). For fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`, so the
@@ -426,7 +434,15 @@ theorem two_walls_add {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 <
   unfold vF
   module
 
-/-- **Velocity event bound with two orthogonal walls in one step**: the two velocity terms add, each with its own apex deviation. This does not by itself compose into the summed state bound. -/
+/-- **Algebraic velocity bound for the two-wall expression.** This bounds the
+difference of the expressions `vF g v s - c₁ν₁ - c₂ν₂` for two states, each
+term with its own apex deviation. It has no orthogonality hypothesis and no
+hypothesis on `g`: by itself it does not say that this expression is the
+outgoing velocity of two sequential impacts. That identification is
+`two_walls_add`, which needs `0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂` and
+`⟪ν₁, ν₂⟫ = 0`; only together with `two_walls_add` is this an ingredient for
+the orthogonal two-wall reading. It does not by itself compose into the
+summed state bound. -/
 theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (hν₁ : ‖ν₁‖ = 1) (hν₂ : ‖ν₂‖ = 1) (hE₁ : 0 ≤ E₁) (hE₂ : 0 ≤ E₂)
     {q₁ v₁ q₂ v₂ : W} {m₁ m₂ D₁ D₂ : ℝ}
