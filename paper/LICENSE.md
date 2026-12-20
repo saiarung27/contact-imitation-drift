@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Sai Arun Gunuganti.
 
-The manuscript in this folder (`main.tex`, `main.pdf`, `NUMBERS.md`, `README.md`) and the written research
+The manuscript in this folder (`main.tex`, `main.pdf`, the figures `fig_graze.pdf` and `fig_sims.pdf`, `NUMBERS.md`, `README.md`) and the written research
 record of the repository (`README.md`, `CLAIMS.md`, `CLEARANCE.md`, `LOG.md`, `PROBLEM.md`, the drafts in
 `proof/` and the `RESULTS.md` notes) are licensed under the Creative Commons Attribution 4.0 International
 License (CC BY 4.0): <https://creativecommons.org/licenses/by/4.0/>. The full legal code is at
