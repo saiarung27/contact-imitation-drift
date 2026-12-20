@@ -8,4 +8,4 @@ Setup (`mj1d.py`): one body under PD control taps toward a wall placed so that i
 - **Onset (`mj_onset.py`, `mj_onset.log`):** just above h*, D is about 2e6 (h - h*)^1.5 (k = 1e8), continuous, the same constant as Drake's (`sim6/`).
 - **Large margins (`mj_graze.py`, `mj_graze.log`):** for h much larger than a/k with stiff contact, D follows the square-root law (local slope 0.50 to 0.55). With MuJoCo's default contact settings there is no force below about 1 mm in this tap.
 
-Meaning for Theorem 1: a compliant engine caps the effect rather than removing it. The worst-case gain D/eps peaks near eps ~ a/k at about sqrt(k/a) and falls off below that.
+Meaning for Theorem 1: a compliant engine caps the effect rather than removing it. At the crossover eps ~ a/k, D is of order sqrt(a/k), so D/eps is of order sqrt(k/a) at that scale; below the crossover the gain falls off.

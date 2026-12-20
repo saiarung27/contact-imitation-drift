@@ -16,7 +16,7 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
 4. Drift (drift8.py, 1000 starts, one-step action perturbation of size eps before contact, eps 1e-10 to 1e-2):
    - Outcome flips (jam vs insert): 0 of 1000 for eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5, 1e-4, 1e-3, 1e-2.
      Each flip changes the depth by about 0.78 (the whole insertion), so the worst-case deviation is 0.78 for every eps
-     from 1e-4 up: exponent 0. The flip zone grows about linearly with eps (about 0.5 x eps per band edge) until it
+     from 1e-4 up: exponent 0. The flip percentages grow faster than linearly over the measured range; the flip zone width grows about linearly with eps (about 0.5 x eps per band edge) until it
      reaches the band width.
    - Median deviation is linear (slope 1.1, D/eps about 0.13).
    - Rattling: about 2% of inserted starts (those just past a jam band edge) leave the mouth tilted about 3.7 degrees

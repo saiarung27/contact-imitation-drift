@@ -1,14 +1,13 @@
 # Where each number in main.tex comes from
 
-Every number in the manuscript is copied from a saved output in this repository. "Clean rerun" means the
-output was regenerated from a clean copy of the repo on 2026-12-18 and matched exactly (README, Reproduce).
+Every number in the manuscript is copied from a saved output in this repository. "Clean rerun" means the output was regenerated from a clean copy of the repo on 2026-12-18 or 2026-12-19, as dated in the row, and matched exactly (README, Reproduce).
 "Not rerun" means it is a saved output from the research runs that has not been reproduced from a clean copy.
 
 | Section | Numbers | Source file | Status |
 |---|---|---|---|
 | 4, 8.1 | halving exponents 0.25, 0.125, 0.0625, 0.031 | `proof/recursion_check.py` (printed) | printed numbers checked |
-| 8.1 | dv/sqrt(h) 0.088 (E=0), 0.132 (E=0.5) at h=1e-9, ratio 1.50; 0.083, 0.124 at h=1e-6; fitted exponent 0.475 | `sim2/lemma1_check.py` | rerun Dec 18, deterministic |
-| 8.1 | margin-map peak max Dx/eps near grazing (abs(m) <= 3.2e-4): 1.27, 3.47, 10.18 (E=0); 2.18, 5.46, 15.52 (E=0.5). Second band at m = 1e-3: 1.56, 13.91, 137.04 (E=0); 2.23, 20.75, 205.40 (E=0.5); mean 3.14 (E=0, eps 1e-5). Computed from the full json; the earlier 1.3/3.3/9.7 figures in CLAIMS.md, sim2/RESULTS.md and proof/PROOF_1D.md were maxima over the printed every-other rows only (corrected on this branch) | `sim2/margin_map.json` | clean rerun |
+| 8.1 | dv/sqrt(h) 0.088 (E=0), 0.132 (E=0.5) at h=1e-9, ratio 1.50; 0.083, 0.124 at h=1e-6; fitted exponent 0.475 | `sim2/lemma1_check.py` | rerun Dec 18, 2026, deterministic |
+| 8.1 | margin-map peak max Dx/eps near grazing (abs(m) <= 3.2e-4): 1.27, 3.47, 10.18 (E=0); 2.18, 5.46, 15.52 (E=0.5). Second band at m = 1e-3: 1.56, 13.91, 137.04 (E=0); 2.23, 20.75, 205.40 (E=0.5); mean 3.14 (E=0, eps 1e-5). Computed from the full json; the earlier 1.3/3.3/9.7 figures in CLAIMS.md, sim2/RESULTS.md and proof/PROOF_1D.md were maxima over the printed every-other rows only (corrected Dec 18, 2026; see LOG.md) | `sim2/margin_map.json` | clean rerun |
 | 3, 6, 8.1 | sampling straddles: straddling runs 104, 92, 4 of 200 at m = 1e-3; peak among the rest <= 0.86 eps; impact speed 0.0516; predicted 1.24e-3 vs observed 1.37e-3; substep velocity 0.037; after a 1 ms shift the largest Dx/eps outside the grazing window 1.54 (eps 1e-4) and 1.14 (eps 1e-5) | `sim2/diag_band.py`, `sim2/diag_band.log` | generated Dec 19 from the repo code, deterministic |
 | 8.1 | mean Dx/eps 0.40-0.42, 20000 episodes, margins +-2% | `sim2/e1.json` | clean rerun |
 | 8.1 | mean Dx/eps 2.00, 2.98, 3.64, 4.10; worst 9.8 -> 11.3 | `sim2/e2.json` | clean rerun |

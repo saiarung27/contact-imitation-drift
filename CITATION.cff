@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: Published on Zenodo (DOI 10.5281/zenodo.25436185). Please cite the archived preprint when referring to these results.
+message: "Version 1.0.0 was published on Zenodo (DOI 10.5281/zenodo.25436185; concept DOI 10.5281/zenodo.25436184). This repository contains the corrected version 1.0.1 manuscript prepared for a new Zenodo version. Please cite the archived preprint version you use."
 title: "Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain"
 type: software
 authors:
   - family-names: Gunuganti
     given-names: Sai Arun
-version: 1.0.0
-doi: "10.5281/zenodo.25436185"
+version: 1.0.1
+doi: "10.5281/zenodo.25436184"
 date-released: "2026-12-19"
 license:
   - MIT
@@ -20,11 +20,15 @@ keywords:
   - grazing impact
   - Lean 4
 abstract: >-
-  A study of how far a behavior-cloned policy with per-step action
-  error eps drifts from its expert when the task has rigid impacts. Worst case
-  of order sqrt(eps) under an eps-dependent event spacing and away from
-  sampling straddles, not vanishing at a fixed spacing; mean of order eps under
-  margin anti-concentration; a sign condition for chaining; several contacts,
-  corners and curved walls. The theorems on the abstract deviation recursion,
-  the flat- and curved-wall event maps and the corner results are checked in
-  Lean 4 with mathlib. Simulation only; not peer reviewed.
+  A study of how far a behavior-cloned policy with per-step action error eps
+  drifts from its expert when the task has rigid impacts. Worst case of order
+  sqrt(eps) under an eps-dependent event spacing and away from sampling
+  straddles; in the abstract recursion the worst case does not vanish at a
+  fixed spacing under adversarial margins. Mean of order eps under margin
+  anti-concentration and the fixed-spacing contraction threshold
+  rho^(tau-1)(rhobar + K kappa) <= 1/2; a one-step sign condition for
+  chaining, with the multi-event consequence argued by hand; several contacts
+  under a summed event-bound hypothesis (proved for orthogonal same-step
+  walls, not for general non-positive coupling); corners; and curved-wall
+  event bounds under explicit conditions, without a Lean composition theorem
+  into the abstract recursion. Simulation only; not peer reviewed.

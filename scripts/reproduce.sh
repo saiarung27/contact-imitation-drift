@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce the checks and experiments.
 #   scripts/reproduce.sh quick   proof checks + tests (seconds)
-#   scripts/reproduce.sh full    also reruns every simulator in a scratch copy and diffs against saved outputs (~10 min on 4 cores)
+#   scripts/reproduce.sh full    also reruns the listed core simulators (sim, sim2, sim3 and the sim4 self-test) in a scratch copy and diffs against saved outputs. It does not rerun sim4 experiment A, sim5, sim6, sim7 or sim8.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-quick}"
@@ -54,4 +54,4 @@ same peg2d_close.json "$ROOT/sim3/peg2d_close.json"
 echo "== sim4 (rigid peg, friction) self-tests, ~70 s"
 cd "$SCR/sim4"
 python3 rigidpeg_selftest.py | diff - "$ROOT/sim4/rigidpeg_selftest.log" && echo "sim4/rigidpeg_selftest.log reproduced"
-echo "sim4/expA_close.py both|one take ~52 min each and are not run here; sim5-sim7 need the engine or robosuite setups."
+echo "Not run here: sim4/expA_close.py both|one (~52 min each), sim5 and sim6 (engine setups), sim7 (robosuite) and sim8 (MuJoCo 3.3.2 slot runs). See README Reproduce and paper Table 1 for what was rerun from a clean copy."

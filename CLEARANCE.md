@@ -1,6 +1,6 @@
 # Prior-work clearance ledger
 
-Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). All checks dated 2026-12-18 (UTC). Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. Original working ledger: [search/ledger.md](search/ledger.md).
+Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). Checks 1-10 are dated 2026-12-18 (UTC); Check 11 is the 2026-12-19 pre-publication rerun, including Google Scholar. Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. The original working search notes were removed from the public repository during version 1.0.1 preparation because they contained unrelated candidate rankings; removal does not retract copies already published or cloned.
 
 Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (search incomplete), KILL (solved or crowded).
 
@@ -33,7 +33,7 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 | Date | Query or source | Result |
 |---|---|---|
 | 12-18 | Nordmark 1991; di Bernardo et al. 2008 | Square-root jump at grazing is classical. **Credited, not claimed** |
-| 12-18 | Simpson, Kuske & Hogan arXiv 1207.2703; Simpson & Kuske arXiv 1502.02724 | Noise near grazing gives sqrt(eps) responses. Physics only. **Credited** |
+| 12-18 | Simpson, Hogan & Kuske arXiv 1207.2703; Simpson & Kuske arXiv 1502.02724 | Noise near grazing gives sqrt(eps) responses. Physics only. **Credited** |
 | 12-18 | Block, Simchowitz & Tedrake arXiv 2301.11187 | Directional smoothness for learning piecewise-affine dynamics (prediction regret). No impacts, no imitation. Technique **credited** |
 | 12-18 | Zhang et al. 2507.09061 v5 | Belief that results extend; no proof; impacts not mentioned |
 | 12-18 | Xu et al. 2603.22713; Li & Chou 2602.09368 | Not a threat |
@@ -53,7 +53,7 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 Tools: Semantic Scholar web (device browser), arXiv API + full-text keyword check,
 web search, OpenAlex/OpenCitations attempts, Google Scholar attempts (blocked, below).
-Raw arXiv outputs: `search/clearance-2026-12-18b/`.
+Raw arXiv outputs were in the removed working notes (see the note at the top).
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -158,15 +158,14 @@ available at the time.
 2026-12-18. No paper found that proves or measures the main claims (worst-case
 sqrt(eps), average O(eps) under anti-concentration, spacing conditions, the
 close-event sign condition, corner and curved-wall results, or the simulator
-scaling). Check 6 (Google Scholar) is the one part not repeated; it should be
-run from the author's browser right before posting, together with a last look at
+scaling). At that stage Check 6 (Google Scholar) had not been repeated; it was later rerun in Check 11 on 2026-12-19, together with a last look at
 new arXiv listings, because indexes lag by weeks and scoop risk stays high.
 
 ## Standing gaps across all checks
 
 - All indexes lag by weeks; title/snippet scans can miss a buried body result.
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3, 4, 6 and 7.
+- Before any new submission, repeat checks 1, 3, 4, 6 and 7. (Check 11 was the pre-publication rerun for version 1.0.0.)
 
 ## Check 11: pre-publication rerun incl. Google Scholar (2026-12-19)
 

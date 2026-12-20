@@ -1,5 +1,7 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the published statement. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis, proved for orthogonal same-step walls and not for general non-positive coupling; curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
 grazing analysis (Fredriksson & Nordmark, Proc. R. Soc. A, 1997, "Bifurcations caused by grazing incidence in
@@ -33,8 +35,7 @@ with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gra
 which with Lemma 2 of PROOF_1D.md is exactly (B) with G(m, D) = min(sqrt D, D / sqrt|m|).
 
 ## Several contacts
-Events are indexed over all constraints. Two different constraints grazing in the same step, with
-linearly independent normals and no simultaneous impact, add their terms: K_1 G(m_1, D) + K_2 G(m_2, D),
+Events are indexed over all constraints. Two different constraints grazing in the same step add their terms only under the summed-bound hypothesis; for same-step flat walls that hypothesis is proved when the normals are orthogonal: K_1 G(m_1, D) + K_2 G(m_2, D),
 still order sqrt(D) worst case and order D in expectation (linearity of expectation; each margin needs the
 conditional density bound).
 [Correction 5, from the Lean check (FlatWall.lean): this holds when the normals are orthogonal, not in general.
@@ -42,8 +43,7 @@ The wall-1 impulse changes wall 2's apex height by gamma sqrt(H_1+) + beta H_1+,
 gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0 (FlatWall.wall2_after_wall1). Orthogonal
 normals give gamma = beta = 0 and the terms add (FlatWall.two_walls_add). If gamma > 0 (wall 2 still approached,
 <n_1, n_2> < 0) the wall-2 square root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds
-(FlatWall.wall2_not_sqrt): Proposition 3b inside one step. So the summed form below needs orthogonal normals or
-gamma <= 0.] Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
+(FlatWall.wall2_not_sqrt): Proposition 3b inside one step. So the summed form below is established for orthogonal normals. Non-positive coupling alone does not prove it: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are O(D). That earlier claim is withdrawn.] Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
 be active in one step, and N counting events over all constraints.
 
 ## Theorem 1G / 2G (statement, tightened Dec 18)
@@ -51,16 +51,13 @@ Under: frictionless unilateral constraints with Newton restitution; non-degenera
 impacts on two constraints at the same instant (corners: see below); incremental exponential stability of the
 expert closed loop off impacts, including phases of persistent contact, with rate rho < 1:
   (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, sup_t delta_t = O(sqrt(eps)),
-       and this is tight (any single non-degenerate grazing with control authority over h). At a fixed
-       spacing the worst case over geometries reaches an eps-independent level after about log2 log(1/eps)
-       events (PROOF_1D.md, Proposition 1b).
+       and this is tight (any single non-degenerate grazing with control authority over h). In the abstract recursion at a fixed spacing, adversarial margins reach an eps-independent level after about log2 log(1/eps) events (PROOF_1D.md, Proposition 1b); physical realization is separate.
   (2G) if each event margin, conditional on the incoming deviation, has density <= p near zero (Assumption
-       (AC) of PROOF_1D.md), then at a fixed spacing tau that does not depend on eps, E delta_t <= C eps for
+       (AC) of PROOF_1D.md), then at a fixed spacing tau satisfying rho^(tau-1)(rhobar + K kappa) <= 1/2, E delta_t <= C eps for
        all t, and the expected imitation gap of a Lipschitz cost is O(T eps): the smooth-case rate survives
        impacts on average.
   (3G) close events lose a factor 2 in the Holder exponent per event only when the coupling is aligned: the
-       impulse w_i at one event raises the margin of a later event (grad h_k . (propagated w_i) > 0). When every
-       such coupling is <= 0, close events cannot chain (PROOF_1D.md, Prop. 3b). Geometrically, an impulse along
+       impulse w_i at one event raises the margin of a later event (grad h_k . (propagated w_i) > 0). The one-step sign statement is Lean; the multi-event consequence when every such coupling is <= 0 is a hand argument (PROOF_1D.md, Prop. 3b). Geometrically, an impulse along
        a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
        an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
 Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
@@ -131,14 +128,12 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
   D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's. So MuJoCo ~ Drake shifted by a/k.
-  Consequence for Theorem 1G: in a compliant engine the worst-case gain D/eps peaks near eps ~ a/k at about
-  sqrt(k/a) and falls off below it. The square-root law is the large-margin limit, not removed.
+  Consequence: at the crossover eps ~ a/k, D is of order sqrt(a/k), so D/eps is of order sqrt(k/a) at that scale and falls off below it. The square-root law is the large-margin limit, not removed.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
   from the solver stopping early (D/eps 560 at eps 1e-6 in one window; 0.04 with tight settings). With tight
   settings: below ~1e-6 the typical window is linear (gain ~0.04, one window checked linear down to 1e-12);
-  between ~1e-6 and ~1e-4 jump events of ~10-100 um appear in 20-45% of windows nearly independently of eps, also in
-  windows with only grasp contacts. Slopes vs eps: median ~0.9-1.0 (linear), mean ~0.4, max ~0.2-0.3. The worst case
+  between ~1e-6 and ~1e-4 jump events of ~10-100 um appear nearly independently of eps, also in windows with only grasp contacts; separately, the share of windows with D/eps > 1 is 18% at eps 1e-6, 40% at 3e-5 and 0% at 1e-2 in the tight-solver summary. Slopes vs eps: median ~0.9-1.0 (linear), mean ~0.4, max ~0.2-0.3. The worst case
   is worse than sqrt and the mean is not linear: consistent with chained, densely spaced events (Prop 1b/3, where
   the spacing assumption of Theorems 1G/2G fails), but the mechanism of each jump was not isolated.
 
@@ -150,7 +145,7 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 - Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5..1e-2; each flip moves the peg by about
   0.78, so the worst case is O(1) (exponent 0) for eps >= 1e-4. The flip zone is about linear in eps per boundary, so
   the flips add an O(eps) term to the mean, as for any bounded jump across a boundary crossed with bounded density.
-- Rattling: about 2% of runs bounce between the walls about 20 times after a near-jam; the linear gain grows about 3x per
+- Rattling: about 2% of inserted starts bounce between the walls about 20 times after a near-jam; the linear gain grows about 3x per
   bounce, to 1e8..1e11, so the deviation saturates at the clearance scale for eps above about 1e-13. The mean is
   therefore linear only for eps below about 1e-13. This is allowed by Theorem 2G (its constant grows with the number of
   events) but makes it useless in practice when bounces are many.

@@ -1,5 +1,7 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the published statement. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis, proved for orthogonal same-step walls and not for general non-positive coupling; curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
 tighten_checks.py); the recursion arguments are checked by hand and by simulation of the abstract recursion.
@@ -10,11 +12,11 @@ corrected two constants (Correction 3, marked below). Not peer reviewed.
 
 Credit. The square-root jump at a grazing impact is classical (Nordmark 1991; di Bernardo, Budd, Champneys &
 Kowalczyk 2008, discontinuity mappings). That additive noise near grazing gives sqrt(eps)-sized responses is
-known in the stochastic-dynamics literature (Simpson, Kuske & Hogan, arXiv 1207.2703). Anti-concentration
+known in the stochastic-dynamics literature (Simpson, Hogan & Kuske, arXiv 1207.2703). Anti-concentration
 ("directional smoothness") as a tool for discontinuous dynamics in learning is from Block, Simchowitz & Tedrake
-(arXiv 2301.11187), for prediction in piecewise-affine systems. What is new here, as far as the Dec 18 search
+(arXiv 2301.11187), for prediction in piecewise-affine systems. The new part here, as far as the Dec 18-19 clearance
 found, is the imitation-learning statement: tight worst case, linear expectation under per-event margin
-anti-concentration, no compounding across separated events, exponent loss for clustered events, and the
+anti-concentration, no compounding across events separated enough for Theorem 1, exponent loss for clustered events, and the
 chunking constant.
 
 ## 1. Setting
@@ -100,8 +102,7 @@ r := rho^(tau-1) does not shrink with eps, with r rhobar < 1, and let the margin
 within D_j of zero, the worst case over task geometries). Then D_{j+1} >= r K sqrt(D_j) roughly, whose fixed
 point is sqrt(D*) = r K / (1 - r rhobar). From D_1 = eps the deviation reaches a neighbourhood of D* after
 about log2 log(1/eps) events and stays there: the worst case is an eps-independent constant, not
-O(sqrt(eps)). So for a long contact-rich task with N events at a fixed spacing, the worst case over
-geometries is O(1) once N exceeds about log2 log(1/eps). Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
+O(sqrt(eps)). So in this abstract model, with adversarial margins at a fixed spacing, the worst case is O(1) once N exceeds about log2 log(1/eps). Physical realization of those margins is separate. Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
 K = 1, tau = 12, 60 events): sup = 0.121, 0.113, 0.113, 0.113, 0.113 for eps = 1e-4 ... 1e-12, matching the
 predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau twice the threshold of Theorem 1,
 sup / sqrt(eps) = 2.54, 2.45, 2.45 for eps = 1e-4, 1e-8, 1e-12.
@@ -138,8 +139,7 @@ off events E delta_{t+1} <= rho E delta_t + b eps. Over one gap, E D_{j+1} <= rh
 + A0 eps <= E D_j / 2 + A0 eps, so E D_j <= 2 A0 eps for all j and the bound on E delta_t follows. QED.
 
 What this does and does not say. The bound is on E delta_t at each time, not on E sup_t delta_t. Combined
-with Proposition 1b it gives a sharp contrast: at a fixed event spacing the worst case over geometries is
-O(1) after a few events, while the average stays O(eps). Check (tighten_checks.py, same constants, tau = 12,
+with Proposition 1b it gives a sharp contrast inside the abstract model: at a fixed spacing with adversarial margins the worst case is O(1) after a few events, while under (AC) and the threshold above the average stays O(eps). Check (tighten_checks.py, same constants, tau = 12,
 60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
 eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
 
