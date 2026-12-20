@@ -5,7 +5,7 @@ import ContactDrift.CurvedApex
 
 Along a free (wall-removed) trajectory on `[t₀, t₁]`, the gap to the wall `y(t)` (admissible side
 `y ≤ 0`) has `y' = dy`, `dy' = -A`, with curvature `A ∈ [a_L, a_U]`, `a_L > 0` (`Gap`). This is
-the non-degenerate grazing condition for any smooth dynamics and any smooth wall.
+the non-degenerate grazing condition assumed here; smoothness alone does not supply these bounds.
 
 Proved here:
 
@@ -144,7 +144,7 @@ theorem curvature_compare (γ₁ γ₂ : Gap aL aU t₀ t₁) {e₂ CA : ℝ}
       ≤ |γ₁.A (s₁ - w) - γ₂.A (s₁ - w)| + |γ₂.A (s₁ - w) - γ₂.A (s₂ - w)| := abs_sub_le _ _ _
     _ ≤ e₂ + CA * |s₁ - s₂| := add_le_add (hA _ m₁) this
 
-/-- **Impact speeds and impact times of two runs** (curved walls, any smooth dynamics). With
+/-- **Impact speeds and impact times of two runs** under the `Gap` curvature and window hypotheses. With
 `Hᵢ = yᵢ(sᵢ)` the apex heights, `τᵢ = sᵢ - uᵢ` the impact times, `Sᵢ = dyᵢ(τᵢ)` the impact
 speeds and `e = e₂ + C_A e₁ / a_L`:
 `|S₁ - S₂| ≤ a_U (√(2a_U)/a_L) (|√H₁ - √H₂| + e √H₂ / a_L) + e √(2 H₂ / a_L)` and

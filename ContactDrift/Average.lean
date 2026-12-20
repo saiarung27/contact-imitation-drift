@@ -3,9 +3,7 @@ import ContactDrift.WorstCase
 /-!
 # Average case: Theorem 2 and its corollary
 
-Theorem 2 of `proof/PROOF_1D.md`. At a fixed event spacing `τ` that does not depend on `ε`, the
-mean deviation stays of order `ε`, provided each event margin, given the incoming deviation, has
-a density at most `p` on `[-M, M]` (assumption (AC)).
+Theorem 2 of `proof/PROOF_1D.md`. At a fixed event spacing `τ` that does not depend on `ε` and satisfies the contraction threshold `ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation stays of order `ε`, provided each event margin, given the incoming deviation, has a density at most `p` on `[-M, M]` (assumption (AC)). Fixed spacing alone is not enough.
 
 ## How (AC) is stated
 

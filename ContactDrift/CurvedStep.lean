@@ -22,8 +22,7 @@ All of this is recorded in `Setting`. Proved here:
 * `gapOf`: along a free trajectory with curvature `-g₂ ∈ [a_L, a_U]`, the gap is a `Gap`;
 * `no_second_contact`: after the impact the run stays on the admissible side;
 * `event_bound`: if both runs graze and impact, their states after the impact differ by at most an
-  explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights): assumption (B)
-  of the hand proof for curved walls, state-dependent forces and mass matrices.
+  explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights), with `√H₂` coefficients. This is a curved-wall event bound under the stated conditions, not a Lean composition theorem into assumption (B) or the abstract recursion.
 
 What stays an assumption here is the setting itself: smoothness and Lipschitz bounds on `U`, the
 curvature bounds along the runs (non-degenerate grazing), and that the runs stay in `U`. The case
@@ -228,7 +227,7 @@ noncomputable def stepB (Er M aL aU W δ a b H₁ H₂ : ℝ) : ℝ :=
 /-- **Curved-wall event bound (both runs impact).** Two free runs start `δ` apart, graze a curved
 wall (apex heights `Hᵢ = g(zᵢ(sᵢ)) ≥ 0`, curvature `-g₂ ∈ [a_L, a_U]`), impact at
 `τᵢ = sᵢ - uᵢ`, are reset by Newton's law and continue freely. At any time `t ≥ τ₁, τ₂` their
-states differ by at most `stepB`, which is linear in `δ` and in `|√H₁ - √H₂|`. -/
+states differ by at most `stepB`. Its time and speed terms carry `√H₂` coefficients, so a clean linear reading needs `H₂` bounded and the full hypotheses below; no composition into the abstract recursion is proved here. -/
 theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hM : 0 ≤ M)
     (hδ : 0 ≤ δ) {z₁ z₂ w₁ w₂ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)
     (hM₂ : ∀ t ∈ Icc a b, ‖S.F (z₂ t)‖ ≤ M)

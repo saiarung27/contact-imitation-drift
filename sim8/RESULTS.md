@@ -25,8 +25,7 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
      scale) for any eps above about 1e-13.
    - Slopes over all eps: mean 0.64, median 1.10, max 0.33. Mean D/eps rises from 28 at 1e-2 to 8e4 at 1e-10 because of
      the rattling runs. The mean is linear only below about 1e-13, with a constant near 1e9.
-5. Reading: jamming adds outcome flips with an O(1) jump whose probability is linear in eps (worst case exponent 0, mean
-   contribution linear), as expected for a clean boundary. The new effect is rattling: repeated full impacts multiply the
+5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow faster than linearly in eps, so no linear-in-eps probability or mean contribution is claimed from these runs. The new effect is rattling: repeated full impacts multiply the
    sensitivity exponentially in the number of bounces, which the theory's constants allow but which makes the averaged
    bound useless in practice. No real robot; one geometry, one compliance setting, one friction value that jams.
 

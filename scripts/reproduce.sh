@@ -30,6 +30,7 @@ PY
 }
 echo "== sim (toy, fixed-step)"
 cd "$SCR/sim"
+rm -f grazing.json grazing_exact_e0.0.json grazing_exact_e0.5.json grazing_tap_e0.0.json grazing_tap_e0.5.json run1.json bc_tap.json
 python3 grazing.py > o_grazing; same o_grazing "$ROOT/sim/grazing.json"
 for e in 0.0 0.5; do python3 grazing_exact.py $e > o_ge$e; same o_ge$e "$ROOT/sim/grazing_exact_e$e.json"; done
 for e in 0.0 0.5; do python3 grazing_tap.py $e > o_gt$e; same o_gt$e "$ROOT/sim/grazing_tap_e$e.json"; done
@@ -37,9 +38,14 @@ python3 contact_bc.py 3 > o_run1; same o_run1 "$ROOT/sim/run1.json"
 python3 bc_tap.py 5 > o_bctap; same o_bctap "$ROOT/sim/bc_tap.json"
 echo "== sim2 (exact events)"
 cd "$SCR/sim2"
-python3 experiments.py e1 > e1.out & python3 experiments.py e2 > e2.out & python3 experiments.py e3 > e3.out & python3 margin_map.py > margin_map.out & wait
+rm -f e1.json e2.json e3.json margin_map.json
+python3 experiments.py e1 > e1.out & p1=$!
+python3 experiments.py e2 > e2.out & p2=$!
+python3 experiments.py e3 > e3.out & p3=$!
+python3 margin_map.py > margin_map.out & p4=$!
+wait $p1; wait $p2; wait $p3; wait $p4
 for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
-python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
+rm -f friction_map.json; python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
 python3 lemma1_check.py
 echo "== sim2 close contacts and the margin-map band diagnosis (~3 min)"
 for f in close_coupling close_coupling_underdamped coupling_crosscheck close_contacts close_contacts_underdamped two_walls diag_band; do
@@ -48,7 +54,10 @@ for f in close_coupling close_coupling_underdamped coupling_crosscheck close_con
 done
 echo "== sim3 (2D peg-in-hole)"
 cd "$SCR/sim3"
-python3 peg2d_coupling.py > coupling.out & python3 peg2d_close.py > close.out & wait
+rm -f peg2d_coupling.json peg2d_close.json
+python3 peg2d_coupling.py > coupling.out & p1=$!
+python3 peg2d_close.py > close.out & p2=$!
+wait $p1; wait $p2
 same peg2d_coupling.json "$ROOT/sim3/peg2d_coupling.json"
 same peg2d_close.json "$ROOT/sim3/peg2d_close.json"
 echo "== sim4 (rigid peg, friction) self-tests, ~70 s"

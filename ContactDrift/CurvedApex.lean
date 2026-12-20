@@ -11,8 +11,7 @@ reaches a maximum `H` at the apex time `t*`. Going backwards from the apex by `w
 * `B(w) = -y''(t* - w)`: the curvature of the gap, assumed to lie in `[a_L, a_U]` with `a_L > 0`.
 
 So `h(0) = 0`, `β(0) = 0`, `h' = β`, `β' = B`. This is all the structure `ApexRun` records. It
-holds for curved walls, state-dependent forces and any smooth dynamics; the curvature need not be
-constant. If `H > 0` the impact happens at the backward time `u` with `h(u) = H`, with normal speed
+records only the gap structure above, under the stated curvature bounds; it does not by itself prove a physical curved-wall composition theorem. If `H > 0` the impact happens at the backward time `u` with `h(u) = H`, with normal speed
 `S = β(u)`.
 
 Proved here:

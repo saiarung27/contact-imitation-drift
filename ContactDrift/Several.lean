@@ -19,8 +19,7 @@ Where the ingredients are proved: the square-root term for each flat wall under 
 acceleration in any dimension is `FlatWall.event_bound_v` / `FlatWall.event_bound_q`; that two
 walls in one step add their terms holds for orthogonal normals (`FlatWall.two_walls_add`,
 `FlatWall.event_bound_two_orthogonal`) and fails when the coupling is positive
-(`FlatWall.wall2_not_sqrt`), so the sum over `i` needs orthogonal normals or non-positive
-coupling; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
+(`FlatWall.wall2_not_sqrt`), so the summed form is proved for orthogonal normals and is not established for general non-positive coupling; in the theorems below it is a hypothesis; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
 state-dependent version of the grazing map is `Curved.Setting.event_bound`.
 
 ## Correction to the hand statement of Proposition 4

@@ -209,7 +209,7 @@ fixed neighbourhood of the constraint are \emph{event steps}. Non-degeneracy: at
 curvature is bounded away from zero.
 
 \paragraph{The recursion.} All worst- and average-case statements are proved for the following abstract
-recursion, which is what the physical lemmas of Section~\ref{sec:event} deliver. Let
+recursion. Section~\ref{sec:event} proves ingredients for this recursion in specific models; it does not discharge (B) in general. Let
 \[
 G(m,D)=\begin{cases}\sqrt{D}, & m=0,\\ \min\bigl(\sqrt{D},\,D/\sqrt{|m|}\bigr), & m\neq 0.\end{cases}
 \]
@@ -223,8 +223,7 @@ $\delta_{t+1}\le\rhob\,D_t+K\,G(m_t,D_t)$.
 \end{description}
 Write $A_0=b/(1-\rho)+1$, so that $A_0\eps$ is the level reached by (A) alone, and
 $J_1=2\rhob A_0\eps+K\sqrt{2A_0\eps}$. In Lean the event set is a fixed predicate on steps and the
-margins are arbitrary reals; (B) is a hypothesis, discharged by Section~\ref{sec:event} in the physical
-models.
+margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results prove its ingredients in that model, the summed several-contact form is proved only for orthogonal same-step walls, and the curved-wall bounds are not composed with the recursion in Lean.
 
 \section{The event map}\label{sec:event}
 
@@ -392,9 +391,7 @@ so the square-root term of event $j$ never enters the next square root. If $\gam
 is an exact graze ($m+l+r=0$), the next square root equals $\sqrt\gamma\,(h_j^+)^{1/4}$.
 \end{proposition}
 
-Close events thus chain only if the impact pushes the learner towards the next contact. The multi-event
-consequence, that with $\gamma\le0$ the worst case stays $O(\sqrt\eps)$ over a sequence of close events,
-is a hand argument \status{hand}. The same sign controls two walls in one step
+The one-step statement says the square-root term enters the next margin only through a positive coupling. Extending that to a sequence requires the same sign and remainder control at every event, with margins and spacing controlled throughout; that multi-event consequence, that with $\gamma\le0$ throughout the worst case stays $O(\sqrt\eps)$, is a hand argument \status{hand}, not a Lean theorem. The same sign controls two walls in one step
 (Section~\ref{sec:general}), and the propagation of a square-root term through later impact iterates of
 a deterministic map is studied, on the dynamics side, in \cite{simpson2026resonant,ghosh2025vivid}.
 
@@ -533,9 +530,7 @@ for the system at hand.
 
 \section{Action chunks}\label{sec:chunks}
 
-\status{hand.} With open-loop chunks of length $k$, the incoming deviation at an event inside a chunk is
-at most $C_k\eps$, $C_k=\sum_{i<k}\lambda_{\rm ol}^i$, where $\lambda_{\rm ol}$ is the open-loop growth
-factor per step. Theorem~\ref{thm:worst} and Theorem~\ref{thm:avg} then hold with $\eps$ replaced by
+\status{hand.} With open-loop chunks of length $k$, assume the deviation at each chunk start is already $O(\eps)$ and that within-chunk growth is bounded by $\lambda_{\rm ol}$ per step. Then the incoming deviation at an event inside a chunk is at most $C_k\eps$, $C_k=\sum_{i<k}\lambda_{\rm ol}^i$, up to the chunk-start constant. Without that chunk-start bound, this replacement is not justified. Theorem~\ref{thm:worst} and Theorem~\ref{thm:avg} then hold with $\eps$ replaced by
 $C_k\eps$ at events, so the worst-case jump is $K\sqrt{C_k\eps}$ and the expected jump $K\kappa C_k\eps$.
 Restarting a chunk right after an impact cannot change the jump, which is fixed by $D_t$ before the
 impact; it only shortens open-loop propagation afterwards. This argument is not machine-checked. In the
@@ -715,8 +710,7 @@ gives no drift data. We perturb one action by $\eps$ (1 action unit $=5$\,cm com
 nut--peg contact and record the largest change in end-effector position, nut position and scaled nut yaw
 over the next 40 steps.
 
-With robosuite's default solver settings, a $10^{-6}$ perturbation gives $D/\eps$ of about 560, nearly
-independent of $\eps$: the solver stops early, so drift studies at small perturbations in default
+With robosuite's default solver settings, a $10^{-6}$ perturbation gives $D$ of about $5.6\times10^{-4}$ m, so $D/\eps$ is about 560 at that scale; $D$ itself is nearly independent of $\eps$ over the small-perturbation range: the solver stops early, so drift studies at small perturbations in default
 robosuite measure solver noise (likely known in general form; not claimed as new). With tight solver
 settings (20 held-out seeds, 11 reached the peg, 88 windows, $\eps=10^{-6}$ to $10^{-2}$), the slope of
 $D$ against $\eps$ is 1.01 for the median (linear), 0.52 for the mean and 0.46 for the maximum; Separately, 18\% of windows have $D/\eps>1$ at $\eps=10^{-6}$, rising to
@@ -778,8 +772,7 @@ Curved walls, form of (B) & \lean{Curved.Setting.apex_height_compare}, \lean{Cur
 
 \paragraph{What the formal statements assume, and what is not checked.} Theorems~\ref{thm:worst}
 and~\ref{thm:avg} and Propositions~\ref{prop:1b}--\ref{prop:3b} are stated for the abstract recursion
-(A), (B), (S), (I), with a fixed set of event steps and arbitrary margins; (B) is discharged in the
-physical models by the event-map results, not inside the theorems. Lemma~\ref{lem:jump} is proved for
+(A), (B), (S), (I), with a fixed set of event steps and arbitrary margins; (B) is a hypothesis of those theorems. Event-map results prove ingredients in specific models, but they do not discharge (B) for general several-contact coupling, sampling straddles, or curved walls composed with the recursion. Lemma~\ref{lem:jump} is proved for
 constant acceleration near the apex; the general smooth case is the cited discontinuity mapping
 \cite{dibernardo2008}, except where the curved-wall results apply, under their stated conditions. The
 several-contact and corner theorems take the summed event bound as a hypothesis; its ingredients are
@@ -791,9 +784,7 @@ friction; and assumption (AC) on real data.
 
 \section{Corrections found by the formalization}\label{sec:corrections}
 
-Writing the proofs in Lean found errors in our own earlier hand drafts (\file{proof/}). We list them
-because the drafts are public in the same repository; no rate in $\eps$ changed, except that two walls in
-one step can lose a factor two in the exponent.
+Writing the proofs in Lean and reviewing the published version found errors in our earlier hand drafts and in version 1.0.0 of this preprint. We list them because both are public; in particular, the non-positive-coupling claim below appeared in published version 1.0.0 and is withdrawn here. No other rate in $\eps$ changed, except that two walls in one step can lose a factor two in the exponent.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Theorem~\ref{thm:worst}: the draft bound $J_1$ ignored the level before the first event, which can
 reach $(A_0-1)\eps$; the correct bound is $\max(J_1,A_0\eps)$.
