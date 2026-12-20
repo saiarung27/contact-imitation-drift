@@ -1,11 +1,13 @@
 cff-version: 1.2.0
-message: Please cite the archived preprint when referring to these results.
+message: Published on Zenodo (DOI 10.5281/zenodo.25436185). Please cite the archived preprint when referring to these results.
 title: "Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain"
 type: software
 authors:
   - family-names: Gunuganti
     given-names: Sai Arun
 version: 1.0.0
+doi: "10.5281/zenodo.25436185"
+date-released: "2026-12-19"
 license:
   - MIT
   - CC-BY-4.0
