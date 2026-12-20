@@ -515,8 +515,10 @@ was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3
 \centering
 \includegraphics[width=0.92\linewidth]{fig_sims.pdf}
 \caption{Left: worst deviation over 200 seeds against margin $|m|$
-(\protect\file{sim2/margin_map.json}, $E=0$). Near $m=0$ the peak grows like
-$\sqrt\eps$; the spike at $|m|\approx10^{-3}$ is the sampling straddle.
+(\protect\file{sim2/margin_map.json}, $E=0$); filled markers and solid lines are
+impacts ($m>0$), open markers and dashed lines are misses ($m<0$). Near $m=0$ the
+peak grows like $\sqrt\eps$; the spike at $m\approx10^{-3}$, on the impact side
+only, is the sampling straddle.
 Right: worst-case exponent per tap for two opposite walls
 (\protect\file{sim2/two_walls.json}); at 1.0\,s spacing it halves per tap, at
 4.0\,s it does not chain.}

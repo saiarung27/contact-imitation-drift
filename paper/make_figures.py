@@ -33,12 +33,22 @@ fig.tight_layout(); fig.savefig("paper/fig_graze.pdf"); plt.close(fig)
 mm = json.load(open("sim2/margin_map.json"))
 tw = json.load(open("sim2/two_walls.json"))
 fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.4))
-for eps in ["1e-03", "1e-04", "1e-05"]:
-    rows = mm[f"E0.0_eps{eps}"]
-    m = [r["m"] for r in rows]; y = [r["dx_max"] for r in rows]  # already Dx/eps
-    axes[0].loglog(np.abs(m), y, "o-", ms=3, label=f"$\\varepsilon=10^{{-{int(eps[-1])}}}$")
+# impacts (m > 0) and misses (m < 0) are separate branches: solid/filled vs dashed/open
+for eps, mk in [("1e-03", "o"), ("1e-04", "s"), ("1e-05", "^")]:
+    rows = mm[f"E0.0_eps{eps}"]                     # dx_max is already Dx/eps
+    pos = sorted((r["m"], r["dx_max"]) for r in rows if r["m"] > 0)
+    neg = sorted((-r["m"], r["dx_max"]) for r in rows if r["m"] < 0)
+    line, = axes[0].loglog(*zip(*pos), "-", marker=mk, ms=3,
+                           label=f"$\\varepsilon=10^{{-{int(eps[-1])}}}$")
+    axes[0].loglog(*zip(*neg), "--", marker=mk, ms=3, mfc="none", color=line.get_color())
 axes[0].set_xlabel("margin $|m|$"); axes[0].set_ylabel(r"max $D_x/\varepsilon$")
-axes[0].legend(frameon=False, fontsize=8)
+from matplotlib.lines import Line2D
+branch = [Line2D([], [], color="k", marker="o", ms=3, ls="-", label="impact, $m>0$"),
+          Line2D([], [], color="k", marker="o", ms=3, mfc="none", ls="--", label="miss, $m<0$")]
+handles, _ = axes[0].get_legend_handles_labels()
+axes[0].legend(handles=handles + branch, frameon=False, fontsize=8, loc="upper left",
+               ncol=2, columnspacing=1.0, handlelength=1.8)
+axes[0].set_ylim(top=4e3)                           # headroom so the legend clears the spike
 taps = np.arange(1, 6)
 axes[1].plot(taps, tw["graze_E0.0_tapd1.0"]["alpha_max"], "o-", label="two walls, 1.0 s")
 axes[1].plot(taps, tw["graze_E0.0_tapd4.0"]["alpha_max"], "s-", label="two walls, 4.0 s")
