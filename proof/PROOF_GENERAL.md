@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day; the corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -25,7 +25,7 @@ of the flow): Curved.Setting.event_bound (both runs impact), event_bound_one (on
 dynamics and gap derivatives on a region, curvature of the gap in [a_L, a_U] along the runs, runs stay in the region.
 Instance: a point bouncing off a round obstacle (Curved.Obstacle.setting). Lean (CurvedB, Dec 19): with the gap g
 L_g-Lipschitz on the region the apex heights differ by at most L_g delta', so |sqrt H1 - sqrt H2| <= 2 G(m, L_g delta')
-and both bounds hold in the form of (B) (Curved.Setting.event_bound_B, event_bound_one_B); the round obstacle has
+and both curved event bounds hold with that $G$ term in place of the square-root gap (Curved.Setting.event_bound_B, event_bound_one_B). Composing those bounds into the abstract recursion is a separate modelling step. The round obstacle has
 L_g = 2Q (Curved.Obstacle.setting_g_lip). In a sampled-data loop these bounds supply (B) only when no sampling
 instant of a loop that reads velocity falls between the two runs' impacts (sampling straddle, see PROOF_1D.md).]
 Near a non-degenerate grazing of constraint i, the step map satisfies, to leading order,
@@ -49,7 +49,7 @@ gamma sqrt(H_1+) + beta H_1+, with gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2,
 (FlatWall.wall2_after_wall1). Orthogonal normals give gamma = beta = 0, and the velocity terms add
 with separate apex deviations. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0) the wall-2 square
 root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt).
-That is Proposition 3b inside one step. Non-positive coupling alone does not prove the summed bound
+That calculation is separate from Proposition 3b. Non-positive coupling alone does not prove the summed bound
 either: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are
 O(D). The claim that non-positive coupling suffices appeared in version 1.0.0, posted on December 19,
 2026 and withdrawn the same day, and it is false.] Theorems 1 and 2 then hold, under the summed-bound
@@ -66,10 +66,13 @@ expert closed loop off impacts, including phases of persistent contact, with rat
        (AC) of PROOF_1D.md), then at a fixed spacing tau satisfying rho^(tau-1)(rhobar + K kappa) <= 1/2, E delta_t <= C eps for
        all t, and the expected imitation gap of a Lipschitz cost is O(T eps): the smooth-case rate survives
        impacts on average.
-  (3G) close events lose a factor 2 in the Holder exponent per event only when the coupling is aligned: the
-       impulse w_i at one event raises the margin of a later event (grad h_k . (propagated w_i) > 0). The one-step sign statement is Lean; the multi-event consequence when every such coupling is <= 0 is a hand argument (PROOF_1D.md, Prop. 3b). Geometrically, an impulse along
-       a normal pushes away from the same constraint (non-aligned under damped control in the 1D test) and toward
-       an opposing one (aligned: channels, clearances, two fingers). Checked in 1D simulation only.
+  (3G) in the abstract recursion, close events can lose a factor 2 in the Holder exponent per event.
+       Proposition 3b is only a one-step algebraic statement about the learner's own margin. It does
+       not compare the learner's kick with the expert's, so a non-positive coupling alone does not
+       rule out a larger deviation when the expert takes the larger kick. No multi-event consequence
+       is claimed from the sign alone. Geometrically, an impulse along a normal pushes away from the
+       same constraint and toward an opposing one. The 1D simulations test exact expert grazes with
+       learner overshoots.
 Proof: identical to the 1D proofs, with the local bound above in place of Lemma 1.
 The recursion arguments are dimension-free and are the ones checked in Lean. Given the n-D event bound as a
 hypothesis, Lean checks 1G with K summed over constraints (theorem1_multi) and 2G with several contacts and a corner
@@ -134,11 +137,11 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Compliant contact (an engine's model, not a rigid wall). Let a = acceleration away from the wall at the free apex,
   k = contact stiffness per unit mass, h = how far the free apex would pass the wall.
   Drake (Hunt-Crossley point contact): D ~ c k h^(3/2) for h << a/k (c = 0.022 in the test tap; mechanism: impulse
-  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), D ~ sqrt(h) for h >> a/k.
+  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to about 0.71 to 0.74 at the largest margins. Those ranges are not claimed at k = 1e6 or 1e4.
   MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
   D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's. So MuJoCo ~ Drake shifted by a/k.
-  Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is intermediate rather than removed, and at the largest margins tried the local slope rises to about 0.71 to 0.74.
+  Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
   from the solver stopping early (largest D/eps 560 at eps 1e-6 over 40 windows, with mean 55.4 and median 0.046; 0.04 with tight settings in the floor-check window). With tight
@@ -153,8 +156,10 @@ MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1
 tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were discontinuous here; sim8/RESULTS.md item 2).
 Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 - Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5..1e-2; each flip moves the peg by about
-  0.78, so the worst case is O(1) (exponent 0) for eps >= 1e-4. The flip zone is about linear in eps per boundary, so
-  the flips add an O(eps) term to the mean, as for any bounded jump across a boundary crossed with bounded density.
+  0.78, so the worst case is O(1) (exponent 0) for eps >= 1e-4. The flip percentages grow
+  sublinearly, by factors of about 8.0, 3.2 and 3.5 per decade of eps. Their mean contribution
+  therefore scales roughly like eps^0.65 over the measured range, which is worse than linear. No
+  O(eps) mean contribution is claimed from these runs.
 - Rattling: about 2% of inserted starts bounce between the walls about 20 times after a near-jam; the linear gain grows about 3x per
   bounce, to 1e8..1e11, so the deviation saturates at the clearance scale for eps above about 1e-13. The mean is
   therefore linear only for eps below about 1e-13. This is allowed by Theorem 2G (its constant grows with the number of

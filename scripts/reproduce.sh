@@ -61,7 +61,17 @@ python3 experiments.py e3 > e3.out & p3=$!
 python3 margin_map.py > margin_map.out & p4=$!
 wait $p1; wait $p2; wait $p3; wait $p4
 for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
-rm -f friction_map.json; python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"
+# Compare the listed logs as text, removing only printed run times.
+same_log() {
+  local a b
+  a="$(mktemp)"; b="$(mktemp)"
+  sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/' "$1" > "$a"
+  sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/' "$2" > "$b"
+  if diff -q "$a" "$b" > /dev/null; then echo "SAME  $2"; rm -f "$a" "$b";
+  else echo "DIFF  $2"; diff "$a" "$b" | head -20; rm -f "$a" "$b"; exit 1; fi
+}
+for f in e1 e2 e3 margin_map; do same_log $f.out "$ROOT/sim2/$f.log"; done
+rm -f friction_map.json; python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"; same_log fm.out "$ROOT/sim2/friction_map.log"
 python3 lemma1_check.py
 echo "== sim2 close contacts and the margin-map band diagnosis (~3 min)"
 for f in close_coupling close_coupling_underdamped coupling_crosscheck close_contacts close_contacts_underdamped two_walls diag_band; do
@@ -78,6 +88,8 @@ python3 peg2d_close.py > close.out & p2=$!
 wait $p1; wait $p2
 same peg2d_coupling.json "$ROOT/sim3/peg2d_coupling.json"
 same peg2d_close.json "$ROOT/sim3/peg2d_close.json"
+same_log coupling.out "$ROOT/sim3/peg2d_coupling.log"
+same_log close.out "$ROOT/sim3/peg2d_close.log"
 echo "== sim4 (rigid peg, friction) self-tests, ~70 s"
 cd "$SCR/sim4"
 python3 rigidpeg_selftest.py | diff - "$ROOT/sim4/rigidpeg_selftest.log" && echo "sim4/rigidpeg_selftest.log reproduced"

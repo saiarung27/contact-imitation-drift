@@ -1,6 +1,6 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day; the corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
@@ -159,26 +159,30 @@ whatever the number of events. That bound is not domination by the largest actua
 (e2, 4 taps): worst case of Dx/eps for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0; two taps already 11.3), 14.9 vs 17.2 (E = 0.5); final-state
 deviation identical for every number of taps.
 
-Close events. When the spacing is below about log(1/eps) / (2 log(1/rho)) steps, the recursion D_{j+1} ~
-r K sqrt(D_j) applies with r not small enough to restore the eps floor. Starting from D_1 = eps, after n such
-events D ~ (rK)^(2 - 2^(1-n)) eps^(2^-n): the Holder exponent halves at every event, until the level D* of
-Proposition 1b is reached. Back-to-back grazes (tau = 1) are the extreme case. In the abstract model this is
-attained (choose each margin within D_j of zero). Whether a physical task produces such sequences depends on the sign
-of the coupling between an impact and the next margin (Proposition 3b): it does for opposite walls, not for
-repeated taps on one wall under overdamped control. This gives a precise
-quantitative reason why dense, light contact is hard for imitation, beyond "contact is non-smooth".
+Close events. When the spacing is below about log(1/eps) / (2 log(1/rho)) steps, the recursion
+D_{j+1} ~ r K sqrt(D_j) applies with r not small enough to restore the eps floor. Starting from
+D_1 = eps, after n such events D ~ (rK)^(2 - 2^(1-n)) eps^(2^-n), so the Holder exponent halves at
+every event until the level D* of Proposition 1b is reached. Back-to-back grazes (tau = 1) are the
+extreme case. In the abstract model this is attained by choosing each margin within D_j of zero.
+Whether a physical task produces such sequences is a separate modelling question. The one-step sign
+statement below does not settle it, because it does not compare the learner's kick with the expert's.
 
-Proposition 3b (when close events cannot chain: the sign of the coupling; added Dec 18 after the physical test).
-Write the learner's margin at the next event as h^_{j+1} = m_{j+1} + l_{j+1} + gamma_j sqrt(h^_j+) + O(D_j), where
-l_{j+1} is the part carried linearly from the ordinary (non-impact) deviation and gamma_j sqrt(h^_j+) is the part
-carried from the impact impulse at event j. If gamma_j <= 0 (the impulse moves the next margin to the miss side),
-then sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + O(D_j))+), so the square-root jump at event j never enters the
-next event's square root, and the exponent cannot halve: the worst case stays order sqrt(eps) (with a constant
-that can grow with the number of close events through the linear factors) for any spacing, provided the same
-sign holds for every later event within the memory of the closed loop. If gamma_j > 0 (the impulse throws the
-learner toward the next contact), the halving of Proposition 3 happens. In 1D: repeated contacts with the same
-wall under an overdamped controller give gamma < 0 (an overshoot bounces the learner back, so it misses the next
-tap); contacts on opposite walls (a mass rattling in a channel, a peg with clearance) give gamma > 0.
+Proposition 3b (one-step sign statement; added Dec 18 after the physical test). Write the learner's
+margin at the next event as h^_{j+1} = m_{j+1} + l_{j+1} + gamma_j sqrt(h^_j+) + O(D_j), where
+l_{j+1} is the part carried linearly from the ordinary deviation and gamma_j sqrt(h^_j+) is the part
+carried from the learner's impact impulse at event j. If gamma_j <= 0, then
+sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + O(D_j))+). That is an algebraic comparison between two
+expressions for the learner's margin. It is not a comparison with the expert. If s_L and s_E are the
+learner's and expert's square-root kicks, the deviation is governed by gamma_j (s_L - s_E), not by
+the sign of gamma_j alone. With gamma_j = -1, an expert margin of order sqrt(eps) and a learner
+margin tuned to zero, the expert takes a kick of order eps^(1/4) and the learner takes none. The
+deviation is then of order eps^(1/4), although the coupling is negative. No claim follows that
+non-positive coupling throughout keeps the worst case at order sqrt(eps). That would require control
+of the expert's kick against the learner's at every event, with remainder and spacing control. If
+gamma_j > 0 and the learner's next event is an exact graze, the learner's next square root has the
+fourth-root form in the Lean statement. In the tested 1D setups, repeated contacts with the same wall
+under an overdamped controller give gamma < 0, while contacts on opposite walls give gamma > 0.
+Those tests use exact expert grazes and learner overshoots, so they do not test the expert-kick case.
 Physical test (sim2/close_contacts.py, close_coupling.py, two_walls.py; exact event simulator; 5 taps tuned so
 the expert grazes exactly; Gaussian action noise; exponent of the max over 300 seeds fitted over eps = 1e-4..1e-8):
 - One wall, overdamped control: measured gamma/deviation = -0.23 (0.5 s spacing) and -0.03 (1.0 s), exactly
@@ -191,8 +195,7 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
   every spacing, both walls; mean deviation / eps between 0.3 and 1.2 (2.6 at most at eps = 1e-4, 0.5 s, E = 0.5).
 - Prior work (quick check, Dec 18): how the square-root term propagates through later iterates of an impact map
   is studied in dynamics; Simpson & Ghosh (arXiv 2602.22797, Feb 2026) treat resonant cases where it vanishes in
-  some iterate. That is related and gets credit. No learning or imitation result using a sign condition on this
-  coupling turned up (two web searches; no Google Scholar).
+  some iterate. That is related and gets credit. No learning or imitation result using this one-step sign statement turned up (two web searches; no Google Scholar).
 - Not settled: a single wall under a lightly damped (ringing) controller. One deterministic coupling measurement
   gave gamma > 0, but tuning exact grazes failed for later taps and a noisy two-tap check showed no chaining, so
   the sign there is unresolved. Ringing makes "the next contact" ill-defined in this tap model.
@@ -204,7 +207,7 @@ C_k eps with C_k = sum_{i<k} lambda_ol^i (lambda_ol the open-loop growth factor 
 jump is K sqrt(C_k eps) and the expected jump K kappa C_k eps. Restarting the chunk after an impact cannot
 change the jump itself, because the jump is set by D_j, which is fixed before the impact; it only shortens
 open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
-4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation/eps unchanged by restarting (112.5 both, so the deviation is about 1.12e-3 at eps 1e-5).
+4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation divided by eps is unchanged by restarting, at 112.5 in both cases, so that velocity deviation is about 1.12e-3 at eps 1e-5.
 
 ## 8. Known gaps and open points
 

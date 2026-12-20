@@ -51,6 +51,8 @@ step of an impact in either run. All numbers below are D/eps.
   O(eps^-1/2) adds only O(eps^1.5)); worst case is O(sqrt(eps)) and is not O(eps).
 
 ## 2. Number of grazing touches (e2: 4 taps, N_g inside the grazing window, eps=1e-5)
+
+> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e2 values are in the correction note at the top of this file: mean Dx/eps for one to four taps is 2.00, 2.98, 3.64 and 4.10 at E=0, and worst Dx/eps rises from 9.8 to 11.3, with two taps already at 11.3.
 - Mean Dx/eps (E=0, k=1) for N_g=0..4: 0.47, 1.99, 3.14, 4.02, 4.69; max 0.84, 11.1, 13.1, 13.1, 13.1.
   E=0.5: mean 0.47, 2.85, 4.65, 6.03, 7.06; max 0.84, 16.8, 20.1, 20.1, 20.1.
 - Final-state deviation is identical for every N_g (mean 0.13, max 0.59 at k=1): each jump decays before the next tap.
@@ -59,6 +61,8 @@ step of an impact in either run. All numbers below are D/eps.
   per-event compounding conjecture is rejected for dynamics that are stable between contacts.
 
 ## 3. Chunking and restarting chunks at contact (e3, eps=1e-5)
+
+> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e3 values are in the correction note at the top of this file: mean Dx/eps is 2.01 for k=1, 4.30 for fixed k=10 and 3.32 for restarted k=10, and the worst velocity deviation divided by eps is 112.5 with or without restarting.
 - Inside the grazing window, chunks hurt: mean Dx/eps 1.94 (k=1) vs 4.38 (k=10 fixed); max dv 33 vs 131.
 - Restarting the chunk right after an impact lowers the mean and p90 by about 20-25% (k=10: mean 4.38 -> 3.45,
   p90 11.6 -> 8.6) but leaves p99 and max velocity deviation unchanged, because the damage is done in the

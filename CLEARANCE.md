@@ -1,6 +1,6 @@
 # Prior-work clearance ledger
 
-Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). Checks 1-10 are dated 2026-12-18 (UTC); Check 11 is the 2026-12-19 rerun of Google Scholar, arXiv and the web. Semantic Scholar and OpenAlex were checked on 2026-12-18 and were not rerun on 2026-12-19. Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. The original working search notes were removed from the public repository during version 1.0.1 preparation because they contained unrelated candidate rankings; removal does not retract copies already posted or cloned. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day, and its DOI now resolves to a tombstone.
+Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). Checks 1-10 are dated 2026-12-18 (UTC); Check 11 is the 2026-12-19 rerun of Google Scholar, arXiv and the web. Semantic Scholar and OpenAlex were checked on 2026-12-18 and were not rerun on 2026-12-19. Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. The original working search notes were removed from the public repository during version 1.0.1 preparation because they contained unrelated candidate rankings; removal does not retract copies already posted or cloned. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published.
 
 Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (search incomplete), KILL (solved or crowded).
 
@@ -40,7 +40,7 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 **Verdict: CLEAN for the narrowed claim** (compounding-error theorem for imitation and chunking under impact dynamics). Unchecked: Semantic Scholar citer sweep of 2301.11187 (API blocked from shell); Google Scholar; arXiv 2611.19679 (collision-time feedback regularity; fetch rate-limited).
 
-## Check 4: sign condition for chaining of close contacts (Proposition 3b)
+## Check 4: one-step sign statement for close contacts (Proposition 3b)
 
 | Date | Query or source | Result |
 |---|---|---|

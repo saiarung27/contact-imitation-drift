@@ -16,7 +16,7 @@ the incoming deviation. This file closes that step for curved walls.
 * `Setting.apex_sqrt_compare`: hence, with the second run's apex height as the margin `m`,
   `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')` (`lemma2`).
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
-  square-root gap replaced by `2 G(m, L_g δ')`, which is the form of (B).
+  square-root gap replaced by `2 G(m, L_g δ')`, which gives the $G(m, L_g δ')$ term used in the manuscript. Composing it into the abstract recursion for a given system is a separate modelling step.
 
 The Lipschitz bound on `g` is a hypothesis of these theorems, not a field of `Setting`; the round
 obstacle satisfies it (`Obstacle.setting_g_lip`).
@@ -97,7 +97,7 @@ theorem apex_height_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
   rw [abs_le] at l₁ l₂ ⊢
   constructor <;> linarith [l₁.1, l₁.2, l₂.1, l₂.2]
 
-/-- **The square-root gap in the form of (B).** With the second run's apex height as the margin
+/-- **The square-root gap as a $G$ term.** With the second run's apex height as the margin
 `m = H₂`: `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')`. -/
 theorem apex_sqrt_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
     (hLg : ∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) (haL : 0 ≤ aL)
@@ -141,7 +141,7 @@ theorem stepX_mono {Er M aL aU W δ a b X Y H₂ : ℝ} (hEr : 0 ≤ Er) (hM : 0
   unfold stepX timeX speedX
   gcongr
 
-/-- **Curved-wall event bound in the form of (B), both runs impact.** As `event_bound`, with the
+/-- **Curved-wall event bound with a $G$ term, both runs impact.** As `event_bound`, with the
 square-root gap replaced by `2 G(m, L_g δ')`, where `m = H₂` is the second run's apex height. -/
 theorem event_bound_B {Er aL aU M W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hM : 0 ≤ M)
     (hδ : 0 ≤ δ) (hLg0 : 0 ≤ Lg)
@@ -170,7 +170,7 @@ theorem event_bound_B {Er aL aU M W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 <
   exact h.trans (S.stepX_mono hEr hM haL haU (hu₁.1.trans hu₁.2)
     (S.apex_sqrt_compare hLg0 hLg haL.le hz₁ hz₂ hL₁ hU₁ hL₂ hU₂ h0 hs₁ hs₂ ha₁ ha₂))
 
-/-- **Curved-wall event bound in the form of (B), only run 1 impacts.** As `event_bound_one`, with
+/-- **Curved-wall event bound with a $G$ term, only run 1 impacts.** As `event_bound_one`, with
 run 2's apex height `m = H₂ = g(z₂(s₂)) ≤ 0` read at its apex, and the square-root gap replaced by
 `2 G(m, L_g δ')`. -/
 theorem event_bound_one_B {Er aL aU W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hδ : 0 ≤ δ)

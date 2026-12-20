@@ -489,16 +489,19 @@ theorem prop1b_not_vanishing {τ : ℕ} (hτ : 1 ≤ τ) {ρ b ρbar K : ℝ} (h
 /-! ### Proposition 3b: the sign of the impact-to-next-margin coupling -/
 
 /-- **Proposition 3b, non-positive coupling.** Write the learner's next margin as
-`m + l + γ √(h_j⁺) + r` (`l`: linear carry-over, `r`: remainder). If `γ ≤ 0` the square-root
-term of event `j` never enters the next event's square root. -/
+`m + l + γ √(h_j⁺) + r` (`l`: linear carry-over, `r`: remainder). If `γ ≤ 0`, this algebraic
+comparison removes the learner's square-root term from that margin. It does not compare the
+learner's kick with the expert's, so it does not by itself rule out a larger deviation when the
+expert takes the larger kick. -/
 theorem prop3b_nonpos {m l r γ hj : ℝ} (hγ : γ ≤ 0) :
     √(max (m + l + γ * √(max hj 0) + r) 0) ≤ √(max (m + l + r) 0) := by
   apply Real.sqrt_le_sqrt
   apply max_le_max _ le_rfl
   nlinarith [Real.sqrt_nonneg (max hj 0)]
 
-/-- **Proposition 3b, positive coupling.** If `γ > 0` and the next event is an exact graze
-(`m + l + r = 0`), the next square root is `√γ · (h_j⁺)^(1/4)`: the exponent halves. -/
+/-- **Proposition 3b, positive coupling.** If `γ > 0` and the learner's next event is an exact
+graze (`m + l + r = 0`), the learner's next square root is `√γ · (h_j⁺)^(1/4)`. This is a
+one-step algebraic statement, not a multi-event chaining theorem. -/
 theorem prop3b_pos {m l r γ hj : ℝ} (hγ : 0 < γ) (hgraze : m + l + r = 0) :
     √(max (m + l + γ * √(max hj 0) + r) 0) = √γ * (max hj 0) ^ (1 / 4 : ℝ) := by
   have hh : 0 ≤ max hj 0 := le_max_right _ _

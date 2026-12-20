@@ -37,7 +37,7 @@ no project axioms).
 | Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
 | Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
-| Curved walls in the form of (B): apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
+| Curved walls with a G term: apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
 | A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
 -/
 

@@ -67,15 +67,18 @@ the fixed spacing also satisfies the contraction threshold
 $\rho^{\tau-1}(\rhob+K\kappa)\le 1/2$ and each contact's margin has a bounded
 density given the incoming deviation, so the smooth-case imitation-gap rate
 survives impacts on average under those conditions. Close contacts can chain,
-halving the H\"older exponent per event in the abstract recursion, and the
-one-step sign condition says when one impact's square-root term can enter the
-next margin. Corners and sampling straddles give an order-one worst case; the
+halving the H\"older exponent per event in the abstract recursion. A one-step
+algebraic sign statement describes how a learner's own impact term enters its
+next margin. It does not by itself rule out chaining when the expert takes the
+larger kick, because the deviation depends on the difference between the two
+runs' kicks. Corners and sampling straddles give an order-one worst case; the
 average stays linear when their timing has a bounded density and the analogous
 spacing threshold holds. Several contacts are covered when the summed event
 bound is assumed. For two orthogonal walls in one step, Lean proves that the
 velocity terms add, with a separate apex deviation for each wall; it does not
-compose those terms into the summed state bound. Positive same-step coupling
-is an exception, with an $H^{1/4}$ term. The several-contact average also
+compose those terms into the summed state bound. The summed bound is also not
+proved for general non-positive same-step coupling. With positive coupling it
+fails, because the wall term can be of order $H^{1/4}$. The several-contact average also
 needs anti-concentration for each margin, a density for each corner gap,
 event spacing, and the threshold $\rho^{\tau-1}L\le1/2$ with the corner
 terms included in $L$. For curved walls
@@ -86,8 +89,8 @@ robot remains a modelling step.
 The theorems on the abstract deviation recursion, the flat-wall event map, the
 curved-wall event bounds and the corner results are checked in Lean~4 with
 mathlib (432 declarations replayed in the kernel, standard axioms only); the
-chunking constant, the multi-event consequence of the sign condition and the
-sampling-straddle reduction are hand arguments. Simulations in exact-event
+chunking constant and the sampling-straddle reduction are hand arguments. No
+multi-event consequence of the one-step sign statement is claimed. Simulations in exact-event
 models, MuJoCo, Drake, robosuite and a jamming slot agree with the theory where
 it applies and expose effects it does not bound, including unexplained
 robosuite jumps and rattling in the slot. Simulation only; no real robot was
@@ -157,15 +160,17 @@ deviation is at most $C\eps$, with $C$ independent of $\eps$, the horizon and
 the number of events; the expected imitation gap is $O(T\eps)$
 (Corollary~\ref{cor:gap}). Fixed spacing alone is not enough: the threshold is
 part of the result.
-\item \textbf{No compounding across separated events, and a sign condition for chaining}
+\item \textbf{No compounding across separated events, and a one-step sign statement}
 (Propositions~\ref{prop:halving} and~\ref{prop:3b}). Events separated enough
 to satisfy the worst-case spacing condition do not compound beyond the uniform
 post-event bound $J_1$ of Theorem~\ref{thm:worst}. That is a uniform bound,
 not domination by the largest actual jump. Back-to-back grazes in the abstract recursion halve the
-H\"older exponent per event, and one impact's square-root term can enter the
-next contact's square root only if the coupling from that impact to the next
-margin is positive. That sign statement is one step; its consequence over a
-sequence of events is a hand argument.
+H\"older exponent per event. Proposition~\ref{prop:3b} is a one-step algebraic
+statement about the learner's own next margin. A non-positive coupling removes
+the learner's square-root term from that margin, but it does not compare the
+learner's kick with the expert's. If the expert takes the larger kick, their
+difference can still be much larger than $\sqrt\eps$. No multi-event
+no-chaining consequence is claimed from the sign alone.
 \item \textbf{Several contacts, corners, sampling straddles, curved walls}
 (Section~\ref{sec:general}). The worst- and average-case theorems extend to
 several frictionless contacts when the summed event bound is assumed. The
@@ -188,7 +193,7 @@ the abstract recursion for an arbitrary robot.
 marked \status{Lean} below is proved in Lean~4 under the hypotheses in its
 formal statement, including the positivity and window conditions stated in
 the text; Section~\ref{sec:lean} lists what is not checked (the chunking
-constant, the multi-event consequence of the sign condition, and the reduction
+constant and the reduction
 of a sampling straddle to the corner term). The formalization and later
 review found three wrong constants and one wrong claim. The wrong claim
 appeared in version 1.0.0, which was posted on December 19, 2026 and
@@ -393,7 +398,7 @@ previous one, so the H\"older exponent in $\eps$ halves per event: $1/2,1/4,1/8,
 is attained by the trajectory of Proposition~\ref{prop:1b}. A direct iteration of the abstract
 recursion gives the exponents 0.25, 0.125, 0.0625 and 0.031 (\file{proof/recursion_check.py}).
 
-\begin{proposition}[Sign condition for chaining]\label{prop:3b}
+\begin{proposition}[One-step sign statement]\label{prop:3b}
 \status{Lean, one-step statement, \lean{prop3b_nonpos}, \lean{prop3b_pos}.} Write the learner's next
 margin as $m+l+\gamma\sqrt{h_j^+}+r$, where $l$ is the linear carry-over of the deviation, $\gamma$ the
 coupling from the impact of event $j$ (overshoot $h_j$) to the next margin, and $r$ a remainder. If
@@ -401,13 +406,28 @@ $\gamma\le0$,
 \[
 \sqrt{\bigl(m+l+\gamma\sqrt{h_j^+}+r\bigr)^+}\;\le\;\sqrt{(m+l+r)^+},
 \]
-so the square-root term of event $j$ never enters the next square root. If $\gamma>0$ and the next event
-is an exact graze ($m+l+r=0$), the next square root equals $\sqrt\gamma\,(h_j^+)^{1/4}$.
+so the learner's square-root term from event $j$ does not enter the learner's next square root in this algebraic comparison. If $\gamma>0$ and the learner's next event
+is an exact graze ($m+l+r=0$), the learner's next square root equals $\sqrt\gamma\,(h_j^+)^{1/4}$.
 \end{proposition}
 
-The one-step statement says the square-root term enters the next margin only through a positive coupling. Extending that to a sequence requires the same sign and remainder control at every event, with margins and spacing controlled throughout; that multi-event consequence, that with $\gamma\le0$ throughout the worst case stays $O(\sqrt\eps)$, is a hand argument \status{hand}, not a Lean theorem. The same sign controls two walls in one step
-(Section~\ref{sec:general}), and the propagation of a square-root term through later impact iterates of
-a deterministic map is studied, on the dynamics side, in \cite{simpson2026resonant,ghosh2025vivid}.
+This proposition compares two expressions for the learner's next margin. It
+does not compare the learner with the expert. That distinction matters. Write
+$s_L$ and $s_E$ for the square-root kicks of the learner and the expert. The
+deviation after the event is governed by a term of the form
+$\gamma(s_L-s_E)$, not by the sign of $\gamma$ alone. For example, take
+$\gamma=-1$, an expert margin of order $\sqrt\eps$ and a learner margin tuned
+to zero. The expert then takes a kick of order $\eps^{1/4}$ while the learner
+takes none, so the deviation is of order $\eps^{1/4}$ even though the coupling
+is negative. The simulations below use exact expert grazes and learner
+overshoots, so they test the case in which the learner takes the kick. They do
+not test the expert-kick case. For that reason no claim is made that
+$\gamma\le0$ throughout keeps the worst case at $O(\sqrt\eps)$. Such a claim
+would need an added hypothesis controlling the expert's kick against the
+learner's at every event, together with remainder and spacing control. The
+two-wall calculation in Section~\ref{sec:general} is separate, and the
+propagation of a square-root term through later impact iterates of a
+deterministic map is studied, on the dynamics side, in
+\cite{simpson2026resonant,ghosh2025vivid}.
 
 \section{Average case}\label{sec:avg}
 
@@ -462,8 +482,8 @@ If each event step is assumed to satisfy
 $\delta_{t+1}\le\rhob D_t+\sum_iK_iG(m_{t,i},D_t)$ with $K_i\ge0$, then
 Theorem~\ref{thm:worst} holds with $K=\sum_iK_i$. The summed bound is a
 hypothesis of that theorem. It is not a general physical fact about several
-contacts in one step; the same-step two-wall case below shows where it is
-proved and where it fails.
+contacts in one step. The same-step two-wall calculation below does not prove
+it, even for orthogonal walls, and the bound fails with positive coupling.
 
 \paragraph{Corners and the average case.} \status{Lean, \lean{theorem2_multi},
 \lean{measure_abs_le_le}, \lean{lintegral_cornerJump_le}.} At a corner, two
@@ -601,7 +621,10 @@ was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3
 \caption{Left: worst deviation over 200 seeds against margin $|m|$
 (\protect\file{sim2/margin_map.json}, $E=0$); filled markers and solid lines are
 impacts ($m>0$), open markers and dashed lines are misses ($m<0$). Near $m=0$ the
-peak of $\max D_x/\eps$ grows like $\eps^{-1/2}$ (equivalently $\max D_x$ grows like $\sqrt\eps$); the spike at $m\approx10^{-3}$, on the impact side
+peak of $\max D_x/\eps$ rises by a factor of 2.5 to 2.9 per decade of
+$\eps$, a measured exponent of about 0.40 to 0.47 for $\max D_x/\eps$ and
+about 0.53 to 0.60 for $\max D_x$, close to but not exactly the square-root
+reading; the spike at $m\approx10^{-3}$, on the impact side
 only, is the sampling straddle.
 Right: worst-case exponent per tap for two opposite walls
 (\protect\file{sim2/two_walls.json}); at 1.0\,s spacing it halves per tap, at
@@ -714,16 +737,19 @@ measurable. Caveat: the tuned expert never tilts, so tilt is excited only by the
 apex would pass the wall by $h$; $a$ is the acceleration away from the wall at the apex and $k$ the contact stiffness per unit mass.
 \textbf{Drake 1.60} (point contact, Hunt--Crossley damping \cite{hunt1975}): the deviation is
 $D=c\,k\,h^{1.5}$ with $c=0.022$ for $h\ll a/k$, the soft-impact normal form of Ma et al.\ \cite{ma2008}.
-At intermediate margins above the crossover the local slope is 0.50 to 0.55.
-At the largest margins tried it rises to about 0.71 to 0.74. The square-root
-reading is therefore an intermediate-margin one, not the large-margin limit
-(\file{sim6/}).
+For the stiff setting $k=10^8$, the local slope at intermediate margins above
+the crossover is 0.50 to 0.55. At the largest margins tried it rises to about
+0.71 to 0.74. Those slope ranges are stiff-contact readings. They are not
+claimed at $k=10^6$ or $k=10^4$, where the saved sweeps do not show the same
+range. The square-root reading is therefore an intermediate-margin one for
+stiff contact, not the large-margin limit (\file{sim6/}).
 \textbf{MuJoCo 4.2.0} \cite{todorov2012mujoco}: below a depth $h^\ast$ the contact force is exactly zero
 and $D=0$, with $h^\ast/(a/k)=0.9992$ at $k=10^8$, because MuJoCo's constraint force vanishes whenever the
 free acceleration already exceeds its reference acceleration. Just above $h^\ast$,
-$D\approx2\times10^{6}(h-h^\ast)^{1.5}$ at $k=10^8$. At intermediate margins
-the same square-root range appears, and the local slope again rises toward
-about 0.71 to 0.74 at the largest margins (\file{sim5/}).
+$D\approx2\times10^{6}(h-h^\ast)^{1.5}$ at $k=10^8$. In that stiff setting,
+an intermediate square-root range appears at intermediate margins, and the
+local slope again rises toward about 0.71 to 0.74 at the largest margins
+(\file{sim5/}).
 
 Compliant contact therefore caps the square-root effect rather than removing
 it. The velocity jump at a graze is of order $\sqrt{a h}$. Propagated over a
@@ -780,9 +806,12 @@ points by the full peg thickness) was found and removed by using corner spheres.
 one-step perturbation before contact: jam-or-insert flips are absent for $\eps\le10^{-6}$ and occur in
 0.4\%, 3.2\%, 10\% and 35\% of starts at $\eps=10^{-5},10^{-4},10^{-3},10^{-2}$; each flip changes the depth
 by about 0.78, so the worst case does not shrink with $\eps$ (exponent 0).
-The flip percentages themselves grow faster than linearly over this range
-(roughly eightfold, then threefold, then three-and-a-half-fold per decade);
-the median stays linear (slope 1.1). About 2\% of inserted starts, not 2\% of
+The flip percentages grow sublinearly over this range. They rise by factors
+of about 8.0, 3.2 and 3.5 per decade of $\eps$, all below the factor of 10
+that linear growth would give, for an exponent near 0.65. Because each flip
+moves the peg by about 0.78, the mean contribution is still worse than
+linear: it scales roughly like $\eps^{0.65}$ over the measured range rather
+than $\eps$. The median stays linear (slope 1.1). About 2\% of inserted starts, not 2\% of
 all starts, rattle between the
 walls about 20 times, the sensitivity growing about $3\times$ per bounce to $10^8$--$10^{11}$, so their
 deviation reaches the clearance scale for any $\eps$ above about $10^{-13}$. The interleaved jam and insert
@@ -812,7 +841,7 @@ Several contacts and corners (average) & \lean{theorem1_multi}, \lean{theorem2_m
 Flat walls, two walls, corner jump & \lean{FlatWall.event_bound_v}, \lean{FlatWall.event_bound_q}, \lean{FlatWall.wall2_after_wall1}, \lean{FlatWall.wall2_not_sqrt}, \lean{FlatWall.corner_jump_le}, \lean{FlatWall.newton_comm}\\
 Proposition~\ref{prop:corner} & \lean{Corner.corner_O1} (\file{Corner.lean})\\
 Curved walls & \lean{Curved.ApexRun.impact_speed_compare}, \lean{Curved.Gap.impact_compare}, \lean{Curved.Setting.event_bound}, \lean{Curved.Setting.event_bound_one}, \lean{Curved.Obstacle.setting}\\
-Curved walls, form of (B) & \lean{Curved.Setting.apex_height_compare}, \lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}, \lean{Curved.Obstacle.setting_g_lip} (\file{CurvedB.lean})\\
+Curved walls, $G$ term & \lean{Curved.Setting.apex_height_compare}, \lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}, \lean{Curved.Obstacle.setting_g_lip} (\file{CurvedB.lean})\\
 \bottomrule
 \end{tabular}
 \caption{Results and their Lean statements.}\label{tab:lean}
@@ -825,7 +854,7 @@ constant acceleration near the apex; the general smooth case is the cited discon
 \cite{dibernardo2008}, except where the curved-wall results apply, under their stated conditions. The
 several-contact and corner theorems take the summed event bound as a hypothesis; its ingredients are
 proved separately in the flat-wall model. Not machine-checked: the chunking constant
-(Section~\ref{sec:chunks}); the multi-event consequence of Proposition~\ref{prop:3b}; the reduction of a
+(Section~\ref{sec:chunks}); any multi-event consequence of Proposition~\ref{prop:3b}, which is not claimed; the reduction of a
 sampling straddle to the corner term (Section~\ref{sec:general}); whether a physical
 task produces the adversarial margins of Proposition~\ref{prop:1b} (simulated only); anything about
 friction; and assumption (AC) on real data.
@@ -891,7 +920,7 @@ regular grazing bifurcation gives responses of order the square root of the nois
 impact iterates and periodic orbits, and Goodman and Simpson \cite{goodman2026zero} study grazing
 bifurcations of linear impact oscillators in the zero-damping limit. The $h^{3/2}$ law for soft impacts
 is the normal form of Ma et al.\ \cite{ma2008}. We use these results; our contribution is their
-consequence for the imitation gap, in the worst case and on average, and the sign condition for chaining
+consequence for the imitation gap, in the worst case and on average, and the one-step sign statement
 in that setting.
 
 \paragraph{Tracking control through impacts.} Comparing two trajectories of a system with impacts at
@@ -920,7 +949,7 @@ policy never succeeded.
 data. It can fail when the policy's error correlates with the contact geometry.
 \item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs only. Jamming in a
 rigid Coulomb model (non-unique) is not treated.
-\item The chunking constant, the multi-event consequence of the sign condition and the sampling-straddle reduction are hand arguments.
+\item The chunking constant and the sampling-straddle reduction are hand arguments. No multi-event consequence of the one-step sign statement is claimed.
 \item In sampled-data control the square-root worst case holds only away from sampling straddles; the
 reduction of a straddle to the corner term is a hand argument, shown in simulation only in the 1D model.
 \item Not covered: Zeno chatter on a bouncy pressed contact (margins pile up at zero and (AC) fails),

@@ -16,8 +16,9 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
 4. Drift (drift8.py, 1000 starts, one-step action perturbation of size eps before contact, eps 1e-10 to 1e-2):
    - Outcome flips (jam vs insert): 0 of 1000 for eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5, 1e-4, 1e-3, 1e-2.
      Each flip changes the depth by about 0.78 (the whole insertion), so the worst-case deviation is 0.78 for every eps
-     from 1e-4 up: exponent 0. The flip percentages grow faster than linearly over the measured range; the flip zone width grows about linearly with eps (about 0.5 x eps per band edge) until it
-     reaches the band width.
+     from 1e-4 up: exponent 0. The flip percentages grow sublinearly over the measured range, by
+     factors of about 8.0, 3.2 and 3.5 per decade of eps, below the factor of 10 for linear growth.
+     Their mean contribution still scales roughly like eps^0.65, so it is worse than linear.
    - Median deviation is linear (slope 1.1, D/eps about 0.13).
    - Rattling: about 2% of inserted starts (those just past a jam band edge) leave the mouth tilted about 3.7 degrees
      and bounce between the slot walls about 20 times. The gain grows about 3x per bounce, reaching 1e8 to 1e11 by the
@@ -25,7 +26,7 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
      scale) for any eps above about 1e-13.
    - Slopes over all eps: mean 0.64, median 1.10, max 0.33. Mean D/eps rises from 28 at 1e-2 to 8e4 at 1e-10 because of
      the rattling runs. The mean is linear only below about 1e-13, with a constant near 1e9.
-5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow faster than linearly in eps, so no linear-in-eps probability or mean contribution is claimed from these runs. The new effect is rattling: repeated full impacts multiply the
+5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow sublinearly in eps, with an exponent near 0.65. Because each flip has size about 0.78, the mean contribution is worse than linear, and no linear-in-eps mean contribution is claimed from these runs. The new effect is rattling: repeated full impacts multiply the
    sensitivity exponentially in the number of bounces, which the theory's constants allow but which makes the averaged
    bound useless in practice. No real robot; one geometry, one compliance setting, one friction value that jams.
 
