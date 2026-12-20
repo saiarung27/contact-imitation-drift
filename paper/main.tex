@@ -49,11 +49,13 @@ This text is licensed under CC BY 4.0.}}
 \maketitle
 
 \begin{abstract}
-Behavior cloning compounds error, and recent theory shows that action chunking
-or exploratory data controls the compounding --- for smooth or incrementally
-stable dynamics. Contact breaks those assumptions, and the authors of that
-theory name it as open. We study a learner with per-step action error at most
-$\eps$ on a system that is exponentially stable between rigid impacts. A
+Behavior cloning compounds error, and two recent papers explain how a
+stabilizing low-level controller, or action chunking and exploratory data, keep
+the compounding in check for smooth or incrementally stable dynamics. Contact
+breaks those assumptions: the first paper calls stabilizing contact dynamics an
+outstanding challenge, and the second leaves the role of smoothness open. We study a learner whose per-step action error is at most $\eps$ on the
+states it visits, on a system that is exponentially stable between rigid
+impacts. A
 grazing impact turns an incoming deviation $D$ into one of order $\sqrt D$
 (classical), and the consequences for imitation are these. The worst-case
 deviation is of order $\sqrt\eps$, tight, if impacts are spaced about
@@ -63,9 +65,10 @@ adversarial contact geometry keeps the worst case from vanishing with $\eps$
 at all. The mean deviation, by contrast, stays of order $\eps$ at fixed
 spacing when each contact's margin has a bounded density given the incoming
 deviation, so the smooth-case imitation-gap rate survives impacts on average.
-Close contacts chain --- the H\"older exponent halves per event --- only when
-an impact pushes the learner toward the next contact. Corners and sampling
-straddles give an order-one worst case with a linear average. The results
+Close contacts chain, halving the H\"older exponent per event, only when an
+impact pushes the learner toward the next contact. Corners and sampling
+straddles give an order-one worst case; the average stays linear when their
+timing has a bounded density. The results
 extend to several frictionless contacts and to curved walls with
 state-dependent forces and mass matrices.
 
