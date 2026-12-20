@@ -20,24 +20,32 @@ So the event bound assumed for `theorem2_multi` is
 `δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`,
 while `theorem1_multi` assumes the same bound without the corner sum.
 
-Where the ingredients are proved: for each flat wall under constant acceleration in any dimension,
-`FlatWall.event_bound_v` and `FlatWall.event_bound_q` give velocity and position bounds with
-separate apex deviations and, for position, further terms not bounded by the incoming deviation
-alone; they are ingredients, not the summed bound. That two walls in one step add their velocity
-terms, with separate apex deviations, holds for orthogonal normals under the
-hypotheses of `FlatWall.two_walls_add` (`0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂`,
-`⟪ν₁, ν₂⟫ = 0`); `FlatWall.event_bound_two_orthogonal` is the algebraic bound
-on the resulting velocity expression, has no orthogonality hypothesis of its
-own, and is an ingredient only together with `two_walls_add`. With positive coupling at an exact second graze the
-fourth-root term breaks any square-root bound (`FlatWall.wall2_not_sqrt`); for a fixed positive
-second apex height the term instead tends to its square root. No composition into the summed state
-bound is proved, even for orthogonal normals, and the summed form is false
-for general non-positive coupling (explicit counterexample in the
-manuscript, Section 6). In the theorems below it is a hypothesis; the corner jump bound
-`J_k ≤ 2 ‖v‖` for a given impact sequence is `FlatWall.corner_jump_le`, which does not by itself
-supply the window or jump-size hypotheses. The curved-wall event bounds are
-`Curved.Setting.event_bound` and `event_bound_one`, under their own explicit conditions and with no
-composition into the recursion proved here.
+Where the ingredients are proved: for each flat wall under constant
+acceleration in any dimension, `FlatWall.event_bound_v` and
+`FlatWall.event_bound_q` give velocity and position bounds with separate
+apex deviations and, for position, further terms not bounded by the
+incoming deviation alone; they are ingredients, not the summed bound.
+That two walls in one step add their velocity terms, with separate apex
+deviations, holds for orthogonal normals under the hypotheses of
+`FlatWall.two_walls_add` (`0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂`,
+`⟪ν₁, ν₂⟫ = 0`); `FlatWall.event_bound_two_orthogonal` is the algebraic
+bound on the resulting velocity expression, has no orthogonality
+hypothesis of its own, and is an ingredient only together with
+`two_walls_add`. With positive coupling at an exact second graze the
+fourth-root term breaks any square-root bound
+(`FlatWall.wall2_not_sqrt`); for a fixed positive second apex height the
+term instead tends to its square root. No composition into the summed
+state bound is proved, even for orthogonal normals. The summed form is
+not proved for general non-positive coupling either: the claim that
+non-positive coupling suffices appeared in version 1.0.0, was withdrawn
+with it, and remains unproved, with no counterexample claimed here
+(manuscript, Section 6). In the theorems below the summed bound is a
+hypothesis; the corner jump bound `J_k ≤ 2 ‖v‖` for a given impact
+sequence is `FlatWall.corner_jump_le`, which does not by itself supply
+the window or jump-size hypotheses. The curved-wall event bounds are
+`Curved.Setting.event_bound` and `event_bound_one`, under their own
+explicit conditions and with no composition into the recursion proved
+here.
 
 ## Correction to the hand statement of Proposition 4
 

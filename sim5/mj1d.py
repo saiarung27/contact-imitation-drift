@@ -1,4 +1,4 @@
-"""1D tapping test in MuJoCo (a real engine). Body of mass 1 on a slide joint, PD actuator (kp=40, kv=10) driven at
+"""1D tapping test in MuJoCo (a simulation engine; no real robot). Body of mass 1 on a slide joint, PD actuator (kp=40, kv=10) driven at
 20 Hz by the same expert as sim2 (reference taps r(t) = A sin^2, feedback 0.8 on position, 0.3 on velocity).
 Walls are boxes; the body is a sphere of radius 0.05. Contact parameters are set per run (stiffness and damping via
 MuJoCo's negative solref, near-constant impedance), or MuJoCo's defaults."""

@@ -1,12 +1,24 @@
 #!/usr/bin/env bash
-# Reproduce the checks and experiments.
+# Reproduce the checks and simulation experiments.
 #   scripts/reproduce.sh quick   proof checks + sim3 self-tests + unit tests (seconds)
 #   scripts/reproduce.sh full    quick, plus reruns the listed core simulators (sim, sim2, sim3 and the sim4 self-test) in a scratch copy and compares them against the saved outputs. It does not rerun sim4 experiment A, sim5, sim6, sim7 or sim8.
-# Comparisons: JSON floats within the stated relative tolerance and 1e-9
-# absolute (see same() below); structure, keys, strings and integers exact.
+# Comparisons: JSON numbers within the stated relative tolerance and 1e-9
+# absolute (see same() below); structure, keys and strings exact, and
+# booleans must match booleans, but a number stored as an integer on one
+# side and as a float on the other is compared by value within those
+# tolerances, not required to match in type or exactly.
 # The rounding-level sim3 diagnostics expert_vs_free / free_violation are
 # checked only against loose bounds, not for equality (see same/same_log).
+# The run header prints the commit and whether the working tree is dirty,
+# so evidence recorded from a dirty tree cannot be mistaken for evidence
+# about the named commit alone. The script refuses to run with
+# PYTHONOPTIMIZE set, so assertions in the checks cannot be silently
+# disabled by python -O.
 set -euo pipefail
+if [ -n "${PYTHONOPTIMIZE:-}" ]; then
+  echo "error: PYTHONOPTIMIZE is set; unset it so check assertions cannot be disabled" >&2
+  exit 2
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-quick}"
 case "$MODE" in
@@ -14,10 +26,20 @@ case "$MODE" in
   *) echo "usage: scripts/reproduce.sh [quick|full]" >&2; exit 2 ;;
 esac
 cd "$ROOT"
-# Tie the run to a commit and an environment in the output, so a passing run
-# recorded in LOG.md can be checked against what produced it.
+# Tie the run to a commit, a clean-or-dirty working tree and an
+# environment in the output, so a passing run recorded in LOG.md can be
+# checked against what produced it.
 echo "== reproduce $MODE"
 echo "commit: $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
+if git -C "$ROOT" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+  if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
+    echo "working tree: dirty"
+  else
+    echo "working tree: clean"
+  fi
+else
+  echo "working tree: unknown (not a git checkout)"
+fi
 echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 python3 -c "import platform, sys; print('python:', sys.version.split()[0], platform.platform())"
 python3 -c "import numpy, sympy; print('numpy:', numpy.__version__, 'sympy:', sympy.__version__)" 2>/dev/null || echo "numpy/sympy: not importable"
@@ -35,36 +57,44 @@ python3 -m pytest -q
 SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
 cp -r sim sim2 sim3 sim4 "$SCR/"
 same() {  # compare JSON payloads numerically, ignoring text before the first '{'
-  # Floats are compared with math.isclose(rel_tol=REL, abs_tol=1e-9): REL is
-  # 1e-9 by default (1e-3 for the two sim3 comparisons, see below) and the
-  # absolute tolerance is always 1e-9, so values near zero need not agree to
-  # 1e-9 relative. Last-digit BLAS differences vary across numpy builds and
-  # machines, and exact equality would fail on those alone. Structure, keys,
-  # strings and integers must match exactly.
+  # Numbers are compared with math.isclose(rel_tol=REL, abs_tol=1e-9): REL
+  # is 1e-9 by default (1e-3 for the two sim3 comparisons, see below) and
+  # the absolute tolerance is always 1e-9, so values near zero need not
+  # agree to 1e-9 relative. Last-digit BLAS differences vary across numpy
+  # builds and machines, and exact equality would fail on those alone.
+  # Structure, keys and strings must match exactly, and booleans must
+  # match booleans (in Python bool is a subclass of int, so True would
+  # otherwise compare equal to 1); a number stored as an integer on one
+  # side and as a float on the other is compared by value within the
+  # tolerances above, not required to match in type or exactly.
   # The sim3 diagnostics expert_vs_free / free_violation are rounding-level
   # quantities amplified tap by tap; they are not compared for equality, but
   # both sides must satisfy loose bounds (0 <= expert_vs_free <= 0.02,
   # |free_violation| <= 1e-12 entrywise), so a gross change still fails.
-  python3 - "$1" "$2" "${3:-1e-9}" <<'PY'
+  python3 - "$1" "$2" "${3:-1e-9}" <<'EOF_PY'
 import json, math, sys
 REL = float(sys.argv[3])
 def load(f):
     t = open(f).read(); return json.loads(t[t.index('{'):])
+def is_number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
 def close(a, b):
-    if isinstance(a, float) or isinstance(b, float):
-        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=REL, abs_tol=1e-9)
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if is_number(a) or is_number(b):
+        return is_number(a) and is_number(b) and math.isclose(a, b, rel_tol=REL, abs_tol=1e-9)
     if isinstance(a, dict):
         if not (isinstance(b, dict) and a.keys() == b.keys()):
             return False
         for k in a:
             if k == "expert_vs_free":
-                if not all(isinstance(x, (int, float)) and 0 <= x <= 0.02
+                if not all(is_number(x) and 0 <= x <= 0.02
                            for x in (a[k], b[k])):
                     return False
             elif k == "free_violation":
                 for x in (a[k], b[k]):
                     vals = x if isinstance(x, list) else [x]
-                    if not all(isinstance(v, (int, float)) and abs(v) <= 1e-12
+                    if not all(is_number(v) and abs(v) <= 1e-12
                                for v in vals):
                         return False
             elif not close(a[k], b[k]):
@@ -76,7 +106,7 @@ def close(a, b):
 a, b = (load(f) for f in sys.argv[1:3])
 ok = close(a, b)
 print(("SAME  " if ok else "DIFF  ") + sys.argv[2]); sys.exit(0 if ok else 1)
-PY
+EOF_PY
 }
 echo "== sim (toy, fixed-step)"
 cd "$SCR/sim"
@@ -101,7 +131,9 @@ for f in e1 e2 e3 margin_map; do same $f.json "$ROOT/sim2/$f.json"; done
 # satisfy the same loose bounds as in same() above.
 same_log() {
   local a b
-  python3 - "$1" "$2" <<'PY'
+  # The bounds check must fail the comparison explicitly: do not rely on
+  # set -e propagating a failing command inside a function.
+  python3 - "$1" "$2" <<'EOF_PY' || return 1
 import re, sys
 for f in sys.argv[1:3]:
     t = open(f).read()
@@ -109,12 +141,12 @@ for f in sys.argv[1:3]:
         assert abs(float(v)) <= 1e-12, (f, "free violation", v)
     for v in re.findall(r"expert vs free ([0-9.e+-]+)", t):
         assert 0 <= float(v) <= 0.02, (f, "expert vs free", v)
-PY
+EOF_PY
   a="$(mktemp)"; b="$(mktemp)"
   sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$1" > "$a"
   sed -E 's/done in [0-9]+s/done/; s/, [0-9]+s\)/)/; s/max free violation [0-9.e+-]+/max free violation X/; s/expert vs free [0-9.e+-]+/expert vs free X/' "$2" > "$b"
   if diff -q "$a" "$b" > /dev/null; then echo "SAME  $2"; rm -f "$a" "$b";
-  else echo "DIFF  $2"; diff "$a" "$b" | head -20; rm -f "$a" "$b"; exit 1; fi
+  else echo "DIFF  $2"; diff "$a" "$b" | head -20; rm -f "$a" "$b"; return 1; fi
 }
 for f in e1 e2 e3 margin_map; do same_log $f.out "$ROOT/sim2/$f.log"; done
 rm -f fm.json; python3 friction_map.py fm.json > fm.out; same fm.json "$ROOT/sim2/friction_map.json"; same_log fm.out "$ROOT/sim2/friction_map.log"

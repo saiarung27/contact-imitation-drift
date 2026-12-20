@@ -349,17 +349,20 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 `γ = -(1 + E₁) √(2a₁) ⟪ν₁, ν₂⟫ ⟪ν₂, v⟫ / a₂` (`v` the velocity at the wall-1 impact) and
 `β = (1 + E₁)² 2a₁ ⟪ν₁, ν₂⟫² / (2a₂) ≥ 0`.
 
-* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and the velocity terms add,
-  each with its own apex deviation. The addition itself is `two_walls_add`,
-  under its hypotheses `0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂` and
-  `⟪ν₁, ν₂⟫ = 0`. `event_bound_two_orthogonal` is only the algebraic bound on
-  the resulting velocity expression `vF - c₁ν₁ - c₂ν₂`; it has no
-  orthogonality hypothesis (and no hypothesis on `g`) of its own, so it is an
-  ingredient for the two-wall reading only together with `two_walls_add`,
-  which identifies that expression with the sequential outgoing velocity.
-  That addition does not by itself compose into the summed state bound, and
-  the summed bound is false for general non-positive coupling (explicit
-  counterexample in the manuscript, Section 6).
+* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and
+  the velocity terms add, each with its own apex deviation. The addition
+  itself is `two_walls_add`, under its hypotheses `0 < a₁`, `0 < a₂`,
+  `⟪ν₂, g⟫ = -a₂` and `⟪ν₁, ν₂⟫ = 0`. `event_bound_two_orthogonal` is
+  only the algebraic bound on the resulting velocity expression
+  `vF - c₁ν₁ - c₂ν₂`; it has no orthogonality hypothesis (and no
+  hypothesis on `g`) of its own, so it is an ingredient for the two-wall
+  reading only together with `two_walls_add`, which identifies that
+  expression with the sequential outgoing velocity. That addition does
+  not by itself compose into the summed state bound. The summed bound is
+  not proved for general non-positive coupling either: the claim that
+  non-positive coupling suffices appeared in version 1.0.0, was withdrawn
+  with it, and remains unproved, with no counterexample claimed here
+  (manuscript, Section 6).
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
   wall-2 graze (`H₂ = 0`) the second square root is of order `H₁^(1/4)`, not bounded by any
   `C √H₁` (`wall2_not_sqrt`). For fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`, so the

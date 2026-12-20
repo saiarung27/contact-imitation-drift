@@ -54,7 +54,10 @@ and Hölder-1/2 within a window around each near-grazing contact onset, with com
 near-grazing contact event. That conjecture is superseded as stated: the proved statements are about
 the abstract recursion under (A), (B), (S) and (I), with (AC) and the spacing threshold for the
 average, no compounding is claimed only across events separated enough for Theorem 1, the halving
-statement is conditional on its step inequalities, and action chunking is open. See CLAIMS.md.
+statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps
+for the upper bound, together with its step inequalities at every step (the recursion alone does
+not imply them; margins bounded away from zero give a linear term and K = 0 gives none), and
+action chunking is open. See CLAIMS.md.
 
 ## Next steps
 1. Event-accurate vectorized simulator so the BC study resolves the grazing regime.

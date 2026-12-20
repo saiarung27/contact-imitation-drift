@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is false for general non-positive coupling, by the explicit counterexample in the manuscript, Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional on its step inequalities; the fourth-root term needs an exact second graze.
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; the fourth-root term needs an exact second graze.
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -68,36 +68,27 @@ density given the incoming deviation, and rho^(tau-1)L <= 1/2 with the corner te
 The corner windows |s_k| <= L_k D and jump sizes J_k in that bound are modelling hypotheses, as is
 the summed bound itself.
 
-[Correction 5, from the Lean check (FlatWall.lean): the wall-1 impulse changes wall 2's apex height by
-gamma sqrt(H_1+) + beta H_1+, with gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0
-(FlatWall.wall2_after_wall1). Orthogonal normals give gamma = beta = 0, and the velocity terms add
-with separate apex deviations. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0) the wall-2 square
-root at an exact second graze (H2 = 0) is of order H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt); for fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0.
-That calculation is separate from Proposition 3b. Non-positive coupling does not give the summed bound
-either, and the claim that it does is false, not merely unproved. Explicit
-counterexample: a1 = a2 = 1/2, E1 = E2 = 0, unit normals with
-<n1, n2> = 1/2, constant acceleration g with <n_i, g> = -1/2 for i = 1, 2.
-The expert starts with <n1, v> = 2, <n2, v> = 4, <n1, q> = -3 and
-<n2, q> = -61/4, so H1 = 1 and H2 = 3/4. The learner starts with the same
-velocity and q shifted by u with <n1, u> = D and <n2, u> = 0 for small
-D > 0, so its incoming deviation is |u| = 2D/sqrt(3) and its apex heights
-are H1 = 1 + D and H2 = 3/4. The margins m1 = 1 and m2 = 3/4 are bounded
-away from zero. At the expert's wall-1 impact <n2, v_F> = 1, so gamma = -1,
-beta = 1/4 and the wall-2 apex height after the wall-1 impact is
-3/4 - 1 + 1/4 = 0. At the learner's wall-1 impact
-<n2, v_F> = 2 - sqrt(1 + D), so gamma = -(2 - sqrt(1 + D)) < 0, beta = 1/4
-and its wall-2 apex height after the wall-1 impact is
-2 + 5D/4 - 2 sqrt(1 + D) >= D/4. Both couplings are negative. Reading both
-velocities at a common time after the wall-2 apex, the outgoing velocities
-differ by at least sqrt(D)/2 - D/2, while the summed bound would give
-O(D), since G(1, D') = D' and G(3/4, D') = 2D'/sqrt(3) for D' proportional
-to D and small. For sufficiently small D that is incompatible with any
-fixed constants in the summed bound. The claim that non-positive coupling
-suffices appeared in version 1.0.0, posted on December 19, 2026 and withdrawn
-the same day, and it is false.] Theorems 1 and 2 then hold under (A), (S) and (I) with the summed bound assumed in place of (B),
-with K replaced by sum_i K_i over constraints that can be active in one step, under the spacing
-conditions of those theorems and, for the average, (AC) for each margin, bounded corner-gap
-densities and rho^(tau-1)L <= 1/2.
+[Correction 5, from the Lean check (FlatWall.lean): the wall-1 impulse
+changes wall 2's apex height by gamma sqrt(H_1+) + beta H_1+, with
+gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2, where v is the
+velocity at the wall-1 impact, and beta >= 0 (FlatWall.wall2_after_wall1).
+Orthogonal normals give gamma = beta = 0, and the velocity terms add with
+separate apex deviations; composing those terms into the summed state
+bound is not proved. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0)
+the wall-2 square root at an exact second graze (H2 = 0) is of order
+H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt); for
+fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0. That calculation is separate
+from Proposition 3b. Non-positive coupling does not by itself prove the
+summed bound either, and no proof of it is given here: the claim that
+non-positive coupling suffices appeared in version 1.0.0, posted on
+December 19, 2026 and withdrawn the same day, and it remains unproved. No
+counterexample to that claim is claimed here either, so its truth is left
+open in this draft and the summed bound remains a hypothesis in the
+non-positive case as well.] Theorems 1 and 2 then hold under (A), (S) and
+(I) with the summed bound assumed in place of (B), with K replaced by
+sum_i K_i over constraints that can be active in one step, under the
+spacing conditions of those theorems and, for the average, (AC) for each
+margin, bounded corner-gap densities and rho^(tau-1)L <= 1/2.
 
 ## Theorem 1G / 2G (statement, tightened Dec 18)
 Under the abstract recursion (A), (S) and (I) with the summed event bound assumed in place of (B).
@@ -176,7 +167,7 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Not covered by this check: friction at the walls, peg orientation (a point peg has no jamming or wedging), a
   non-diagonal controller.
 
-## Rigid peg with friction and tilt; real engines; a learned policy (numerical, Dec 18)
+## Rigid peg with friction and tilt; simulation engines; a learned policy (numerical, Dec 18, 2026)
 - Rigid tilting peg, Coulomb friction mu in {0, 0.3}, restitution E in {0, 0.5} (sim4/rigidpeg.py, exact events,
   self-tested): the same pattern as 1D and 2D in all 24 configurations. Friction and tilt changed nothing measurable.
   Caveat: the tuned expert never tilts, so tilt is only excited by the learner's own error.

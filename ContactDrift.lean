@@ -24,17 +24,17 @@ no project axioms).
 | Theorem 1 (worst case, upper bound) | `theorem1`, `theorem1_sqrt` |
 | Theorem 1 spacing condition | `spacing_of_log`, `spacing_of_sqrt` |
 | Proposition 1b (fixed spacing, with `K > 0` and `0 < ρ < 1`) | `prop1b`, `prop1b_not_vanishing` |
-| Proposition 3 (conditional square-root iteration bounds; the recursion alone does not imply their step inequalities) | `halving_lower`, `halving_upper` |
-| Proposition 3b (sign of the coupling) | `prop3b_nonpos`, `prop3b_pos` |
+| Proposition 3 (conditional square-root iteration bounds, with `c, C, ε > 0`, `x₀ ≥ ε` for the lower bound and `0 ≤ x₀ ≤ ε` for the upper bound, together with their step inequalities; the recursion alone does not imply those inequalities) | `halving_lower`, `halving_upper` |
+| Proposition 3b (one-step algebraic sign statement for the learner's own next margin; no multi-event consequence, in either direction, is claimed from the sign alone) | `prop3b_nonpos`, `prop3b_pos` |
 | Theorem 2, key bound | `lintegral_G_le_kappa` |
 | Theorem 2 | `theorem2` |
 | Corollary (imitation gap) | `imitation_gap` |
-| Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
-| Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
+| Theorem 1G (worst case, several frictionless contacts per step, no corner term; under (A), (S), (I), the summed event bound assumed in place of (B) and the worst-case spacing condition; the summed bound is not proved for general non-positive coupling, whose version 1.0.0 claim is withdrawn and unproved with no counterexample claimed here), PROOF_GENERAL.md | `theorem1_multi` |
+| Theorem 2G with corners (Proposition 4, average case; under (A), (S), (I), the summed event bound with finitely many hypothesised corner terms, (AC) for each margin, bounded corner-gap densities and `ρ^(τ-1)L ≤ 1/2` with the corner terms in `L`), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le`, `lintegral_cornerJump_le` |
 | n-D grazing map, flat wall, constant acceleration: velocity/position bound ingredients, not (B) itself and not composed into it | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
-| Two walls in one step: velocity terms add for orthogonal normals under the hypotheses of `two_walls_add`, with separate apex deviations and no composition into the summed state bound (`event_bound_two_orthogonal` is the algebraic bound on that expression, with no orthogonality hypothesis of its own); summed bound false for general non-positive coupling; fourth-root failure only at an exact second graze with positive coupling | `FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`, `FlatWall.wall2_not_sqrt` |
+| Two walls in one step: velocity terms add for orthogonal normals under the hypotheses of `two_walls_add`, with separate apex deviations and no composition into the summed state bound (`event_bound_two_orthogonal` is the algebraic bound on that expression, with no orthogonality hypothesis of its own); summed bound not proved for general non-positive coupling (version 1.0.0 claim withdrawn and unproved, no counterexample claimed here); fourth-root failure only at an exact second graze with positive coupling | `FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`, `FlatWall.wall2_not_sqrt` |
 | Corner jump bound `J_c ≤ 2 ‖v‖`; exact swap formula, vanishing for orthogonal normals (sufficient, not necessary) | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
-| Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
+| Proposition 4, worst case `O(1)` (explicit 135° wedge; runs `2η` apart, velocities `(-1/2, 1/2)` apart at every time `t > 1 + η`, for every `η ∈ (0, 1)`) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
 | Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
 | Curved walls with a G term: apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |

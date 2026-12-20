@@ -193,9 +193,12 @@ theorem outgoing_difference (ha : 0 < a) (hE : 0 ≤ E) (s : ℝ) :
     |vHit a h E s - vFree a s| = (1 + E) * speed a h := by
   rw [jump_v ha, neg_mul, abs_neg, abs_of_nonneg (mul_nonneg (by linarith) speed_nonneg)]
 
-/-- **Tightness (Theorem 1, lower bound).** For any constant `C` there is an incoming deviation
-`h > 0` whose outgoing velocity deviation `(1 + E) √(2ah)` exceeds `C h`. So no bound linear in
-the incoming deviation holds at a graze, whatever the chunk length. -/
+/-- **Tightness (Theorem 1, lower bound).** For any constant `C` there is
+an incoming deviation `h > 0` whose outgoing velocity deviation
+`(1 + E) √(2ah)` exceeds `C h`. So no bound linear in the incoming
+deviation holds at a graze in this constant-acceleration event map. The
+statement contains no action chunks, and no claim is made here for
+chunked policies. -/
 theorem grazing_not_lipschitz (ha : 0 < a) (hE : 0 ≤ E) (C : ℝ) :
     ∃ h > 0, C * h < (1 + E) * speed a h := by
   set h₀ := a / (C ^ 2 + 1) with hh₀

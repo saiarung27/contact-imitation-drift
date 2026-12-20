@@ -34,19 +34,23 @@ abstract: >-
   3b is a one-step algebraic sign statement for the learner's own margin,
   and no multi-event consequence, in either direction, is claimed from the
   sign alone. Several contacts are covered only under (A), (S), (I) with a
-  summed event bound assumed in place of (B). Their average case also
-  needs per-margin anti-concentration, bounded corner-gap densities and
-  rho^(tau-1)L <= 1/2. Corners give an order-one worst case in an explicit
-  wedge; a sampling straddle gives one only when the feedback gain and
-  impact speed are bounded below. For orthogonal same-step walls, Lean
-  proves only that the velocity terms add, with separate apex deviations.
-  No composition into the summed state bound is proved, the bound is false
-  for general non-positive coupling (explicit counterexample in the
-  manuscript), and positive coupling gives a fourth-root term only at an
+  summed event bound assumed in place of (B): the worst case has no corner
+  term, and the average case also needs per-margin anti-concentration,
+  bounded corner-gap densities and rho^(tau-1)L <= 1/2 with the finitely
+  many hypothesised corner terms in L. Corners give an order-one worst
+  case in an explicit wedge; a sampling straddle gives one only when the
+  feedback gain and impact speed are bounded below. For orthogonal
+  same-step walls, Lean proves only that the velocity terms add, with
+  separate apex deviations. No composition into the summed state bound is
+  proved. The bound is also not proved for general non-positive coupling:
+  the claim that non-positive coupling suffices appeared in version 1.0.0,
+  was withdrawn with it, and remains unproved, with no counterexample
+  claimed here. Positive coupling gives a fourth-root term only at an
   exact second graze. The halving statement is conditional on c, C, eps > 0
   with x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper
   bound, together with its step inequalities; it is not a consequence of
-  the recursion alone. Curved-wall event bounds are proved under explicit conditions,
-  with an error term depending on the second apex height, without a Lean
-  composition theorem into the abstract recursion. Action chunking is open: no theorem
-  replaces eps by a chunk constant. Simulation only. Not peer reviewed.
+  the recursion alone. Curved-wall event bounds are proved under explicit
+  conditions, with an error term depending on the second apex height,
+  without a Lean composition theorem into the abstract recursion. Action
+  chunking is open: no theorem replaces eps by a chunk constant.
+  Simulation only. Not peer reviewed.
