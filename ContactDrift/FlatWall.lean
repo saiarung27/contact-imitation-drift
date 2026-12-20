@@ -366,8 +366,9 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
   wall-2 graze (`H₂ = 0`) the second square root is of order `H₁^(1/4)`, not bounded by any
   `C √H₁` (`wall2_not_sqrt`). For fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`, so the
-  fourth-root reading needs the exact-graze hypothesis. So the "add their terms" bound is false in
-  the exact-graze positive-coupling case; this is the same one-step algebra as Proposition 3b.
+  fourth-root reading needs the exact-graze hypothesis. So the wall-2 term is not `O(√H₁)` in
+  the exact-graze positive-coupling case; that term alone does not construct a failure of the
+  summed event bound, and none is claimed here. This is the same one-step algebra as Proposition 3b.
 -/
 
 section TwoWalls
@@ -479,7 +480,7 @@ theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W}
     _ ≤ ‖v₁ - v₂‖ + 2 * (1 + E₁) * √(2 * a₁) * G m₁ D₁ + 2 * (1 + E₂) * √(2 * a₂) * G m₂ D₂ := by
         linarith
 
-/-- **Positive coupling breaks additivity at an exact graze.** If wall 2 is grazed exactly
+/-- **Positive coupling: the wall-2 term is not `O(√H₁)` at an exact graze.** If wall 2 is grazed exactly
 (`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
 `√((γ √h + β h)⁺)` with `h = H₁`, is not bounded by any `C √h`. For fixed `H₂ > 0` the
 corresponding term instead tends to `√H₂` as `h → 0`. -/

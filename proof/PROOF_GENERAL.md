@@ -28,9 +28,10 @@ a term speed_2 |t*_1 - t*_2| with the second run's impact speed unbounded in the
 Lean (CurvedApex, CurvedGap, CurvedStep): for curved walls, state-dependent forces and a mass matrix,
 step-map event bounds are proved directly, comparing two runs with Gronwall and bounds on the gap
 curvature (no differentiation of the flow): Curved.Setting.event_bound (both runs impact),
-event_bound_one (one run impacts). Conditions: Lipschitz dynamics and gap derivatives on a region U,
-curvature of the gap in [a_L, a_U] with a_L > 0 along the runs, speed and apex-window bounds, and runs
-staying in U. Their error term e sqrt(H2)/a_L means any constant in a clean linear reading depends on
+event_bound_one (one run impacts). Conditions: Lipschitz dynamics on a region U, g and g1 differentiable
+on U, g1 and g2 Lipschitz there (g2 not assumed differentiable), curvature of the gap in
+[a_L, a_U] with a_L > 0 along the runs, speed and apex/impact-window bounds, free runs staying in
+U on [a, b] and post-impact runs staying in U from their impact times to b. Their error term e sqrt(H2)/a_L means any constant in a clean linear reading depends on
 H2 unless H2 is bounded. The round obstacle satisfies the structural setting and the Lipschitz gap
 (L_g = 2Q, Curved.Obstacle.setting_g_lip) on its region, but applying the bounds there still needs
 runs staying in that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
@@ -53,12 +54,13 @@ themselves discharge (B) for a given system.
 ## Several contacts
 Events are indexed over all constraints. Two different constraints grazing in the same step add their
 terms only under the summed-bound hypothesis, K_1 G(m_1, D) + K_2 G(m_2, D). That hypothesis is not
-proved in general. For two flat walls with orthogonal normals, Lean proves that the velocity terms
-add, each with its own apex deviation, under the hypotheses of
+proved in general. For two flat walls in the physical model the normals are unit and
+a_i > 0 is defined by <n_i, g> = -a_i for i = 1, 2. For orthogonal normals, Lean proves that the
+velocity terms add, each with its own apex deviation, under the hypotheses of
 `FlatWall.two_walls_add` (a1, a2 > 0, <n2, g> = -a2 and <n1, n2> = 0).
 `FlatWall.event_bound_two_orthogonal` is an algebraic bound on the resulting
-velocity expression and has no orthogonality hypothesis of its own, so it is
-an ingredient only together with `two_walls_add`.
+velocity expression (unit normals, E_i >= 0, apex-deviation bounds) and has no orthogonality or g
+hypothesis of its own, so it is an ingredient only together with `two_walls_add`.
 Composing those terms into the summed state bound is not proved, so even the orthogonal case leaves
 the summed bound as a hypothesis. Where (A), (S) and (I) hold with the summed bound in place of (B), the worst case is still order
 sqrt(eps) under the spacing condition of Theorem 1 with K summed (theorem1_multi, which has no
@@ -76,8 +78,9 @@ Orthogonal normals give gamma = beta = 0, and the velocity terms add with
 separate apex deviations; composing those terms into the summed state
 bound is not proved. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0)
 the wall-2 square root at an exact second graze (H2 = 0) is of order
-H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt); for
-fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0. That calculation is separate
+H_1^(1/4) and is not O(sqrt(H_1)) (FlatWall.wall2_not_sqrt); for
+fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0. That term alone does not
+construct a failure of the summed bound, and none is claimed here. That calculation is separate
 from Proposition 3b. Non-positive coupling does not by itself prove the
 summed bound either, and no proof of it is given here: the claim that
 non-positive coupling suffices appeared in version 1.0.0, posted on
@@ -115,7 +118,7 @@ Proof: the recursion arguments are the 1D ones, conditional on the summed event 
 The recursion arguments are dimension-free and are the ones checked in Lean. Given the summed event bound as a hypothesis, Lean checks 1G with K summed over constraints and no corner term (theorem1_multi) and 2G with several contacts and finitely many corner terms (theorem2_multi, ../ContactDrift/Several.lean). The general n-D local bound itself is the cited many-DOF grazing map and is not formalized; the flat-wall and curved-wall bounds are ingredients under their own hypotheses, with no composition into the summed bound.
 
 ## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
-Where two constraints are hit in the same instant, swapping the order of the two Newton impacts changes the outcome by the exact formula in FlatWall.newton_comm. That change vanishes when the constraint normals are orthogonal in the mass metric, so orthogonality is sufficient for the updates to commute; it is not necessary, since equal normals with the velocity along them also give a zero change. Only the formula and that sufficiency are claimed.
+Where two constraints are hit in the same instant, swapping the order of the two Newton impacts changes the outcome by the exact formula in FlatWall.newton_comm. That identity is algebraic and needs no unit-normal hypothesis; the speed and corner-jump bounds do need unit normals with restitution in [0, 1]. The change vanishes when the constraint normals are orthogonal in the mass metric, so orthogonality is sufficient for the updates to commute; it is not necessary, since equal normals with the velocity along them also give a zero change. Only the formula and that sufficiency are claimed.
 In the non-commuting case the step map has a jump of size up to J_max (bounded by the velocities involved)
 across the surface where the two impact times are equal. Let s_j be the expert's impact-time gap at a corner
 event, a smooth function of the state with gradient bounded by L_s. The order can differ between expert and
@@ -125,7 +128,7 @@ learner only if |s_j| <= L_s D_j. So:
   setting its size is bounded below; for a sampling straddle that quantity is the feedback gain
   times the impact speed, and neither the wedge nor the upper bound J_max supplies a lower bound.
   [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart end with velocities
-  (-1/2, 1/2) apart for every eta in (0, 1). The jump is at most 2|v| for any impact order (FlatWall.corner_jump_le).]
+  (-1/2, 1/2) apart for every eta in (0, 1). The jump is at most 2|v| for any impact order, for unit normals with restitution in [0, 1] (FlatWall.corner_jump_le).]
   average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j
   while L_s D_j stays inside the density window, which is linear; the averaged conclusion then needs
   (A), (S), (I), the summed event bound, (AC) for each margin, bounded densities for each corner

@@ -32,15 +32,16 @@ deviations, holds for orthogonal normals under the hypotheses of
 bound on the resulting velocity expression, has no orthogonality
 hypothesis of its own, and is an ingredient only together with
 `two_walls_add`. With positive coupling at an exact second graze the
-fourth-root term breaks any square-root bound
-(`FlatWall.wall2_not_sqrt`); for a fixed positive second apex height the
-term instead tends to its square root. No composition into the summed
+wall-2 term is not `O(√H₁)` (`FlatWall.wall2_not_sqrt`); for a fixed
+positive second apex height the term instead tends to its square root.
+That term alone does not construct a failure of the summed bound, and
+none is claimed here. No composition into the summed
 state bound is proved, even for orthogonal normals. The summed form is
 not proved for general non-positive coupling either: the claim that
 non-positive coupling suffices appeared in version 1.0.0, was withdrawn
 with it, and remains unproved, with no counterexample claimed here
 (manuscript, Section 6). In the theorems below the summed bound is a
-hypothesis; the corner jump bound `J_k ≤ 2 ‖v‖` for a given impact
+hypothesis; the corner jump bound `J_k ≤ 2 ‖v‖` (unit normals, restitution in `[0, 1]`) for a given impact
 sequence is `FlatWall.corner_jump_le`, which does not by itself supply
 the window or jump-size hypotheses. The curved-wall event bounds are
 `Curved.Setting.event_bound` and `event_bound_one`, under their own

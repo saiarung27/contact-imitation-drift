@@ -117,8 +117,10 @@ corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The s
 m = 5.6e-4 and 1e-3 where the worst of 200 runs does not shrink with eps (at m = 1e-3: 1.56, 13.91, 137.04
 for E = 0; 2.23, 20.75, 205.40 for E = 0.5). Diagnosed Dec 19 as a sampling straddle (sim2/diag_band.py): the
 expert's impact falls just after a sampling instant and the learner's just before it, so a feedback loop that
-reads velocity sees one run before its impact and the other after. (B) then fails at that step: the jump is of
-order gain x impact speed, not sqrt(D). It has the corner form J_s 1{|s| <= L_s D} with s the time from the
+reads velocity sees one run before its impact and the other after. When the feedback gain and the
+impact speed are both nonzero, (B) with fixed constants then fails for all sufficiently small D,
+since the jump is of order gain x impact speed and does not shrink with D while the right-hand side
+of (B) tends to zero as D -> 0; zero gain or zero impact speed gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
 expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
 of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed, O(1) only when both are bounded below. The square-root worst case needs impacts away from sampling
 instants.
@@ -143,10 +145,14 @@ Assumption (AC). For each event j, conditional on D_j, the margin m_j has a dens
 (Corrected in the tightening pass. The first draft conditioned on "everything up to step t_j"; that cannot
 hold, because m_j is a function of the expert state at t_j. What the proof needs is the conditional law of
 m_j given the incoming deviation D_j.) A sufficient condition: m_j = mt_j + xi_j, where xi_j (for example a
-random offset in the wall or object position) has density at most p and is independent of (mt_j, D_j). This
-holds when the policy cannot see the offset before contact (blind or proprioceptive policies, unmodelled
-geometry noise). It can fail when the policy's error before contact is correlated with the contact
-geometry, for example a vision policy whose error depends on where the object is. The action errors
+random offset in the wall or object position) has density at most p and is independent of (mt_j, D_j). For that sufficient
+condition the offset must be fresh at each event and independent of the incoming deviation and the
+past, entering the margin additively with a bounded density. Merely unseen geometry does not by
+itself give it: a fixed object position or surface offset drawn once can be depended on by later
+incoming deviations and the past, the margin need not shift additively with it, and its law may have
+atoms or an unbounded density. Unseen geometry is heuristic motivation only. (AC) can also fail when
+the policy's error before contact is correlated with the contact geometry, for example a vision
+policy whose error depends on where the object is. The action errors
 e_t may otherwise be adversarial. No assumption M >= sup D is needed (see the key bound below).
 
 Statement. If (A), (B), (S), (I) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
