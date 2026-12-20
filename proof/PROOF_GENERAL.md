@@ -2,7 +2,7 @@
 
 > Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
 
-Builds on PROOF_1D.md. The abstract recursion (A), (B), (S) and Theorems 1-2 never used dimension; what
+Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
 grazing analysis (Fredriksson & Nordmark, Proc. R. Soc. A, 1997, "Bifurcations caused by grazing incidence in
 many degrees of freedom impact oscillators"; title confirmed by search, paper not read here; also
@@ -40,9 +40,10 @@ terms only under the summed-bound hypothesis, K_1 G(m_1, D) + K_2 G(m_2, D). Tha
 proved in general. For two flat walls with orthogonal normals, Lean proves that the velocity terms
 add, each with its own apex deviation (`FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`).
 Composing those terms into the summed state bound is not proved, so even the orthogonal case leaves
-the summed bound as a hypothesis. Where the summed bound holds, the worst case is still order sqrt(D)
-and the expectation is order D, by linearity of expectation, provided each margin has the conditional
-density bound and the spacing threshold holds with the corner terms included.
+the summed bound as a hypothesis. Where (A), (S) and (I) hold with the summed bound in place of (B), the worst case is still order
+sqrt(eps) under the spacing condition of Theorem 1 with K summed, and the expectation is order eps
+provided each margin satisfies (AC), each corner gap has a bounded density given the incoming
+deviation, and rho^(tau-1)L <= 1/2 with the corner terms included in L.
 
 [Correction 5, from the Lean check (FlatWall.lean): the wall-1 impulse changes wall 2's apex height by
 gamma sqrt(H_1+) + beta H_1+, with gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0
@@ -52,20 +53,25 @@ root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds (Fla
 That calculation is separate from Proposition 3b. Non-positive coupling alone does not prove the summed bound
 either: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are
 O(D). The claim that non-positive coupling suffices appeared in version 1.0.0, posted on December 19,
-2026 and withdrawn the same day, and it is false.] Theorems 1 and 2 then hold, under the summed-bound
-hypothesis, with K replaced by sum_i K_i over constraints that can be active in one step, and N
-counting events over all constraints.
+2026 and withdrawn the same day, and it is false.] Theorems 1 and 2 then hold under (A), (S) and (I) with the summed bound assumed in place of (B),
+with K replaced by sum_i K_i over constraints that can be active in one step, under the spacing
+conditions of those theorems and, for the average, (AC) for each margin, bounded corner-gap
+densities and rho^(tau-1)L <= 1/2.
 
 ## Theorem 1G / 2G (statement, tightened Dec 18)
-Under: frictionless unilateral constraints with Newton restitution; non-degenerate grazing; no simultaneous
-impacts on two constraints at the same instant (corners: see below); incremental exponential stability of the
-expert closed loop off impacts, including phases of persistent contact, with rate rho < 1:
-  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, sup_t delta_t = O(sqrt(eps)),
-       and this is tight (any single non-degenerate grazing with control authority over h). In the abstract recursion at a fixed spacing, adversarial margins reach an eps-independent level after about log2 log(1/eps) events (PROOF_1D.md, Proposition 1b); physical realization is separate.
-  (2G) if each event margin, conditional on the incoming deviation, has density <= p near zero (Assumption
-       (AC) of PROOF_1D.md), then at a fixed spacing tau satisfying rho^(tau-1)(rhobar + K kappa) <= 1/2, E delta_t <= C eps for
-       all t, and the expected imitation gap of a Lipschitz cost is O(T eps): the smooth-case rate survives
-       impacts on average.
+Under the abstract recursion (A), (S) and (I) with the summed event bound assumed in place of (B).
+A physical reading additionally needs that summed bound, and (A), discharged for the system in
+question, which is not done in general here: frictionless unilateral constraints with Newton
+restitution, non-degenerate grazing and incremental exponential stability off impacts are the
+modelling setting, not a discharge of the summed bound.
+  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps (the spacing
+       condition of Theorem 1, with K summed), sup_t delta_t = O(sqrt(eps)), and this is tight in the
+       constant-acceleration graze. In the abstract recursion at a fixed spacing, adversarial margins reach an eps-independent level after about log2 log(1/eps) events (PROOF_1D.md, Proposition 1b); physical realization is separate.
+  (2G) if each event margin satisfies (AC) (density <= p near zero given the incoming deviation) and
+       each corner gap has a bounded density given the incoming deviation, then at a fixed spacing
+       tau satisfying rho^(tau-1)L <= 1/2 with the corner terms in L, E delta_t <= C eps for
+       all t, and the expected imitation gap of a Lipschitz cost is O(T eps). Fixed spacing alone,
+       without (AC), the corner densities and the threshold, gives no such bound.
   (3G) in the abstract recursion, close events can lose a factor 2 in the Holder exponent per event.
        Proposition 3b is only a one-step algebraic statement about the learner's own margin. It does
        not compare the learner's kick with the expert's, so a non-positive coupling alone does not
@@ -86,11 +92,16 @@ In the non-commuting case the step map has a jump of size up to J_max (bounded b
 across the surface where the two impact times are equal. Let s_j be the expert's impact-time gap at a corner
 event, a smooth function of the state with gradient bounded by L_s. The order can differ between expert and
 learner only if |s_j| <= L_s D_j. So:
-  worst case: an O(1) jump, for any eps (no Holder bound at all);
+  worst case: in the explicit wedge below, an O(1) jump for runs arbitrarily close together (no
+  Holder bound at all). In a given system a corner or straddle term is O(1) only when the quantity
+  setting its size is bounded below; for a sampling straddle that quantity is the feedback gain
+  times the impact speed, and neither the wedge nor the upper bound J_max supplies a lower bound.
   [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart end with velocities
-  (-1/2, 1/2) apart for every eta. The jump is at most 2|v| for any impact order (FlatWall.corner_jump_le).]
-  average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j,
-  which is linear, so Theorem 2's recursion goes through with K kappa replaced by K kappa + 2 p_s L_s J_max.
+  (-1/2, 1/2) apart for every eta in (0, 1). The jump is at most 2|v| for any impact order (FlatWall.corner_jump_le).]
+  average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j
+  while L_s D_j stays inside the density window, which is linear; the averaged conclusion then needs
+  (A), (S), (I), the summed event bound, (AC) for each margin, bounded densities for each corner
+  gap, and rho^(tau-1)L <= 1/2 with the corner terms in L.
   [Correction 4, from the Lean check: 2 p_s L_s J_max D_j needs L_s D_j inside the window where the density bound
   holds. With the density bound on [-S, S], the bound for every D_j is (2 p_s + 1/S) L_s J_max D_j. Lean:
   measure_abs_le_le, theorem2_multi, assuming the corner jump bound J_max and one corner per event step.]
@@ -119,7 +130,7 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   That made the average deviation independent of the noise level. The fix handles a run on the wall by its slope.
 - Coupling (sim3/peg2d_coupling.py): tap 2's overshoot per unit tap-1 deviation is +0.215 (0.5 s) and +0.031 (1.0 s) when
   the taps alternate between the two walls, -0.226 and -0.032 when they hit the same wall, about 0 at 4 s; the same for
-  E = 0 and 0.5 and linear over offsets 1e-8 to 1e-4. Sign pattern of Proposition 3b confirmed; magnitudes match the
+  E = 0 and 0.5 and linear over offsets 1e-8 to 1e-4. Those are the measured coupling signs in this tested setup; Proposition 3b is a one-step statement about the learner's own margin and neither predicts nor is confirmed by them. Magnitudes match the
   1D runs because this controller is diagonal and the 5 degree tilt couples the axes only weakly.
 - Exact grazes (sim3/peg2d_close.py): alternating walls, exponent per tap 0.50, 0.25, 0.13, 0.07, 0.04 (0.5 s, E=0) and
   0.50, 0.28, 0.15, 0.08, 0.04 (1.0 s, E=0); E=0.5 similar. Same wall: 0.50 to 0.51 on every tap. 4 s spacing: 0.50-0.51.
@@ -137,18 +148,22 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Compliant contact (an engine's model, not a rigid wall). Let a = acceleration away from the wall at the free apex,
   k = contact stiffness per unit mass, h = how far the free apex would pass the wall.
   Drake (Hunt-Crossley point contact): D ~ c k h^(3/2) for h << a/k (c = 0.022 in the test tap; mechanism: impulse
-  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to about 0.71 to 0.74 at the largest margins. Those ranges are not claimed at k = 1e6 or 1e4.
+  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to 0.71 at the largest margins without damping and 0.68 with damping. The value 0.74 occurs only at k = 1e6 without damping, where no intermediate square-root range is claimed, and neither range is claimed at k = 1e4.
   MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
-  D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's. So MuJoCo ~ Drake shifted by a/k.
+  D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's, and at k = 1e8 the local slope likewise rises to 0.71 at the largest margins, with 0.74 only at k = 1e6. So MuJoCo ~ Drake shifted by a/k.
   Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
-  size eps near nut-peg contact. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
-  from the solver stopping early (largest D/eps 560 at eps 1e-6 over 40 windows, with mean 55.4 and median 0.046; 0.04 with tight settings in the floor-check window). With tight
-  settings: below ~1e-6 the typical window is linear (gain ~0.04, one window checked linear down to 1e-12);
-  between ~1e-6 and ~1e-4 jump events of ~10-100 um appear nearly independently of eps, also in windows with only grasp contacts; separately, the share of windows with D/eps > 1 is 18% at eps 1e-6, 40% at 3e-5 and 0% at 1e-2 in the tight-solver summary. Slopes vs eps: median ~0.9-1.0 (linear), mean ~0.4, max ~0.2-0.3. The worst case
-  is worse than sqrt and the mean is not linear: consistent with chained, densely spaced events (Prop 1b/3, where
-  the spacing assumption of Theorems 1G/2G fails), but the mechanism of each jump was not isolated.
+  size eps near nut-peg contact, saved outputs not rerun from a clean copy. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
+  from the solver stopping early (largest D/eps 560 at eps 1e-6 over 40 windows, with mean 55.4 and median 0.046, so 560 is a maximum, not typical; a separate floor check in one window gives D of about 5e-4 m nearly independent of eps, and with tight settings the same window gives D/eps 0.02 to 0.45; sim7/RESULTS.md). With tight
+  settings there were 20 held-out seeds, 11 reaching the peg, giving 88 windows with eps from 1e-6 to 1e-2.
+  The slope of D against eps is 1.01 for the median (linear), 0.52 for the mean and 0.46 for the maximum.
+  Separately, the share of windows with D/eps > 1 is 18% at eps 1e-6, 40% at 3e-5 and 0% at 1e-2, and jumps of
+  about 10 to 100 micrometres appear nearly independently of eps, also in windows where the nut-peg contact
+  does not change; those are different statistics, not one claim about the same windows. The worst case
+  is worse than sqrt and the mean is not linear, which fits chained, densely spaced events where the
+  spacing conditions of Theorems 1G/2G fail, but the cause of the jumps is not explained and the mechanism
+  of each jump was not isolated.
 
 ## Tight slot with jamming: numerical check, Dec 18
 
@@ -156,7 +171,8 @@ MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1
 tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were discontinuous here; sim8/RESULTS.md item 2).
 Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 - Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5..1e-2; each flip moves the peg by about
-  0.78, so the worst case is O(1) (exponent 0) for eps >= 1e-4. The flip percentages grow
+  0.78, and the largest deviation is already 0.783 at eps = 1e-5 (max_over_eps 78322.878 in the saved
+  json), so the worst case is O(1) (exponent 0) for eps >= 1e-5. The flip percentages grow
   sublinearly, by factors of about 8.0, 3.2 and 3.5 per decade of eps. Their mean contribution
   therefore scales roughly like eps^0.65 over the measured range, which is worse than linear. No
   O(eps) mean contribution is claimed from these runs.

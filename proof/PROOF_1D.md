@@ -17,7 +17,7 @@ known in the stochastic-dynamics literature (Simpson, Hogan & Kuske, arXiv 1207.
 (arXiv 2301.11187), for prediction in piecewise-affine systems. The new part here, as far as the Dec 18-19 clearance
 found, is the imitation-learning statement: tight worst case, linear expectation under per-event margin
 anti-concentration, no compounding across events separated enough for Theorem 1, exponent loss for clustered events, and the
-chunking constant.
+chunking question, which is open: no theorem here replaces eps by a chunk constant.
 
 ## 1. Setting
 
@@ -65,11 +65,14 @@ So the bound holds with constant 2 in all cases (sqrt 2 in the random tests). Be
 (B) At event step t_j with incoming D_j = delta_{t_j} + eps:
     delta_{t_j + 1} <= rhobar D_j + K G(m_j, D_j),  rhobar >= 1 allowed.
 (S) Separation: t_{j+1} - t_j >= tau.
+(I) Initial deviation: delta_0 <= b eps / (1 - rho).
+The theorems below are statements about this recursion under (A), (B), (S) and (I); they apply to a
+physical system only where those assumptions are discharged for it.
 Let A0 = b/(1 - rho) + 1 (so the off-contact steady deviation plus one step of error is <= A0 eps).
 
 ## 4. Theorem 1 (worst case: order sqrt(eps) when events are well separated, and this is tight)
 
-Upper bound. Under (A), (B), (S) with tau >= 1 + log( (2 rhobar A0 eps + K sqrt(2 A0 eps)) / (A0 eps) ) / log(1/rho)
+Upper bound. Under (A), (B), (S) and (I) with tau >= 1 + log( (2 rhobar A0 eps + K sqrt(2 A0 eps)) / (A0 eps) ) / log(1/rho)
 (for small eps this is about log(1/eps) / (2 log(1/rho))), every incoming D_j <= 2 A0 eps and
 
     sup_t delta_t <= 2 rhobar A0 eps + K sqrt(2 A0 eps)  =  O(sqrt(eps)).
@@ -94,7 +97,7 @@ expert's impact falls just after a sampling instant and the learner's just befor
 reads velocity sees one run before its impact and the other after. (B) then fails at that step: the jump is of
 order gain x impact speed, not sqrt(D). It has the corner form J_s 1{|s| <= L_s D} with s the time from the
 expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
-of theorem2_multi), while the worst case is O(1). The square-root worst case needs impacts away from sampling
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed, O(1) only when both are bounded below. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (the separation condition is necessary; added in the tightening pass). Fix tau, so that
@@ -119,7 +122,7 @@ geometry noise). It can fail when the policy's error before contact is correlate
 geometry, for example a vision policy whose error depends on where the object is. The action errors
 e_t may otherwise be adversarial. No assumption M >= sup D is needed (see the key bound below).
 
-Statement. If (A), (B), (S) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
+Statement. If (A), (B), (S), (I) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
 with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
 
     E delta_t <= 2 (rhobar + K kappa) A0 eps = C eps,
@@ -174,11 +177,11 @@ carried from the learner's impact impulse at event j. If gamma_j <= 0, then
 sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + O(D_j))+). That is an algebraic comparison between two
 expressions for the learner's margin. It is not a comparison with the expert. If s_L and s_E are the
 learner's and expert's square-root kicks, the deviation is governed by gamma_j (s_L - s_E), not by
-the sign of gamma_j alone. With gamma_j = -1, an expert margin of order sqrt(eps) and a learner
-margin tuned to zero, the expert takes a kick of order eps^(1/4) and the learner takes none. The
-deviation is then of order eps^(1/4), although the coupling is negative. No claim follows that
-non-positive coupling throughout keeps the worst case at order sqrt(eps). That would require control
-of the expert's kick against the learner's at every event, with remainder and spacing control. If
+the sign of gamma_j alone, and nothing here bounds that difference. No multi-event claim follows
+from the sign alone, in either direction: not that non-positive coupling throughout keeps the worst
+case at order sqrt(eps), and not that a larger expert kick produces a larger deviation from an
+eps-sized start. Either claim would require control of the expert's kick against the learner's at
+every event, with remainder and spacing control, and no such control is proved or assumed here. If
 gamma_j > 0 and the learner's next event is an exact graze, the learner's next square root has the
 fourth-root form in the Lean statement. In the tested 1D setups, repeated contacts with the same wall
 under an overdamped controller give gamma < 0, while contacts on opposite walls give gamma > 0.
@@ -200,13 +203,23 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
   gave gamma > 0, but tuning exact grazes failed for later taps and a noisy two-tap check showed no chaining, so
   the sign there is unresolved. Ringing makes "the next contact" ill-defined in this tap model.
 
-## 7. Action chunks
+## 7. Action chunks (open)
 
-With open-loop chunks of length k, the incoming deviation at an event inside a chunk is at most
-C_k eps with C_k = sum_{i<k} lambda_ol^i (lambda_ol the open-loop growth factor per step), so the worst-case
-jump is K sqrt(C_k eps) and the expected jump K kappa C_k eps. Restarting the chunk after an impact cannot
-change the jump itself, because the jump is set by D_j, which is fixed before the impact; it only shortens
-open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
+Whether Theorems 1 and 2 carry over to open-loop chunks of length k by replacing eps with
+C_k eps, where C_k = sum_{i<k} lambda_ol^i collects the within-chunk growth lambda_ol per step, is
+open, and no such replacement is claimed here. The hand argument for it has three gaps. Decay:
+(A) is contraction under feedback between events, and inside an open-loop chunk there is no
+feedback, so the deviation at a chunk start need not be of order eps (after an event it can be of
+order sqrt(eps)) and nothing here shows that chunk starts restore (I) or the spacing condition of
+Theorem 1. Spacing: (S) counts steps between events, but with chunks it also matters where events
+fall inside a chunk, and no spacing condition in those terms is proved. Anti-concentration: (AC)
+is a density for each margin given the incoming deviation, and fixing a whole chunk of actions in
+advance changes that conditional law, so (AC) inside a chunk, and the threshold
+rho^(tau-1)(rhobar + K kappa) <= 1/2 at the new constant, would have to be rechecked. Until those
+points are settled the worst- and average-case theorems are not claimed for chunked policies, with
+or without the constant C_k. What remains is the simulation below and one elementary observation:
+restarting the chunk after an impact cannot change the jump itself, because the jump is set by
+D_j, which is fixed before the impact; it only shortens open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
 4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation divided by eps is unchanged by restarting, at 112.5 in both cases, so that velocity deviation is about 1.12e-3 at eps 1e-5.
 
 ## 8. Known gaps and open points

@@ -27,7 +27,7 @@ Tap 2 overshoot per unit tap-1 deviation:
 | Alternating (both walls) | +0.215 | +0.031 | 0.000 |
 | Same wall | -0.226 | -0.032 | 0.000 |
 
-Same for E = 0 and 0.5, linear over offsets 1e-8 to 1e-4. This is the sign pattern of Proposition 3b, and the magnitudes match the 1D runs.
+Same for E = 0 and 0.5, linear over offsets 1e-8 to 1e-4. Those are the measured coupling signs in this tested setup, negative on the same wall and positive on alternating walls, and the magnitudes match the 1D runs. Proposition 3b is a one-step statement about the learner's own margin; it neither predicts nor is confirmed by these signs, and no multi-event consequence is claimed from it.
 
 ## Close contacts (`peg2d_close.py`, five taps, eps 1e-4 to 1e-8)
 

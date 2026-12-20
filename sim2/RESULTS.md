@@ -75,6 +75,8 @@ Largest E=0.5 outliers at margins ~1% are not primary grazes: the rebound's seco
 secondary bounces included. Consistent with the per-event picture, not a bug.
 
 ## Next proof step (proposed)
+
+> **Superseded as stated (Dec 20, 2026).** This was an early proposal, kept as a record. The proved statements are about the abstract recursion under (A), (B), (S) and (I), with (AC) and the spacing threshold for the average; see CLAIMS.md. Item (c) in particular is not established: action chunking is open, because replacing eps by a chunk constant would need decay, spacing and anti-concentration rechecked inside a chunk.
 For a hybrid system with one unilateral constraint, exponentially stable closed loop between impacts,
 and per-step action error eps:
 (a) worst case: sup deviation <= C sqrt(eps), tight (lower bound from a grazing orbit);

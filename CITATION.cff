@@ -20,20 +20,27 @@ keywords:
   - Lean 4
 abstract: >-
   A study of how far a behavior-cloned policy with per-step action error eps
-  drifts from its expert when the task has rigid impacts. The worst case is
-  of order sqrt(eps) under an eps-dependent event spacing and away from
-  sampling straddles. In the abstract recursion, adversarial margins keep
-  the worst case from vanishing at a fixed spacing. The mean is of order eps
-  under margin anti-concentration and the fixed-spacing contraction
-  threshold rho^(tau-1)(rhobar + K kappa) <= 1/2. Proposition 3b is a
-  one-step algebraic sign statement for the learner's own margin, and no
-  multi-event consequence is claimed from the sign alone. Several contacts
-  are covered under a summed event-bound hypothesis. Their average case
-  also needs per-margin anti-concentration, corner-gap densities, event
-  spacing and rho^(tau-1)L <= 1/2. For orthogonal same-step walls, Lean
+  drifts from its expert when the task has rigid impacts. The proved rates
+  concern an abstract deviation recursion: (A) contraction off events, (B)
+  an event bound with a square-root term, (S) event spacing and (I) an
+  initial deviation of order eps. Under (A), (B), (S) and (I) the worst
+  case is of order sqrt(eps) at an eps-dependent event spacing; reading it
+  for a physical loop also needs impacts away from sampling straddles. In
+  the abstract recursion, adversarial margins keep the worst case from
+  vanishing at a fixed spacing. The mean is of order eps only under (A),
+  (B), (S), (I), margin anti-concentration (AC) and the fixed-spacing
+  contraction threshold rho^(tau-1)(rhobar + K kappa) <= 1/2. Proposition
+  3b is a one-step algebraic sign statement for the learner's own margin,
+  and no multi-event consequence, in either direction, is claimed from the
+  sign alone. Several contacts are covered only under (A), (S), (I) with a
+  summed event bound assumed in place of (B). Their average case also
+  needs per-margin anti-concentration, bounded corner-gap densities and
+  rho^(tau-1)L <= 1/2. Corners give an order-one worst case in an explicit
+  wedge; a sampling straddle gives one only when the feedback gain and
+  impact speed are bounded below. For orthogonal same-step walls, Lean
   proves only that the velocity terms add, with separate apex deviations.
   No composition into the summed state bound is proved, and the bound is
-  not proved for general non-positive coupling. Corners and curved-wall
-  event bounds are treated under explicit conditions, without a Lean
-  composition theorem into the abstract recursion. Simulation only. Not
-  peer reviewed.
+  not proved for general non-positive coupling. Curved-wall event bounds
+  are proved under explicit conditions, without a Lean composition theorem
+  into the abstract recursion. Action chunking is open: no theorem
+  replaces eps by a chunk constant. Simulation only. Not peer reviewed.

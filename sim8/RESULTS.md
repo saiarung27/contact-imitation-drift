@@ -15,8 +15,9 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
    turned on, so band positions are not converged; the coarse boundary is (dtcheck.py).
 4. Drift (drift8.py, 1000 starts, one-step action perturbation of size eps before contact, eps 1e-10 to 1e-2):
    - Outcome flips (jam vs insert): 0 of 1000 for eps <= 1e-6, then 0.4%, 3.2%, 10%, 35% at 1e-5, 1e-4, 1e-3, 1e-2.
-     Each flip changes the depth by about 0.78 (the whole insertion), so the worst-case deviation is 0.78 for every eps
-     from 1e-4 up: exponent 0. The flip percentages grow sublinearly over the measured range, by
+     Each flip changes the depth by about 0.78 (the whole insertion), and the largest deviation is already
+     0.783 at eps = 1e-5 (max_over_eps = 78322.878 in drift8_mu1.0_th8.0_T80.json), so the worst case is
+     O(1) for every eps from 1e-5 up: exponent 0. The flip percentages grow sublinearly over the measured range, by
      factors of about 8.0, 3.2 and 3.5 per decade of eps, below the factor of 10 for linear growth.
      Their mean contribution still scales roughly like eps^0.65, so it is worse than linear.
    - Median deviation is linear (slope 1.1, D/eps about 0.13).
