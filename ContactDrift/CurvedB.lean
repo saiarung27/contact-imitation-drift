@@ -20,10 +20,12 @@ remains a separate modelling step.
 * `Setting.apex_sqrt_compare`: hence, with the second run's apex height as the margin `m`,
   `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')` (`lemma2`).
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
-  square-root gap replaced by `2 G(m, L_g δ')`, which gives the $G(m, L_g δ')$ term used in the manuscript. That is a $G$-shaped event bound, not yet assumption (B): composing it into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step.
+  square-root gap replaced by `2 G(m, L_g δ')`, which gives the $G(m, L_g δ')$ term used in the manuscript. That is a $G$-shaped event bound, not yet assumption (B): composing it into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. The coefficients still carry the `e √H₂ / a_L` error dependence, so a uniform constant needs `H₂` bounded.
 
 The Lipschitz bound on `g` is a hypothesis of these theorems, not a field of `Setting`; the round
-obstacle satisfies it (`Obstacle.setting_g_lip`).
+obstacle satisfies that Lipschitz bound on its region (`Obstacle.setting_g_lip`), but applying the
+event bounds there still needs runs staying in the region, apex and impact windows, and a positive
+lower speed bound so that `a_L > 0` holds along the runs.
 -/
 
 namespace ContactDrift.Curved

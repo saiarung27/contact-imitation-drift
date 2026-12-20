@@ -1,4 +1,4 @@
-"""Success rate of a trained policy on held-out seeds (2000+)."""
+"""Success rate of a trained policy on held-out seeds (2000+). Historical MLP count from this script has no saved output in this repository and is not verified here."""
 import numpy as np, sys, policy as P, expert as E, collect as C
 r = P.Runner(sys.argv[1]); N = int(sys.argv[2]); succ = 0
 for i in range(N):

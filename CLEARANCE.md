@@ -133,7 +133,7 @@ Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 
 **Verdict: CLEAN (web level).** Unchecked: Google Scholar.
 
-## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC)
+## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC) [superseded as the latest check by Check 11 on 2026-12-19; kept as a record]
 
 Run before the manuscript, as the standing gaps below require. Tools: web search
 (extended), Semantic Scholar web and OpenAlex web in a hosted browser (Semantic

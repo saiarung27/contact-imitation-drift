@@ -64,7 +64,7 @@ def test_anticoncentration_integral():
         Dv = 10.0 ** rng.uniform(-6, 2)
         p = 1.0 / (2 * Mv)
         grid = np.linspace(-Mv, Mv, 20000)   # even count: m = 0 is not a node
-        EG = np.trapezoid(_G(grid, Dv), grid) * p
+        EG = getattr(np, 'trapezoid', np.trapz)(_G(grid, Dv), grid) * p  # trapz on numpy < 2.0, same rule
         kappa = 4 * p * math.sqrt(Mv) + 1 / math.sqrt(Mv)
         worst = max(worst, EG / (kappa * Dv))
     assert worst <= 1.0

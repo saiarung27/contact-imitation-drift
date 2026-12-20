@@ -5,8 +5,8 @@
 5. steady push into wall: min gap last 50 steps 0.0  angle drift 0.0  held pairs 2  stats {'dropped_time': 0, 'penetration_fix': 0, 'painleve': 0, 'max_iters': 1}
    final angle (deg) -4.999999999999989  wall tilt 5 deg; held pairs (wall, corner): [[0, 0], [0, 2]]
 6. tuned amplitude [0.947497]  free violation [-6.207057e-17]
-   mu=0.0: tuned expert dev vs free 0.0e+00;  dev/sqrt(h): 0.0440 0.0440 0.0441 0.0443 0.0451 0.0474  fitted exponent 0.5055087317059275
-   mu=0.3: tuned expert dev vs free 0.0e+00;  dev/sqrt(h): 0.0483 0.0483 0.0484 0.0486 0.0493 0.0516  fitted exponent 0.5049309885633466
+   mu=0.0: tuned expert dev vs free 0.0e+00;  dev/sqrt(h): 0.0440 0.0440 0.0441 0.0443 0.0451 0.0474  fitted exponent 0.505509
+   mu=0.3: tuned expert dev vs free 0.0e+00;  dev/sqrt(h): 0.0483 0.0483 0.0484 0.0486 0.0493 0.0516  fitted exponent 0.504931
 7. mu=0.0 E=0.0: median dev/eps at 1e-10,1e-12,1e-14: 0.442 0.442 0.440 | max dev/eps: 2.3 2.3 2.28
 7. mu=0.0 E=0.5: median dev/eps at 1e-10,1e-12,1e-14: 0.463 0.463 0.472 | max dev/eps: 3.46 3.46 3.38
 7. mu=0.3 E=0.0: median dev/eps at 1e-10,1e-12,1e-14: 0.446 0.446 0.450 | max dev/eps: 2.56 2.56 2.51

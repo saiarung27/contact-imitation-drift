@@ -17,7 +17,7 @@ for _ in range(20000):
     Mv = 10**rng.uniform(-3, 1); Dv = Mv*10**rng.uniform(-6, 3); p = 1/(2*Mv)
     ms = np.linspace(-Mv, Mv, 4000)
     Gv = np.minimum(np.sqrt(Dv), Dv/np.sqrt(np.abs(ms)))
-    EG = np.trapezoid(Gv, ms)*p
+    EG = getattr(np, 'trapezoid', np.trapz)(Gv, ms)*p  # trapz on numpy < 2.0, same rule
     kappa = 4*p*np.sqrt(Mv) + 1/np.sqrt(Mv)
     worst = max(worst, EG/(kappa*Dv))
 print(f"(1) max over random (M, D) of E[G]/(kappa D) = {worst:.3f}  (must be <= 1)")

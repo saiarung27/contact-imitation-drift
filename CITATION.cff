@@ -26,8 +26,9 @@ abstract: >-
   initial deviation of order eps. Under (A), (B), (S) and (I) the worst
   case is of order sqrt(eps) at an eps-dependent event spacing; reading it
   for a physical loop also needs impacts away from sampling straddles. In
-  the abstract recursion, adversarial margins keep the worst case from
-  vanishing at a fixed spacing. The mean is of order eps only under (A),
+  the abstract recursion with K > 0 and 0 < rho < 1, adversarial exact-graze
+  margins keep the worst case from vanishing at a fixed spacing; with K = 0
+  there is no such term. The mean is of order eps under (A),
   (B), (S), (I), margin anti-concentration (AC) and the fixed-spacing
   contraction threshold rho^(tau-1)(rhobar + K kappa) <= 1/2. Proposition
   3b is a one-step algebraic sign statement for the learner's own margin,
@@ -40,7 +41,10 @@ abstract: >-
   impact speed are bounded below. For orthogonal same-step walls, Lean
   proves only that the velocity terms add, with separate apex deviations.
   No composition into the summed state bound is proved, and the bound is
-  not proved for general non-positive coupling. Curved-wall event bounds
-  are proved under explicit conditions, without a Lean composition theorem
-  into the abstract recursion. Action chunking is open: no theorem
+  not proved for general non-positive coupling, and positive coupling gives
+  a fourth-root term only at an exact second graze. The halving statement is
+  conditional on its step inequalities, not a consequence of the recursion
+  alone. Curved-wall event bounds are proved under explicit conditions,
+  with an error term depending on the second apex height, without a Lean
+  composition theorem into the abstract recursion. Action chunking is open: no theorem
   replaces eps by a chunk constant. Simulation only. Not peer reviewed.

@@ -34,8 +34,7 @@ Hybrid system: smooth controlled dynamics between impacts, frictionless unilater
 
 General Coulomb friction in 2D or more, Painleve paradoxes, tangential lift-off from persistent contact, Zeno chatter, trained neural policies, real-robot data.
 
-## Candidate card summary (from search, 2026-12-18)
+## Selection note (from search, 2026-12-18)
 
-- Score (reader value / tractability / verification / fallback, 0-2): 2 / 1 / 1 / 2 = 6. Selected on 2026-12-18 over the 3RR pentad real-count problem and sliding-squares hardness (working notes removed from the public tree in version 1.0.1 preparation).
 - Scoop risk: high. The posing groups say they expect the extension.
-- Smallest result worth keeping: a clean lower-bound example showing the O(eps) worst case fails at grazing, plus the linear average under anti-concentration.
+- Smallest result worth keeping: a clean lower-bound example showing the O(eps) worst case fails at grazing, plus the linear average under anti-concentration and its spacing threshold.

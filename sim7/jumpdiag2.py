@@ -1,4 +1,4 @@
-"""Substep-level look at the 1e-5 jump at control step 76 (seed 2100, perturbation 1e-6 at step 38, tight solver)."""
+"""Substep-level look at a historical diagnostic run (seed 2100, perturbation 1e-6 at step 38, tight solver) reported as a 1e-5 jump at control step 76; no saved output, not rerun, not verified."""
 import numpy as np, mujoco, policy as P, expert as E, collect as C
 r = P.Runner("policy_mlp.pt"); sd, tp, eps = 2100, 38, 1e-6
 def roll(du):

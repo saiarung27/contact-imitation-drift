@@ -56,9 +56,10 @@ step of an impact in either run. All numbers below are D/eps.
 - Mean Dx/eps (E=0, k=1) for N_g=0..4: 0.47, 1.99, 3.14, 4.02, 4.69; max 0.84, 11.1, 13.1, 13.1, 13.1.
   E=0.5: mean 0.47, 2.85, 4.65, 6.03, 7.06; max 0.84, 16.8, 20.1, 20.1, 20.1.
 - Final-state deviation is identical for every N_g (mean 0.13, max 0.59 at k=1): each jump decays before the next tap.
-- Reading: no compounding across contact events. The sup over the horizon behaves like the max of
-  independent per-event jumps (mean grows slowly with N_g, worst case does not grow). The original
-  per-event compounding conjecture is rejected for dynamics that are stable between contacts.
+- Reading (superseded as stated Dec 20, 2026): in this tested setup the worst case does not grow
+  with the number of taps. That is not a general no-compounding claim and not domination by the
+  largest actual jump; the proved statement bounds every post-event deviation by the uniform bound
+  J1 only for events separated enough to satisfy Theorem 1's eps-dependent spacing condition.
 
 ## 3. Chunking and restarting chunks at contact (e3, eps=1e-5)
 

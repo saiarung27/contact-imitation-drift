@@ -23,17 +23,17 @@ no project axioms).
 | Lemma 2 | `lemma2` |
 | Theorem 1 (worst case, upper bound) | `theorem1`, `theorem1_sqrt` |
 | Theorem 1 spacing condition | `spacing_of_log`, `spacing_of_sqrt` |
-| Proposition 1b | `prop1b`, `prop1b_not_vanishing` |
-| Proposition 3 (close events halve the exponent) | `halving_lower`, `halving_upper` |
+| Proposition 1b (fixed spacing, with `K > 0` and `0 < ρ < 1`) | `prop1b`, `prop1b_not_vanishing` |
+| Proposition 3 (conditional square-root iteration bounds; the recursion alone does not imply their step inequalities) | `halving_lower`, `halving_upper` |
 | Proposition 3b (sign of the coupling) | `prop3b_nonpos`, `prop3b_pos` |
 | Theorem 2, key bound | `lintegral_G_le_kappa` |
 | Theorem 2 | `theorem2` |
 | Corollary (imitation gap) | `imitation_gap` |
 | Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
 | Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
-| n-D grazing map, flat wall, constant acceleration: the square-root term of (B) | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
-| Two walls in one step: velocity terms add for orthogonal normals, with separate apex deviations and no composition into the summed state bound; fail for positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
-| Corner jump bound `J_c ≤ 2 ‖v‖`; when the impact order matters | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
+| n-D grazing map, flat wall, constant acceleration: velocity/position bound ingredients, not (B) itself and not composed into it | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
+| Two walls in one step: velocity terms add for orthogonal normals, with separate apex deviations and no composition into the summed state bound; fourth-root failure only at an exact second graze with positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
+| Corner jump bound `J_c ≤ 2 ‖v‖`; exact swap formula, vanishing for orthogonal normals (sufficient, not necessary) | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
 | Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
 | Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |

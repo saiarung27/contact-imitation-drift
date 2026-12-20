@@ -39,19 +39,22 @@ Mean over 200 starts of the worst position deviation from the expert, 5 seeds, 2
 | tap, hard wall 95th pct | 0.409 | 0.200 | 0.098 | 0.122 | 0.109 |
 
 Read: chunking still helps a lot with contact (k=1 is unstable for this smooth learner with or
-without a wall, the known Pitfalls effect). But with a hard wall the worst 5% of chunked rollouts
-are 2-4x worse than without it, while the mean barely moves. Contact makes the error heavy-tailed.
+without a wall, the known Pitfalls effect). With a hard wall the worst 5% of chunked rollouts are
+about 2.2x worse than without it at k = 5 and about 3.6x worse at k = 10, but 0.78x at k = 2 and
+1.58x at k = 20, so a 2-4x reading holds only for k = 5 and k = 10. The mean barely moves at those
+chunk lengths. Contact makes the error heavy-tailed in this toy setup.
 Caveats: the coarse simulator used for BC blurs the grazing law below delta about 1e-4; at the
 exact grazing amplitude the coarse model barely touches the wall, so the "graze" BC rows in
 bc_tap.json equal the no-wall rows and say nothing. The hit-fraction column there is a bug
 (always 0 for the hard wall) and should be ignored.
 
-## 3. Working conjecture (my reasoning, unproven)
-Replace EISS by an incremental bound that is linear away from contact and Hölder-1/2 within a
-window around each near-grazing contact onset. Then the chunked imitation gap should compound per
-near-grazing contact event, roughly eps -> eps^(1/2) per event, instead of per step, and chunk
-boundaries placed at contact onsets (closing the loop right after contact) should beat fixed-length
-chunks. Both statements are testable in this toy before any proof.
+## 3. Working conjecture at the time (superseded Dec 20, 2026)
+At the time this suggested replacing EISS by an incremental bound that is linear away from contact
+and Hölder-1/2 within a window around each near-grazing contact onset, with compounding per
+near-grazing contact event. That conjecture is superseded as stated: the proved statements are about
+the abstract recursion under (A), (B), (S) and (I), with (AC) and the spacing threshold for the
+average, no compounding is claimed only across events separated enough for Theorem 1, the halving
+statement is conditional on its step inequalities, and action chunking is open. See CLAIMS.md.
 
 ## Next steps
 1. Event-accurate vectorized simulator so the BC study resolves the grazing regime.

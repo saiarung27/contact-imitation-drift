@@ -19,17 +19,14 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
      0.783 at eps = 1e-5 (max_over_eps = 78322.878 in drift8_mu1.0_th8.0_T80.json), so the worst case is
      O(1) for every eps from 1e-5 up: exponent 0. The flip percentages grow sublinearly over the measured range, by
      factors of about 8.0, 3.2 and 3.5 per decade of eps, below the factor of 10 for linear growth.
-     Their mean contribution still scales roughly like eps^0.65, so it is worse than linear.
-   - Median deviation is linear (slope 1.1, D/eps about 0.13).
-   - Rattling: about 2% of inserted starts (those just past a jam band edge) leave the mouth tilted about 3.7 degrees
-     and bounce between the slot walls about 20 times. The gain grows about 3x per bounce, reaching 1e8 to 1e11 by the
-     end (linear down to eps 1e-15, checked in floor8.py), so the deviation saturates near 1e-3 (the clearance
-     scale) for any eps above about 1e-13.
-   - Slopes over all eps: mean 0.64, median 1.10, max 0.33. Mean D/eps rises from 28 at 1e-2 to 8e4 at 1e-10 because of
-     the rattling runs. The mean is linear only below about 1e-13, with a constant near 1e9.
-5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow sublinearly in eps, with an exponent near 0.65. Because each flip has size about 0.78, the mean contribution is worse than linear, and no linear-in-eps mean contribution is claimed from these runs. The new effect is rattling: repeated full impacts multiply the
-   sensitivity exponentially in the number of bounces, which the theory's constants allow but which makes the averaged
-   bound useless in practice. No real robot; one geometry, one compliance setting, one friction value that jams.
+     A log-log fit of the flip percentages gives exponent 0.634, while the endpoint ratio gives 0.648.
+     Their mean contribution still scales roughly like eps^0.63 to eps^0.65, so it is worse than linear.
+   - Median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data (0.134 at each eps from 1e-10 to 1e-5); the fitted median slope over all eps is 1.1.
+   - Rattling: historical runs with no saved output in this repository, not rerun, reported about 2% of inserted starts leaving the mouth tilted about 3.7 degrees
+     and bouncing between the slot walls about 20 times, with gain growing about 3x per bounce to 1e8 to 1e11, so the deviation would saturate near 1e-3 (the clearance
+     scale) for eps above about 1e-13. Those rattling numbers are not verified here.
+   - Slopes over all eps: mean 0.64, median 1.10, max 0.33. Mean D/eps in the saved data rises from 28 at 1e-2 to 8e4 at 1e-10. No claim that the mean is linear below about 1e-13 with a constant near 1e9 is verified here; that reading came from the historical rattling runs above.
+5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow sublinearly in eps, with a fitted exponent of 0.634 and an endpoint exponent of 0.648. Because each flip has size about 0.78, the mean contribution is worse than linear, and no linear-in-eps mean contribution is claimed from these runs. The historical rattling reports, not verified here, described repeated full impacts multiplying sensitivity exponentially in the number of bounces; that would not contradict the averaged theorem as stated, whose constant max(2L, 1) A0 eps is event-independent, but would mean its hypotheses fail for those runs or that L is enormous for this system. No real robot; one geometry, one compliance setting, one friction value that jams.
 
 Files: boundary.py, divergence.py, jumpstep.py and slivers.py (with boundary_mu1.0_th8.0_T80.json, divergence.npy,
 slivers_random.npy) were run on the first, box-box version of mjslot.py and document the artifact in item 2; mjslot.py

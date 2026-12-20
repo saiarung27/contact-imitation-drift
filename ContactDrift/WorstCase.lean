@@ -1,7 +1,7 @@
 import ContactDrift.Basic
 
 /-!
-# Worst case: Theorem 1, Proposition 1b, the halving of the exponent, Proposition 3b
+# Worst case: Theorem 1, Proposition 1b, conditional square-root iteration, Proposition 3b
 
 The abstract deviation recursion of `proof/PROOF_1D.md`, Section 3:
 
@@ -262,10 +262,15 @@ lemma log_div_sqrt {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) :
   rw [Real.log_div hC.ne' (Real.sqrt_pos.2 hε).ne', Real.log_sqrt hε.le, one_div, Real.log_inv]
   ring
 
-/-! ### Halving of the Hölder exponent (Proposition 3, close events) -/
+/-! ### Conditional square-root iteration (Proposition 3)
 
-/-- **Halving, lower bound.** If `x (k+1) ≥ c √(x k)` and `x 0 ≥ ε`, then
-`x k ≥ c^(2 - 2·2^(-k)) ε^(2^(-k))`: the exponent of `ε` halves at every event. -/
+These are conditional bounds on a sequence satisfying a square-root step inequality at every step.
+The abstract recursion alone does not imply either step inequality for close grazes: margins bounded
+away from zero give a linear term, and `K = 0` gives no square-root term. -/
+
+/-- **Conditional iteration, lower bound.** If `x (k+1) ≥ c √(x k)` for every `k` and `x 0 ≥ ε`,
+then `x k ≥ c^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it does not derive it
+from the abstract recursion or from close grazes. -/
 theorem halving_lower {x : ℕ → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) (h0 : ε ≤ x 0)
     (hstep : ∀ k, c * √(x k) ≤ x (k + 1)) :
     ∀ k, c ^ (2 - 2 * (1 / 2 : ℝ) ^ k) * ε ^ ((1 / 2 : ℝ) ^ k) ≤ x k := by
@@ -284,8 +289,9 @@ theorem halving_lower {x : ℕ → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
       _ ≤ c * √(x k) := by gcongr
       _ ≤ x (k + 1) := hstep k
 
-/-- **Halving, upper bound.** If `0 ≤ x (k+1) ≤ C √(x k)` and `x 0 ≤ ε`, then
-`x k ≤ C^(2 - 2·2^(-k)) ε^(2^(-k))`. -/
+/-- **Conditional iteration, upper bound.** If `x (k+1) ≤ C √(x k)` for every `k` and `x 0 ≤ ε`,
+then `x k ≤ C^(2 - 2·2^(-k)) ε^(2^(-k))`. This assumes the step inequality; it does not derive it
+from the abstract recursion or from close grazes. -/
 theorem halving_upper {x : ℕ → ℝ} {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) (h0 : x 0 ≤ ε)
     (hstep : ∀ k, x (k + 1) ≤ C * √(x k)) :
     ∀ k, x k ≤ C ^ (2 - 2 * (1 / 2 : ℝ) ^ k) * ε ^ ((1 / 2 : ℝ) ^ k) := by
@@ -303,7 +309,7 @@ theorem halving_upper {x : ℕ → ℝ} {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε)
             Real.sqrt_eq_rpow, Real.mul_rpow (by positivity) (by positivity)]
           ring
 
-/-! ### Proposition 1b: at a fixed spacing the worst case does not vanish -/
+/-! ### Proposition 1b: at a fixed spacing, with `K > 0` and `0 < ρ < 1`, the worst case does not vanish -/
 
 /-- Events every `τ` steps: at `τ, 2τ, 3τ, …`. -/
 def evEvery (τ t : ℕ) : Prop := 0 < t ∧ τ ∣ t
@@ -412,11 +418,13 @@ lemma rpow_half_pow_ge {ε : ℝ} {k : ℕ} (hε0 : 0 < ε) (hk : Real.log (1 / 
         rw [Real.exp_neg, Real.exp_log two_pos, one_div]
     _ ≤ Real.exp (Real.log ε * (1 / 2 : ℝ) ^ k) := Real.exp_le_exp.2 this
 
-/-- **Proposition 1b.** Fix the spacing `τ ≥ 1`. For every `ε ∈ (0, 1]` the adversarial trajectory
-(events every `τ` steps, exact grazes) satisfies hypotheses (A), (B), (S) of Theorem 1, and once
-`log (1/ε) ≤ 2^k log 2` (about `log₂ log₂ (1/ε)` events) its post-event deviation is at least
-`K √(min (c, c²) / 2)` with `c = ρ^(τ-1) K`, a level that does not depend on `ε`. So at a fixed
-spacing no bound that vanishes with `ε` follows from (A), (B), (S). -/
+/-- **Proposition 1b.** Fix the spacing `τ ≥ 1` and assume `K > 0` and `0 < ρ < 1`; both positivity
+conditions are essential, since `K = 0` removes the square-root term. For every `ε > 0` the
+adversarial trajectory (events every `τ` steps, exact grazes) satisfies hypotheses (A), (B), (S)
+and (I), and once `log (1/ε) ≤ 2^k log 2` (about `log₂ log₂ (1/ε)` events) its post-event deviation
+is at least `K √(min (c, c²) / 2)` with `c = ρ^(τ-1) K`, a level that does not depend on `ε`. So at
+a fixed spacing, under those positivity conditions, no bound that vanishes with `ε` follows from
+(A), (B), (S) and (I). -/
 theorem prop1b {τ : ℕ} (hτ : 1 ≤ τ) {ρ b ρbar K ε : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b)
     (hρbar : 0 ≤ ρbar) (hK : 0 < K) (hε0 : 0 < ε) :
     advδ τ ρ b ρbar K ε 0 ≤ b / (1 - ρ) * ε ∧
@@ -466,8 +474,8 @@ theorem prop1b {τ : ℕ} (hτ : 1 ≤ τ) {ρ b ρbar K ε : ℝ} (hρ0 : 0 < �
   have := hnn ((k + 1) * τ)
   nlinarith
 
-/-- Proposition 1b in one line: there is a level `L > 0` such that for every `ε ∈ (0, 1]` some
-step of the adversarial trajectory exceeds `L`. Compare `theorem1_sqrt`, where the bound tends to
+/-- Proposition 1b in one line, under `K > 0` and `0 < ρ < 1`: there is a level `L > 0` such that
+for every `ε > 0` some step of the adversarial trajectory reaches at least `L`. Compare `theorem1_sqrt`, where the bound tends to
 `0` with `ε` under the `ε`-dependent spacing. -/
 theorem prop1b_not_vanishing {τ : ℕ} (hτ : 1 ≤ τ) {ρ b ρbar K : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
     (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 < K) :

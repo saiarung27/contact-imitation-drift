@@ -4,27 +4,36 @@ import ContactDrift.Average
 # Several contacts per step and corners (`proof/PROOF_GENERAL.md`)
 
 The recursion arguments of Theorems 1 and 2 never use the dimension. What changes in `n`
-dimensions with several frictionless constraints is the event bound (B):
+dimensions with several frictionless constraints is the event bound, which is assumed here in
+summed form rather than derived:
 
 * several constraints can graze in one step, each with its own margin `m_i` and constant `K_i`,
-  so (B) carries `∑ᵢ Kᵢ G(mᵢ, D)` (Theorems 1G and 2G);
-* at a corner (two constraints hit in the same instant, sequential Newton impacts) the order of
-  the two impacts can differ between expert and learner only if the expert's impact-time gap `s`
-  satisfies `|s| ≤ L_s D`, and then the step map jumps by at most `J_c` (Proposition 4).
+  so the assumed bound carries `∑ᵢ Kᵢ G(mᵢ, D)`. The worst-case statement `theorem1_multi` uses
+  exactly that bound, with no corner term, together with (A), (S), (I) and the spacing condition;
+* the average-case statement `theorem2_multi` additionally carries finitely many corner terms.
+  Modelling a corner by a window `|s_k| ≤ L_k D` and a jump size `J_k` inside it is a hypothesis
+  of that theorem, as is the summed bound itself; neither is derived from the geometry here. It
+  also assumes (A), (S) and (I), anti-concentration for each margin, a bounded density for each
+  corner gap, and the spacing threshold with the corner terms included.
 
-So the event bound used here is
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`.
+So the event bound assumed for `theorem2_multi` is
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`,
+while `theorem1_multi` assumes the same bound without the corner sum.
 
-Where the ingredients are proved: the square-root term for each flat wall under constant
-acceleration in any dimension is `FlatWall.event_bound_v` / `FlatWall.event_bound_q`; that two
-walls in one step add their velocity terms, with separate apex deviations,
-holds for orthogonal normals (`FlatWall.two_walls_add`,
-`FlatWall.event_bound_two_orthogonal`) and fails when the coupling is positive
-(`FlatWall.wall2_not_sqrt`). That addition is an ingredient only. No
-composition into the summed state bound is proved, even for orthogonal
-normals, and the summed form is not established for general non-positive
-coupling. In the theorems below it is a hypothesis; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
-state-dependent version of the grazing map is `Curved.Setting.event_bound`.
+Where the ingredients are proved: for each flat wall under constant acceleration in any dimension,
+`FlatWall.event_bound_v` and `FlatWall.event_bound_q` give velocity and position bounds with
+separate apex deviations and, for position, further terms not bounded by the incoming deviation
+alone; they are ingredients, not the summed bound. That two walls in one step add their velocity
+terms, with separate apex deviations, holds for orthogonal normals (`FlatWall.two_walls_add`,
+`FlatWall.event_bound_two_orthogonal`). With positive coupling at an exact second graze the
+fourth-root term breaks any square-root bound (`FlatWall.wall2_not_sqrt`); for a fixed positive
+second apex height the term instead tends to its square root. No composition into the summed state
+bound is proved, even for orthogonal normals, and the summed form is not established for general
+non-positive coupling. In the theorems below it is a hypothesis; the corner jump bound
+`J_k ≤ 2 ‖v‖` for a given impact sequence is `FlatWall.corner_jump_le`, which does not by itself
+supply the window or jump-size hypotheses. The curved-wall event bounds are
+`Curved.Setting.event_bound` and `event_bound_one`, under their own explicit conditions and with no
+composition into the recursion proved here.
 
 ## Correction to the hand statement of Proposition 4
 
@@ -40,8 +49,9 @@ open MeasureTheory ProbabilityTheory Real Set
 
 /-! ### Theorem 1 with several contacts per step -/
 
-/-- **Theorem 1G (worst case, several frictionless contacts).** If each event step satisfies
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D)`, Theorem 1 holds with `K = ∑ᵢ Kᵢ`. -/
+/-- **Theorem 1G (worst case, several frictionless contacts).** Under (A), (S) and (I), the spacing
+condition, and the summed event bound `δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D)` assumed as a hypothesis
+(with no corner term in this statement), Theorem 1 holds with `K = ∑ᵢ Kᵢ`. -/
 theorem theorem1_multi (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ → Fin n → ℝ)
     {ρ b ρbar ε : ℝ} {K : Fin n → ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : ∀ i, 0 ≤ K i)
@@ -141,10 +151,13 @@ lemma lintegral_cornerJump_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {Jc L
 
 /-! ### Theorem 2 with several contacts and corners -/
 
-/-- **Theorem 2G with corners (average case).** Each event step satisfies
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`: several grazing contacts and
-several corners. Each margin `mᵢ` has, given `D`, a density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and each
-corner gap `s_k` has, given `D`, a density at most `p_k` on `[-S_k, S_k]`. With
+/-- **Theorem 2G with corners (average case).** Under (A), (S) and (I), assume each event step
+satisfies the summed bound with finitely many corner terms,
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`; the summed bound, the corner
+windows and the jump sizes are modelling hypotheses, not derived here. Each margin `mᵢ` satisfies
+anti-concentration given `D` with density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and each corner gap `s_k`
+has, given `D`, a density at most `p_k` on `[-S_k, S_k]`, with the measurability and positivity
+hypotheses in the statement. With
 `L = ρ̄ + ∑ᵢ Kᵢ κ(pᵢ, Mᵢ) + ∑ₖ J_k (2 p_k + 1/S_k) L_k` and spacing `ρ^(τ-1) L ≤ 1/2`, the mean
 deviation satisfies `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. -/
 theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]

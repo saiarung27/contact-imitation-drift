@@ -13,9 +13,12 @@ is outside, `g(q, v) = R² - ‖q‖² ≤ 0`. Then
 * the Newton impact direction is `V(q, v) = (0, -q / (2 ‖q‖²))`, the normal direction in velocity
   space scaled so that `g₁(z - c V z) = g₁(z) - c`.
 
-`setting` builds the `Setting` on the region `R/2 ≤ ‖q‖ ≤ Q`, `‖v‖ ≤ V_m`, with explicit Lipschitz
-constants. So `Setting.event_bound` and `Setting.event_bound_one` apply to a point bouncing off a
-round obstacle in any dimension.
+`setting` builds the structural `Setting` on the region `R/2 ≤ ‖q‖ ≤ Q`, `‖v‖ ≤ V_m`, with
+explicit Lipschitz constants, and `setting_g_lip` gives the Lipschitz gap there. That does not by
+itself satisfy all the hypotheses of `Setting.event_bound` or `Setting.event_bound_one`: applying
+them to a point bouncing off a round obstacle still needs the runs staying in that region, apexes
+and impacts in the stated windows, and a positive lower speed bound along the runs, since the
+curvature `-g₂ = 2 ‖v‖²` must stay at least `a_L > 0`.
 -/
 
 namespace ContactDrift.Curved.Obstacle

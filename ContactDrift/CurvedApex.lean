@@ -24,8 +24,10 @@ Proved here:
   `impact_speed_compare`:
   `|S₁ - S₂| ≤ a_U (√(2 a_U) / a_L) (|√H₁ - √H₂| + e √H₂ / a_L) + e √(2 H₂ / a_L)`.
 
-The last two are the core of the curved-wall event bound: impact speeds and impact times of two
-nearby runs differ by at most `K |√H₁ - √H₂|` plus a term linear in the curvature difference.
+The last two are the core of the curved-wall event bound. Their error terms are
+`e √H₂ / a_L` (and `e √(2 H₂ / a_L)` for speeds), so any constant `K` in a clean reading
+`K |√H₁ - √H₂|` plus a term linear in `e` alone would depend on `H₂`, unless `H₂` is bounded
+above as an extra hypothesis.
 -/
 
 namespace ContactDrift.Curved

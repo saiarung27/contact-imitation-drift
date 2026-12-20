@@ -1,11 +1,11 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional on its step inequalities; the fourth-root term needs an exact graze.
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
 tighten_checks.py); the recursion arguments are checked by hand and by simulation of the abstract recursion.
-Lean formalization (Dec 18, later): Lemma 2, Theorems 1 and 2, Propositions 1b, 3 (halving) and 3b, and the
+Lean formalization (Dec 18, later): Lemma 2, Theorems 1 and 2, Propositions 1b, 3 (conditional square-root iteration) and 3b, and the
 corollary are checked in Lean 4 for the abstract recursion of Section 3; Lemma 1 in the constant-acceleration
 model. See ../ContactDrift/ and the README section "Lean formalization" for the theorem names. The formalization
 corrected two constants (Correction 3, marked below). Not peer reviewed.
@@ -17,7 +17,7 @@ known in the stochastic-dynamics literature (Simpson, Hogan & Kuske, arXiv 1207.
 (arXiv 2301.11187), for prediction in piecewise-affine systems. The new part here, as far as the Dec 18-19 clearance
 found, is the imitation-learning statement: tight worst case, linear expectation under per-event margin
 anti-concentration, no compounding across events separated enough for Theorem 1, exponent loss for clustered events, and the
-chunking question, which is open: no theorem here replaces eps by a chunk constant.
+chunking question, which is open: no theorem here replaces eps by a chunk constant. No compounding is claimed only across events separated enough for Theorem 1, and exponent loss only under the conditional step inequalities of Proposition 3.
 
 ## 1. Setting
 
@@ -100,12 +100,16 @@ expert's impact to the nearest sampling instant, so the average stays linear whe
 of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed, O(1) only when both are bounded below. The square-root worst case needs impacts away from sampling
 instants.
 
-Proposition 1b (the separation condition is necessary; added in the tightening pass). Fix tau, so that
-r := rho^(tau-1) does not shrink with eps, with r rhobar < 1, and let the margins be adversarial (each m_j
-within D_j of zero, the worst case over task geometries). Then D_{j+1} >= r K sqrt(D_j) roughly, whose fixed
-point is sqrt(D*) = r K / (1 - r rhobar). From D_1 = eps the deviation reaches a neighbourhood of D* after
-about log2 log(1/eps) events and stays there: the worst case is an eps-independent constant, not
-O(sqrt(eps)). So in this abstract model, with adversarial margins at a fixed spacing, the worst case is O(1) once N exceeds about log2 log(1/eps). Physical realization of those margins is separate. Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
+Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
+tau, and assume K > 0 and 0 < rho < 1; both are hypotheses of the Lean statement, and without K > 0
+the conclusion is false, since K = 0 removes the square-root term. The adversarial trajectory in Lean
+has exact grazes (m_j = 0) every tau steps and satisfies (A), (B), (S) and (I) with equality in the
+recursion. Along its event subsequence the incoming deviations satisfy D_{j+1} >= rho^(tau-1) K
+sqrt(D_j), so the conditional lower iteration bound applies and, once log(1/eps) <= 2^k log 2, that
+is after about log2 log2(1/eps) events, the post-event deviation is at least
+K sqrt(min(c, c^2)/2) with c = rho^(tau-1) K, a level independent of eps. So in this abstract model,
+with K > 0, 0 < rho < 1 and adversarial exact-graze margins at a fixed spacing, no bound vanishing
+with eps follows. Physical realization of those margins is separate. Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
 K = 1, tau = 12, 60 events): sup = 0.121, 0.113, 0.113, 0.113, 0.113 for eps = 1e-4 ... 1e-12, matching the
 predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau twice the threshold of Theorem 1,
 sup / sqrt(eps) = 2.54, 2.45, 2.45 for eps = 1e-4, 1e-8, 1e-12.
@@ -142,7 +146,7 @@ off events E delta_{t+1} <= rho E delta_t + b eps. Over one gap, E D_{j+1} <= rh
 + A0 eps <= E D_j / 2 + A0 eps, so E D_j <= 2 A0 eps for all j and the bound on E delta_t follows. QED.
 
 What this does and does not say. The bound is on E delta_t at each time, not on E sup_t delta_t. Combined
-with Proposition 1b it gives a sharp contrast inside the abstract model: at a fixed spacing with adversarial margins the worst case is O(1) after a few events, while under (AC) and the threshold above the average stays O(eps). Check (tighten_checks.py, same constants, tau = 12,
+with Proposition 1b it gives a sharp contrast inside the abstract model: at a fixed spacing with adversarial margins the worst case is O(1) after a few events, while under (AC) and the threshold above the average is O(eps). Check (tighten_checks.py, same constants, tau = 12,
 60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
 eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
 
@@ -162,28 +166,34 @@ whatever the number of events. That bound is not domination by the largest actua
 (e2, 4 taps): worst case of Dx/eps for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0; two taps already 11.3), 14.9 vs 17.2 (E = 0.5); final-state
 deviation identical for every number of taps.
 
-Close events. When the spacing is below about log(1/eps) / (2 log(1/rho)) steps, the recursion
-D_{j+1} ~ r K sqrt(D_j) applies with r not small enough to restore the eps floor. Starting from
-D_1 = eps, after n such events D ~ (rK)^(2 - 2^(1-n)) eps^(2^-n), so the Holder exponent halves at
-every event until the level D* of Proposition 1b is reached. Back-to-back grazes (tau = 1) are the
-extreme case. In the abstract model this is attained by choosing each margin within D_j of zero.
-Whether a physical task produces such sequences is a separate modelling question. The one-step sign
-statement below does not settle it, because it does not compare the learner's kick with the expert's.
+Close events. Proposition 3 is a conditional iteration statement, not a consequence of the abstract
+recursion alone. If a deviation sequence satisfies x_{j+1} >= c sqrt(x_j) at every step with x_0 >= eps,
+then x_n >= c^(2 - 2^(1-n)) eps^(2^-n); if it satisfies x_{j+1} <= C sqrt(x_j) at every step with
+x_0 <= eps, then x_n <= C^(2 - 2^(1-n)) eps^(2^-n). In either conditional case the Holder exponent
+in the bound halves per step. But (B) alone does not give either step inequality for close grazes:
+for margins bounded away from zero, G(m, D) is linear in D, and with K = 0 there is no square-root
+term at all. The adversarial trajectory of Proposition 1b does satisfy a lower step inequality along
+its event subsequence, but its deviation is not asserted to equal the lower bound. Whether a physical
+task produces sequences satisfying such a step inequality is a separate modelling question. The
+one-step sign statement below does not settle it, because it does not compare the learner's kick with
+the expert's.
 
 Proposition 3b (one-step sign statement; added Dec 18 after the physical test). Write the learner's
-margin at the next event as h^_{j+1} = m_{j+1} + l_{j+1} + gamma_j sqrt(h^_j+) + O(D_j), where
-l_{j+1} is the part carried linearly from the ordinary deviation and gamma_j sqrt(h^_j+) is the part
-carried from the learner's impact impulse at event j. If gamma_j <= 0, then
-sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + O(D_j))+). That is an algebraic comparison between two
-expressions for the learner's margin. It is not a comparison with the expert. If s_L and s_E are the
+margin at the next event as h^_{j+1} = m_{j+1} + l_{j+1} + gamma_j sqrt(h^_j+) + r_j, where
+l_{j+1} is the part carried linearly from the ordinary deviation, gamma_j sqrt(h^_j+) is the part
+carried from the learner's impact impulse at event j, and r_j is one exact remainder term, the same
+term on both sides of the comparison below. Writing O(D_j) on both sides would not be valid, since
+two O(D_j) terms need not be equal or ordered. If gamma_j <= 0, then
+sqrt(h^_{j+1}+) <= sqrt((m_{j+1} + l_{j+1} + r_j)+). That is an algebraic comparison between two
+expressions for the learner's margin, with the identical remainder r_j in both. It is not a comparison with the expert. If s_L and s_E are the
 learner's and expert's square-root kicks, the deviation is governed by gamma_j (s_L - s_E), not by
 the sign of gamma_j alone, and nothing here bounds that difference. No multi-event claim follows
 from the sign alone, in either direction: not that non-positive coupling throughout keeps the worst
 case at order sqrt(eps), and not that a larger expert kick produces a larger deviation from an
 eps-sized start. Either claim would require control of the expert's kick against the learner's at
 every event, with remainder and spacing control, and no such control is proved or assumed here. If
-gamma_j > 0 and the learner's next event is an exact graze, the learner's next square root has the
-fourth-root form in the Lean statement. In the tested 1D setups, repeated contacts with the same wall
+gamma_j > 0 and the learner's next event is an exact graze (m_{j+1} + l_{j+1} + r_j = 0), the learner's next square root has the
+fourth-root form sqrt(gamma_j) (h^_j+)^(1/4) in the Lean statement; for a fixed positive value of m_{j+1} + l_{j+1} + r_j it instead tends to the square root of that value as h^_j -> 0. In the tested 1D setups, repeated contacts with the same wall
 under an overdamped controller give gamma < 0, while contacts on opposite walls give gamma > 0.
 Those tests use exact expert grazes and learner overshoots, so they do not test the expert-kick case.
 Physical test (sim2/close_contacts.py, close_coupling.py, two_walls.py; exact event simulator; 5 taps tuned so
@@ -191,11 +201,10 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
 - One wall, overdamped control: measured gamma/deviation = -0.23 (0.5 s spacing) and -0.03 (1.0 s), exactly
   linear over offsets 1e-10..1e-4. Exponent per tap 0.50, 0.50, 0.50, 0.52, 0.53 at 0.5 s spacing: no chaining.
 - Two opposite walls, alternating taps: exponent per tap 0.50, 0.28, 0.13, 0.06, 0.01 (1.0 s spacing, E = 0)
-  and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the predicted 0.5, 0.25, 0.125, 0.0625, 0.031, until the
+  and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the conditional-iteration exponents 0.5, 0.25, 0.125, 0.0625, 0.031, until the
   deviation saturates at an eps-independent level (max deviation / eps reaches 1.9e6 at eps = 1e-8). With E = 0.5
-  the same pattern: 0.51, 0.27, 0.11, 0.01, 0.00. With 4 s spacing: 0.50-0.51 for every tap (separated, no chaining).
-- Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00-1.07 for every tap,
-  every spacing, both walls; mean deviation / eps between 0.3 and 1.2 (2.6 at most at eps = 1e-4, 0.5 s, E = 0.5).
+  the same pattern: 0.51, 0.27, 0.11, 0.01, 0.00. With 4 s spacing: 0.503 to 0.517 for every tap (separated, no chaining in this setup).
+- Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00 to 1.14 over the full saved table, and mean deviation / eps 0.317 to 5.105 over that full table; narrower ranges quoted earlier were subset or endpoint readings.
 - Prior work (quick check, Dec 18): how the square-root term propagates through later iterates of an impact map
   is studied in dynamics; Simpson & Ghosh (arXiv 2602.22797, Feb 2026) treat resonant cases where it vanishes in
   some iterate. That is related and gets credit. No learning or imitation result using this one-step sign statement turned up (two web searches; no Google Scholar).

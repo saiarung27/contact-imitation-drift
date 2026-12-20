@@ -20,13 +20,19 @@ Proved here:
 * exact outgoing state, valid for every `H` (for `H ≤ 0` there is no impact):
   `v_out = v + s g - (1 + E) √(2aH⁺) ν`,
   `q_out = q + s v + (s²/2) g - (1 + E) (√(2aH⁺) (s - t*) + 2 H⁺) ν`;
-* the event bound for two different states, with their own apex times
-  (`event_bound_v`, `event_bound_q`), which with the input bounds `apexHeight_lipschitz`,
-  `apexTime_lipschitz` is assumption (B) of the hand proof in this model.
+* velocity and position bounds for two different states, with their own apex times
+  (`event_bound_v`, `event_bound_q`), together with the input bounds `apexHeight_lipschitz` and
+  `apexTime_lipschitz`. These are ingredients only: they are not assumption (B), not a general
+  event bound, and no theorem here composes them into (B) or into a summed state bound. In
+  particular `event_bound_q` carries a free-flight difference, a term proportional to
+  `|s - t*₁| G(m, D)`, a term `speed₂ |t*₁ - t*₂|` with the second run's impact speed unbounded in
+  the statement, and `2 |H₁ - H₂|`, none of which is bounded by the incoming deviation alone
+  without further hypotheses.
 
-The general case (curved constraints, state-dependent forces, a mass matrix) is proved separately
-in `CurvedApex`, `CurvedGap` and `CurvedStep`, by comparing two trajectories with Gronwall and the
-gap curvature bounds, without differentiating the flow.
+Curved constraints, state-dependent forces and a mass matrix are treated separately in
+`CurvedApex`, `CurvedGap` and `CurvedStep`, by comparing two trajectories with Gronwall and the
+gap curvature bounds, without differentiating the flow; those event bounds likewise carry their
+own explicit conditions and are not composed with the abstract recursion here.
 -/
 
 namespace ContactDrift.FlatWall
@@ -347,9 +353,10 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
   each with its own apex deviation (`two_walls_add`, `event_bound_two_orthogonal`). That addition
   does not by itself compose into the summed state bound.
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
-  wall-2 graze the second square root is of order `H₁^(1/4)`, not bounded by any `C √H₁`
-  (`wall2_not_sqrt`). So the "add their terms" bound is false in that case; this is
-  Proposition 3b inside one step.
+  wall-2 graze (`H₂ = 0`) the second square root is of order `H₁^(1/4)`, not bounded by any
+  `C √H₁` (`wall2_not_sqrt`). For fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`, so the
+  fourth-root reading needs the exact-graze hypothesis. So the "add their terms" bound is false in
+  the exact-graze positive-coupling case; this is the same one-step algebra as Proposition 3b.
 -/
 
 section TwoWalls
@@ -453,9 +460,10 @@ theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W}
     _ ≤ ‖v₁ - v₂‖ + 2 * (1 + E₁) * √(2 * a₁) * G m₁ D₁ + 2 * (1 + E₂) * √(2 * a₂) * G m₂ D₂ := by
         linarith
 
-/-- **Positive coupling breaks additivity.** If wall 2 is grazed exactly (`H₂ = 0`) and `γ > 0`,
-the wall-2 square-root term after the wall-1 impact, `√((γ √h + β h)⁺)` with `h = H₁`, is not
-bounded by any `C √h`. -/
+/-- **Positive coupling breaks additivity at an exact graze.** If wall 2 is grazed exactly
+(`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
+`√((γ √h + β h)⁺)` with `h = H₁`, is not bounded by any `C √h`. For fixed `H₂ > 0` the
+corresponding term instead tends to `√H₂` as `h → 0`. -/
 theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0) := by
   set x := √γ / (|C| + 1) with hx
@@ -549,8 +557,10 @@ theorem corner_jump_le (l₁ l₂ : List (ℝ × W))
   calc ‖impacts l₁ v - impacts l₂ v‖ ≤ ‖impacts l₁ v‖ + ‖impacts l₂ v‖ := norm_sub_le _ _
     _ ≤ 2 * ‖v‖ := by linarith
 
-/-- **How much the impact order matters.** Swapping two Newton impacts changes the outcome by
-`(1 + E₁)(1 + E₂) ⟪ν₁, ν₂⟫ (⟪ν₂, v⟫ ν₁ - ⟪ν₁, v⟫ ν₂)`. -/
+/-- **Exact effect of swapping two impacts.** Swapping two Newton impacts changes the outcome by
+`(1 + E₁)(1 + E₂) ⟪ν₁, ν₂⟫ (⟪ν₂, v⟫ ν₁ - ⟪ν₁, v⟫ ν₂)`. Only this formula, and the sufficiency of
+orthogonality below, are claimed: the change can also vanish without orthogonal normals, for
+example when `ν₁ = ν₂` and `v` is along that normal. -/
 theorem newton_comm (E₁ E₂ : ℝ) (ν₁ ν₂ v : W) :
     newton E₁ ν₁ (newton E₂ ν₂ v) - newton E₂ ν₂ (newton E₁ ν₁ v)
       = ((1 + E₁) * (1 + E₂) * ⟪ν₁, ν₂⟫_ℝ) • (⟪ν₂, v⟫_ℝ • ν₁ - ⟪ν₁, v⟫_ℝ • ν₂) := by
@@ -559,7 +569,7 @@ theorem newton_comm (E₁ E₂ : ℝ) (ν₁ ν₂ v : W) :
   rw [real_inner_comm ν₁ ν₂]
   module
 
-/-- With orthogonal normals the order of the two impacts does not matter. -/
+/-- Orthogonal normals are sufficient for the order of the two impacts not to matter. -/
 theorem newton_comm_of_orthogonal (E₁ E₂ : ℝ) {ν₁ ν₂ : W} (h : ⟪ν₁, ν₂⟫_ℝ = 0) (v : W) :
     newton E₁ ν₁ (newton E₂ ν₂ v) = newton E₂ ν₂ (newton E₁ ν₁ v) := by
   have := newton_comm E₁ E₂ ν₁ ν₂ v

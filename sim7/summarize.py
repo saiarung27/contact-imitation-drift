@@ -1,5 +1,5 @@
 """Summarize drift JSON files: per eps, mean / median / max of D/eps over windows, split by window label, and the
-log-log slopes of mean D, median D and max D against eps (rigid theory: mean slope 1, worst-case slope 1/2)."""
+log-log slopes of mean D, median D and max D against eps. (For comparison only: the abstract recursion gives a linear mean under (A), (B), (S), (I), (AC) and its spacing threshold, and a square-root worst case under Theorem 1's spacing; neither is claimed for this system.)"""
 import numpy as np, json, glob, sys
 files = sys.argv[1:]; W = []
 for f in files:
