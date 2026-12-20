@@ -91,11 +91,15 @@ does not happen in continuous control. Block, Jadbabaie, Pfrommer, Simchowitz an
 closed loop incrementally stable, and Zhang, Pfrommer, Pan, Matni and Simchowitz
 \cite{zhang2025chunking} show that action chunking and exploratory data collection give exponential
 improvements under (open-loop) incremental stability. Both results assume dynamics that are smooth or
-incrementally stable.
+incrementally stable. Simchowitz, Pfrommer and Jadbabaie \cite{simchowitz2025pitfalls} show that the
+policy class matters as well: even with exponentially stable dynamics, a smooth deterministic imitator trained only
+on expert data can suffer execution error exponentially larger in the horizon than its error on the
+expert's distribution, unless the imitator is non-smooth, non-Markovian or strongly state-dependent in
+its randomness, or the expert data is sufficiently spread.
 
 Contact-rich manipulation (insertion, pushing, tapping, grasping) is where imitation policies fail in
-practice, and contact dynamics are neither smooth nor incrementally stable. Both works point at this
-gap: \cite{block2023provable} assumes smooth dynamics and, in its limitations (Sec.~3.4), calls
+practice, and contact dynamics are neither smooth nor incrementally stable. Block et al.\ and Zhang
+et al.\ both point at this gap: \cite{block2023provable} assumes smooth dynamics and, in its limitations (Sec.~3.4), calls
 stabilizing systems with contact dynamics an outstanding challenge and asks for a stability approach
 that extends to non-smooth systems; \cite{zhang2025chunking} (Sec.~7) notes that smoothness fails in
 some applications, expects an extension to piecewise notions and leaves a sharp characterization of the
@@ -166,7 +170,10 @@ peer reviewed.
 zero-order hold over control steps $t=0,1,\dots$. Unilateral constraints $\phi_i(q)\le 0$ are enforced by
 Newton impacts with restitution $E\in[0,1]$. The expert policy $\pi^\star$ generates the expert run
 $z_t$; the learner applies $\hat u_t=\pi^\star(\hat z_t)+e_t$ with $|e_t|\le\eps$, an arbitrary
-(possibly adversarial) sequence. The deviation is $\delta_t=\|\hat z_t-z_t\|$ in a fixed norm.
+(possibly adversarial) sequence. The deviation is $\delta_t=\|\hat z_t-z_t\|$ in a fixed norm. Since
+$e_t$ is the error at the learner's own state $\hat z_t$, the bound is an assumption about the learned
+policy on the states it visits; a small error on the expert's states does not in general imply it
+\cite{simchowitz2025pitfalls}. Our results describe how contact amplifies a given per-step error.
 
 \paragraph{Margins and events.} In a step where the expert's free (constraint-removed) flight reaches a
 local maximum of the gap, let its apex height be the \emph{margin} $m_t$: $m_t>0$ means the free flight
@@ -738,7 +745,13 @@ Bagnell \cite{ross2011dagger}. For continuous control, \cite{block2023provable} 
 generative BC on top of a stabilizing low-level controller, and \cite{zhang2025chunking} shows that action
 chunking and exploratory data mitigate compounding error under incremental stability. The first calls
 stabilizing contact dynamics an outstanding challenge and the second leaves the role of smoothness open
-(see the Introduction); contact is the question addressed here. Block, Simchowitz and
+(see the Introduction); contact is the question addressed here. Simchowitz, Pfrommer and Jadbabaie
+\cite{simchowitz2025pitfalls} show that without suitable policy structure the execution error of a
+smooth imitator can grow exponentially in the horizon even under exponential stability; we assume the
+per-step error bound $\eps$ on the learner's own states and study what contact does to it, so our
+results sit downstream of theirs. Seo \cite{seo2026pd} analyzes, over a finite horizon, how the gains of
+the PD loop that executes BC actions amplify action errors into position errors, including under
+exact zero-order-hold discretization; we study what impacts do to such errors. Block, Simchowitz and
 Tedrake \cite{block2023smoothed} use anti-concentration (smoothed online learning) to handle the
 discontinuities of piecewise-affine systems in prediction; our assumption (AC) and the corner bound use
 the same idea for imitation.
