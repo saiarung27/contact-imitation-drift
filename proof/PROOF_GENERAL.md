@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the published statement. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis, proved for orthogonal same-step walls and not for general non-positive coupling; curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day; the corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -35,16 +35,26 @@ with w_i the (smooth, bounded) impulse direction; h_i is smooth with bounded gra
 which with Lemma 2 of PROOF_1D.md is exactly (B) with G(m, D) = min(sqrt D, D / sqrt|m|).
 
 ## Several contacts
-Events are indexed over all constraints. Two different constraints grazing in the same step add their terms only under the summed-bound hypothesis; for same-step flat walls that hypothesis is proved when the normals are orthogonal: K_1 G(m_1, D) + K_2 G(m_2, D),
-still order sqrt(D) worst case and order D in expectation (linearity of expectation; each margin needs the
-conditional density bound).
-[Correction 5, from the Lean check (FlatWall.lean): this holds when the normals are orthogonal, not in general.
-The wall-1 impulse changes wall 2's apex height by gamma sqrt(H_1+) + beta H_1+, with
-gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0 (FlatWall.wall2_after_wall1). Orthogonal
-normals give gamma = beta = 0 and the terms add (FlatWall.two_walls_add). If gamma > 0 (wall 2 still approached,
-<n_1, n_2> < 0) the wall-2 square root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds
-(FlatWall.wall2_not_sqrt): Proposition 3b inside one step. So the summed form below is established for orthogonal normals. Non-positive coupling alone does not prove it: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are O(D). That earlier claim is withdrawn.] Theorems 1 and 2 then hold with K replaced by sum_i K_i over constraints that can
-be active in one step, and N counting events over all constraints.
+Events are indexed over all constraints. Two different constraints grazing in the same step add their
+terms only under the summed-bound hypothesis, K_1 G(m_1, D) + K_2 G(m_2, D). That hypothesis is not
+proved in general. For two flat walls with orthogonal normals, Lean proves that the velocity terms
+add, each with its own apex deviation (`FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`).
+Composing those terms into the summed state bound is not proved, so even the orthogonal case leaves
+the summed bound as a hypothesis. Where the summed bound holds, the worst case is still order sqrt(D)
+and the expectation is order D, by linearity of expectation, provided each margin has the conditional
+density bound and the spacing threshold holds with the corner terms included.
+
+[Correction 5, from the Lean check (FlatWall.lean): the wall-1 impulse changes wall 2's apex height by
+gamma sqrt(H_1+) + beta H_1+, with gamma = -(1+E_1) sqrt(2 a_1) <n_1, n_2> <n_2, v> / a_2 and beta >= 0
+(FlatWall.wall2_after_wall1). Orthogonal normals give gamma = beta = 0, and the velocity terms add
+with separate apex deviations. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0) the wall-2 square
+root at an exact graze is of order H_1^(1/4) and no bound C sqrt(H_1) holds (FlatWall.wall2_not_sqrt).
+That is Proposition 3b inside one step. Non-positive coupling alone does not prove the summed bound
+either: gamma < 0 tuned against D can still give a sqrt(D) wall-2 term while the summed G terms are
+O(D). The claim that non-positive coupling suffices appeared in version 1.0.0, posted on December 19,
+2026 and withdrawn the same day, and it is false.] Theorems 1 and 2 then hold, under the summed-bound
+hypothesis, with K replaced by sum_i K_i over constraints that can be active in one step, and N
+counting events over all constraints.
 
 ## Theorem 1G / 2G (statement, tightened Dec 18)
 Under: frictionless unilateral constraints with Newton restitution; non-degenerate grazing; no simultaneous
@@ -128,10 +138,10 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
   D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's. So MuJoCo ~ Drake shifted by a/k.
-  Consequence: at the crossover eps ~ a/k, D is of order sqrt(a/k), so D/eps is of order sqrt(k/a) at that scale and falls off below it. The square-root law is the large-margin limit, not removed.
+  Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is intermediate rather than removed, and at the largest margins tried the local slope rises to about 0.71 to 0.74.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
-  from the solver stopping early (D/eps 560 at eps 1e-6 in one window; 0.04 with tight settings). With tight
+  from the solver stopping early (largest D/eps 560 at eps 1e-6 over 40 windows, with mean 55.4 and median 0.046; 0.04 with tight settings in the floor-check window). With tight
   settings: below ~1e-6 the typical window is linear (gain ~0.04, one window checked linear down to 1e-12);
   between ~1e-6 and ~1e-4 jump events of ~10-100 um appear nearly independently of eps, also in windows with only grasp contacts; separately, the share of windows with D/eps > 1 is 18% at eps 1e-6, 40% at 3e-5 and 0% at 1e-2 in the tight-solver summary. Slopes vs eps: median ~0.9-1.0 (linear), mean ~0.4, max ~0.2-0.3. The worst case
   is worse than sqrt and the mean is not linear: consistent with chained, densely spaced events (Prop 1b/3, where

@@ -5,6 +5,6 @@ Run with Drake 1.60 (see `requirements-engines.txt`). Rerun 2026-12-19 in a clea
 Same tap as `sim5/`. Drake has no exactly rigid contact mode; this uses its continuous point contact with Hunt-Crossley damping.
 
 - **Self-checks (`drake_selftest.py`, `drake_contacttest.py`):** free flight agrees with MuJoCo to 9e-15; static penetration matches KP x 0.01 / (KP + k) for k = 1e4, 1e6, 1e8.
-- **Grazing law (`drake_graze.py k d`, outputs `drake_graze_k*_d*.json` and `.log`):** local slope 1.50 for h much smaller than a/k (D = c k h^1.5 with c = 0.022 in this tap; impulse ~ k h^1.5 a^-0.5, the soft-impact normal form of Ma et al. 2008, credited), square-root law (slope 0.50 to 0.55) for h much larger than a/k, with an overshoot near a/k. No dead zone. Damping d = 0.5 s/m changes nothing (impact speed near zero).
+- **Grazing law (`drake_graze.py k d`, outputs `drake_graze_k*_d*.json` and `.log`):** local slope 1.50 for h much smaller than a/k (D = c k h^1.5 with c = 0.022 in this tap; impulse ~ k h^1.5 a^-0.5, the soft-impact normal form of Ma et al. 2008, credited), an intermediate square-root range above a/k, with local slope 0.50 to 0.55 rising to about 0.71 to 0.74 at the largest margins tried. There is an overshoot near a/k and no dead zone. Damping d = 0.5 s/m changes nothing, because the impact speed is near zero.
 
 MuJoCo behaves like Drake shifted by a/k. Soft contact caps the square-root effect; it does not remove it.

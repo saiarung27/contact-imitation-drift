@@ -4,7 +4,7 @@ Status: exploratory. Toy 1D system, numpy only, 3-5 seeds. Nothing here is a the
 
 Files: contact_bc.py (systems, expert, smooth learner, BC with chunk length k), grazing_exact.py
 (exact-event hard wall), grazing_tap.py (grazing sensitivity on a tap motion), bc_tap.py (BC on the
-tap task). Raw outputs: run1.json, grazing_exact_e*.json, grazing_tap_e*.json, bc_tap.json.
+tap task). Raw outputs: run1.json, grazing_exact_e*.json, grazing_tap_e*.json, bc_tap.json. `grazing_exact.json` is an older three-case run kept as a record. It is not reproduced by `scripts/reproduce.sh`, and no number here depends on it.
 Run: `python3 grazing_tap.py 0.5`, `python3 bc_tap.py 5` (about 30 s on 4 cores).
 
 ## 1. The stability assumption breaks exactly at grazing contact (open loop)

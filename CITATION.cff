@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Version 1.0.0 was published on Zenodo (DOI 10.5281/zenodo.25436185; concept DOI 10.5281/zenodo.25436184). This repository contains the corrected, not yet archived version 1.0.1 manuscript. Until a new Zenodo version is published, cite version 1.0.0 by its DOI above."
+message: "Version 1.0.0 was posted on Zenodo on December 19, 2026 and withdrawn the same day. Its DOI 10.5281/zenodo.25436185 (concept DOI 10.5281/zenodo.25436184) now resolves to a tombstone and should not be cited. This repository contains the corrected version 1.0.1 manuscript, which is not published."
 title: "Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain"
 type: software
 authors:
@@ -26,7 +26,10 @@ abstract: >-
   anti-concentration and the fixed-spacing contraction threshold
   rho^(tau-1)(rhobar + K kappa) <= 1/2; a one-step sign condition for
   chaining, with the multi-event consequence argued by hand; several contacts
-  under a summed event-bound hypothesis (proved for orthogonal same-step
-  walls, not for general non-positive coupling); corners; and curved-wall
+  under a summed event-bound hypothesis, with per-margin anti-concentration,
+  corner-gap densities, event spacing and rho^(tau-1)L <= 1/2 for the average
+  case (for orthogonal same-step walls Lean proves only that the velocity
+  terms add, with separate apex deviations; no composition into the summed
+  state bound, and not for general non-positive coupling); corners; and curved-wall
   event bounds under explicit conditions, without a Lean composition theorem
   into the abstract recursion. Simulation only; not peer reviewed.

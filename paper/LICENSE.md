@@ -18,6 +18,7 @@ The following are under the MIT License in `../LICENSE`:
 
 - Lean sources (`ContactDrift/`, `ContactDrift.lean`, `audit/Replay.lean`) and build files (`lakefile.toml`, `lean-toolchain`, `lake-manifest.json`)
 - Python code everywhere, including `paper/make_figures.py`, `proof/*.py`, simulator code in `sim*/`, and `tests/`
+- `.gitignore` and `proof/tighten_checks.log`
 - scripts and CI/audit tooling (`scripts/`, `audit/verify.sh`, `.github/`)
 - requirements files, saved simulation data, logs, JSON, arrays and trained weights in `sim*/`, and audit logs
 

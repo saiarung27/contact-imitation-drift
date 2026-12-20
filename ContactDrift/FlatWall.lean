@@ -343,8 +343,9 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 `γ = -(1 + E₁) √(2a₁) ⟪ν₁, ν₂⟫ ⟪ν₂, v⟫ / a₂` (`v` the velocity at the wall-1 impact) and
 `β = (1 + E₁)² 2a₁ ⟪ν₁, ν₂⟫² / (2a₂) ≥ 0`.
 
-* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and the terms add
-  (`two_walls_add`, `event_bound_two_orthogonal`).
+* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and the velocity terms add,
+  each with its own apex deviation (`two_walls_add`, `event_bound_two_orthogonal`). That addition
+  does not by itself compose into the summed state bound.
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
   wall-2 graze the second square root is of order `H₁^(1/4)`, not bounded by any `C √H₁`
   (`wall2_not_sqrt`). So the "add their terms" bound is false in that case; this is
@@ -418,7 +419,7 @@ theorem two_walls_add {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 <
   unfold vF
   module
 
-/-- **Event bound with two orthogonal walls in one step**: the two square-root terms add. -/
+/-- **Velocity event bound with two orthogonal walls in one step**: the two velocity terms add, each with its own apex deviation. This does not by itself compose into the summed state bound. -/
 theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (hν₁ : ‖ν₁‖ = 1) (hν₂ : ‖ν₂‖ = 1) (hE₁ : 0 ≤ E₁) (hE₂ : 0 ≤ E₂)
     {q₁ v₁ q₂ v₂ : W} {m₁ m₂ D₁ D₂ : ℝ}

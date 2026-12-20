@@ -5,6 +5,10 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-quick}"
+case "$MODE" in
+  quick|full) ;;
+  *) echo "usage: scripts/reproduce.sh [quick|full]" >&2; exit 2 ;;
+esac
 cd "$ROOT"
 echo "== proof checks"
 (cd proof && python3 symbolic_checks.py && python3 recursion_check.py)
@@ -19,13 +23,25 @@ python3 -m pytest -q
 
 SCR="$ROOT/scratch"; rm -rf "$SCR"; mkdir -p "$SCR"
 cp -r sim sim2 sim3 sim4 "$SCR/"
-same() {  # compare JSON payloads, ignoring any text printed before the first '{'
+same() {  # compare JSON payloads numerically, ignoring text before the first '{'
+  # Floats are compared within 1e-9 relative: last-digit BLAS differences vary
+  # across numpy builds and machines, and exact equality would fail on those
+  # alone. Structure, keys, strings and integers must match exactly.
   python3 - "$1" "$2" <<'PY'
-import json, sys
+import json, math, sys
 def load(f):
     t = open(f).read(); return json.loads(t[t.index('{'):])
+def close(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(close(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(close(x, y) for x, y in zip(a, b))
+    return a == b
 a, b = (load(f) for f in sys.argv[1:3])
-print(("SAME  " if a == b else "DIFF  ") + sys.argv[2]); sys.exit(0 if a == b else 1)
+ok = close(a, b)
+print(("SAME  " if ok else "DIFF  ") + sys.argv[2]); sys.exit(0 if ok else 1)
 PY
 }
 echo "== sim (toy, fixed-step)"
@@ -33,7 +49,7 @@ cd "$SCR/sim"
 rm -f grazing.json grazing_exact_e0.0.json grazing_exact_e0.5.json grazing_tap_e0.0.json grazing_tap_e0.5.json run1.json bc_tap.json
 python3 grazing.py > o_grazing; same o_grazing "$ROOT/sim/grazing.json"
 for e in 0.0 0.5; do python3 grazing_exact.py $e > o_ge$e; same o_ge$e "$ROOT/sim/grazing_exact_e$e.json"; done
-for e in 0.0 0.5; do python3 grazing_tap.py $e > o_gt$e; same o_gt$e "$ROOT/sim/grazing_tap_e$e.json"; done
+for e in 0.0 0.5; do python3 grazing_tap.py $e > o_gt$e; same o_gt$e "$ROOT/sim/grazing_tap_e$e.json"; cp o_gt$e grazing_tap_e$e.json; done
 python3 contact_bc.py 3 > o_run1; same o_run1 "$ROOT/sim/run1.json"
 python3 bc_tap.py 5 > o_bctap; same o_bctap "$ROOT/sim/bc_tap.json"
 echo "== sim2 (exact events)"
@@ -49,8 +65,10 @@ rm -f friction_map.json; python3 friction_map.py fm.json > fm.out; same fm.json 
 python3 lemma1_check.py
 echo "== sim2 close contacts and the margin-map band diagnosis (~3 min)"
 for f in close_coupling close_coupling_underdamped coupling_crosscheck close_contacts close_contacts_underdamped two_walls diag_band; do
+  rm -f $f.json
   python3 $f.py > $f.out
   diff -q $f.out "$ROOT/sim2/$f.log" > /dev/null && echo "SAME  sim2/$f.log" || { echo "DIFF  sim2/$f.log"; exit 1; }
+  if [ -f "$ROOT/sim2/$f.json" ]; then same $f.json "$ROOT/sim2/$f.json"; fi
 done
 echo "== sim3 (2D peg-in-hole)"
 cd "$SCR/sim3"

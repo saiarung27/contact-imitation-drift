@@ -72,8 +72,13 @@ one-step sign condition says when one impact's square-root term can enter the
 next margin. Corners and sampling straddles give an order-one worst case; the
 average stays linear when their timing has a bounded density and the analogous
 spacing threshold holds. Several contacts are covered when the summed event
-bound is assumed, as it is proved for orthogonal same-step walls; positive
-same-step coupling is an exception, with an $H^{1/4}$ term. For curved walls
+bound is assumed. For two orthogonal walls in one step, Lean proves that the
+velocity terms add, with a separate apex deviation for each wall; it does not
+compose those terms into the summed state bound. Positive same-step coupling
+is an exception, with an $H^{1/4}$ term. The several-contact average also
+needs anti-concentration for each margin, a density for each corner gap,
+event spacing, and the threshold $\rho^{\tau-1}L\le1/2$ with the corner
+terms included in $L$. For curved walls
 we prove event bounds under explicit regularity, curvature, speed and window
 conditions; composing those bounds with the abstract recursion for a given
 robot remains a modelling step.
@@ -86,8 +91,9 @@ sampling-straddle reduction are hand arguments. Simulations in exact-event
 models, MuJoCo, Drake, robosuite and a jamming slot agree with the theory where
 it applies and expose effects it does not bound, including unexplained
 robosuite jumps and rattling in the slot. Simulation only; no real robot was
-used. This version corrects claim scope and wording in version 1.0.0; no Lean
-statement was changed.
+used. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same
+day. This corrected manuscript is not published. No Lean statement was
+changed in this correction.
 \end{abstract}
 
 \section{Introduction}
@@ -153,18 +159,24 @@ the number of events; the expected imitation gap is $O(T\eps)$
 part of the result.
 \item \textbf{No compounding across separated events, and a sign condition for chaining}
 (Propositions~\ref{prop:halving} and~\ref{prop:3b}). Events separated enough
-to satisfy the worst-case spacing condition do not compound beyond the largest
-single jump. Back-to-back grazes in the abstract recursion halve the
+to satisfy the worst-case spacing condition do not compound beyond the uniform
+post-event bound $J_1$ of Theorem~\ref{thm:worst}. That is a uniform bound,
+not domination by the largest actual jump. Back-to-back grazes in the abstract recursion halve the
 H\"older exponent per event, and one impact's square-root term can enter the
 next contact's square root only if the coupling from that impact to the next
 margin is positive. That sign statement is one step; its consequence over a
 sequence of events is a hand argument.
 \item \textbf{Several contacts, corners, sampling straddles, curved walls}
 (Section~\ref{sec:general}). The worst- and average-case theorems extend to
-several frictionless contacts when the summed event bound is assumed. For two
-walls grazed in the same step that summed bound is proved for orthogonal
-normals; it is not proved for non-positive coupling, and with positive
-coupling the term is of order $H^{1/4}$. At a corner the worst case is of
+several frictionless contacts when the summed event bound is assumed. The
+average case also needs anti-concentration for each margin, a density for
+each corner gap, event spacing $\tau$, and $\rho^{\tau-1}L\le1/2$ with the
+corner terms included in $L$ (Section~\ref{sec:general}). For two walls
+grazed in the same step with orthogonal normals, Lean proves that the
+velocity terms add, with a separate apex deviation for each wall. Composing
+those terms into the summed state bound is not proved. The summed bound is
+not proved for non-positive coupling either, and with positive coupling the
+term is of order $H^{1/4}$. At a corner the worst case is of
 order one (explicit wedge), while the average stays linear under the corner
 density and spacing threshold. A sampling instant between the two runs'
 impacts is reduced to the same corner form by a hand argument. For curved
@@ -177,9 +189,10 @@ marked \status{Lean} below is proved in Lean~4 under the hypotheses in its
 formal statement, including the positivity and window conditions stated in
 the text; Section~\ref{sec:lean} lists what is not checked (the chunking
 constant, the multi-event consequence of the sign condition, and the reduction
-of a sampling straddle to the corner term). The formalization found three
-wrong constants and one wrong claim in our own hand proofs
-(Section~\ref{sec:corrections}).
+of a sampling straddle to the corner term). The formalization and later
+review found three wrong constants and one wrong claim. The wrong claim
+appeared in version 1.0.0, which was posted on December 19, 2026 and
+withdrawn the same day (Section~\ref{sec:corrections}).
 \item \textbf{Simulations} (Section~\ref{sec:experiments}) in exact-event toy
 models, MuJoCo, Drake and robosuite, including effects outside the theory.
 \end{enumerate}
@@ -223,7 +236,7 @@ $\delta_{t+1}\le\rhob\,D_t+K\,G(m_t,D_t)$.
 \end{description}
 Write $A_0=b/(1-\rho)+1$, so that $A_0\eps$ is the level reached by (A) alone, and
 $J_1=2\rhob A_0\eps+K\sqrt{2A_0\eps}$. In Lean the event set is a fixed predicate on steps and the
-margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results prove its ingredients in that model, the summed several-contact form is proved only for orthogonal same-step walls, and the curved-wall bounds are not composed with the recursion in Lean.
+margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results prove ingredients for it in that model. For two orthogonal same-step walls Lean proves only that the velocity terms add, with a separate apex deviation for each wall, not the summed state bound. The curved-wall bounds are not composed with the recursion in Lean.
 
 \section{The event map}\label{sec:event}
 
@@ -330,9 +343,10 @@ order $o(\sqrt\eps)$ holds, for any chunk length (\lean{Grazing.grazing_not_lips
 separated enough to satisfy $\rho^{\tau-1}J_1\le A_0\eps$, which is an
 $\eps$-dependent spacing, about $\log(1/\eps)/(2\log(1/\rho))$ steps.
 Theorem~\ref{thm:worst} then bounds every post-event deviation by the same
-$J_1$, whatever the number of events, so the supremum over the horizon
-behaves like the largest single jump rather than a product over events. It is
-not a claim about every fixed spacing.
+uniform bound $J_1$, whatever the number of events. The supremum over the
+horizon therefore stays at that bound rather than growing as a product over
+events. This does not say the deviation is dominated by the largest actual
+jump, and it is not a claim about every fixed spacing.
 
 \paragraph{When (B) holds in a sampled-data loop.} The event bounds of Section~\ref{sec:event} compare
 the two runs after both impacts, under the same input. In a sampled-data loop the input is held between
@@ -506,18 +520,23 @@ H_2+\gamma\sqrt{H_1^+}+\beta H_1^+,\quad
 \gamma=-\frac{(1+E_1)\sqrt{2a_1}\,\langle\nu_1,\nu_2\rangle\,\langle\nu_2,v_{F}\rangle}{a_2},\quad
 \beta=\frac{(1+E_1)^2\,2a_1\,\langle\nu_1,\nu_2\rangle^2}{2a_2},
 \]
-with $v_F$ the free velocity at the wall-1 impact time. For orthogonal normals
-$\gamma=\beta=0$ and the two square-root terms add; that orthogonal case is
-what Lean proves. Non-positive coupling $\gamma\le0$ is not enough by itself
-for the summed bound: with $\gamma<0$ tuned against the incoming deviation,
-the wall-2 square root can still be of order $\sqrt D$ while the summed
-$G$-terms are only $O(D)$, so the earlier non-positive-coupling claim is
-withdrawn. If $\gamma>0$ then for every $C$ there is $h>0$ with
+with $v_F$ the free velocity at the wall-1 impact time. For orthogonal
+normals $\gamma=\beta=0$ and the two velocity terms add, each with its own
+apex deviation. That addition is what Lean proves; it is not by itself the
+summed state bound. Non-positive coupling $\gamma\le0$ is not enough by
+itself for the summed bound either: with $\gamma<0$ tuned against the
+incoming deviation, the wall-2 square root can still be of order $\sqrt D$
+while the summed $G$-terms are only $O(D)$. The non-positive-coupling claim
+that appeared in version 1.0.0, posted on December 19, 2026 and withdrawn
+the same day, is therefore false. If $\gamma>0$ then for every $C$ there is $h>0$ with
 $C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the wall-2 term is of order
 $H_1^{1/4}$ at an exact graze and no bound $C\sqrt{H_1}$ holds. Hence the
-summed event bound that \lean{theorem1_multi} and \lean{theorem2_multi} take
-as a hypothesis is established here for orthogonal same-step walls, not for
-general non-positive coupling, and it fails in the positive-coupling case.
+summed event bound that \lean{theorem1_multi} and \lean{theorem2_multi}
+take as a hypothesis is not established here, even for orthogonal same-step
+walls. The orthogonal result is an ingredient: the velocity terms add, with
+separate apex deviations. No composition into the summed state bound is
+proved. The summed bound is also not proved for general non-positive
+coupling, and it fails in the positive-coupling case.
 
 \paragraph{Curved walls.} \status{Lean event bounds, under stated conditions.}
 Section~\ref{sec:event} proves curved-wall event bounds and their
@@ -536,7 +555,7 @@ Restarting a chunk right after an impact cannot change the jump, which is fixed 
 impact; it only shortens open-loop propagation afterwards. This argument is not machine-checked. In the
 1D model (\file{sim2/e3.json}, grazing window, $\eps=10^{-5}$) the mean of $\sup_t|x_{\rm l}-x_{\rm e}|/\eps$
 is 2.01 for $k=1$, 4.30 for fixed chunks of $k=10$ and 3.32 when the $k=10$ chunk restarts after each
-impact; the worst velocity deviation is 112.5 with or without restarting.
+impact. The worst velocity deviation divided by $\eps$ is 112.5 with or without restarting, so the deviation itself is about $1.12\times10^{-3}$ at $\eps=10^{-5}$.
 
 \section{Experiments}\label{sec:experiments}
 
@@ -549,6 +568,7 @@ $O(1)$ whenever the two runs impact in different control steps, a timing artifac
 Table~\ref{tab:repro} says which saved outputs were regenerated from a clean copy of the repository and
 matched exactly, and which were not rerun. Results in the second group are saved outputs from the
 research runs and have \emph{not} been reproduced from a clean copy; we label them so where they appear.
+Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations discussed below.
 
 \begin{table}[h]
 \centering\small
@@ -557,7 +577,9 @@ research runs and have \emph{not} been reproduced from a clean copy; we label th
 Regenerated from a clean copy, matched exactly & Not rerun (saved outputs only)\\
 \midrule
 \file{proof/tighten_checks.log}; printed numbers of \file{symbolic_checks.py},
-\file{recursion_check.py}, \file{sim2/lemma1_check.py}; \file{sim/*.json};
+\file{recursion_check.py}, \file{sim2/lemma1_check.py}; \file{sim/*.json}
+except \file{sim/grazing_exact.json}, an older three-case run that is not
+reproduced;
 \file{sim2/}\{\file{e1},\file{e2},\file{e3},\file{margin_map},\file{friction_map}\}\file{.json};
 \file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} logs and json (1D close contacts);
 \file{sim2/diag_band.log}; all \file{sim3/} outputs; \file{sim4/expA_close_{both,one}.json}
@@ -602,16 +624,19 @@ from the larger $h$ where the one-step reading is no longer at the graze
 (\file{sim2/lemma1_check.py}, rerun for this manuscript).
 \item \textbf{Worst case.} Over a margin map (50 margins, 200 seeds each), the peak of
 $\max D_x/\eps$ over the margins near grazing ($|m|\le 3.2\times10^{-4}$) is 1.27, 3.47 and 10.18
-for $E=0$ and 2.18, 5.46 and 15.52 for $E=0.5$ at $\eps=10^{-3},10^{-4},10^{-5}$: a factor of 2.7 to
+for $E=0$ and 2.18, 5.46 and 15.52 for $E=0.5$ at $\eps=10^{-3},10^{-4},10^{-5}$: a factor of 2.5 to
 2.9 per decade, close to $\sqrt{10}\approx3.16$, i.e.\ $D\sim\sqrt\eps$ (\file{sim2/margin_map.json}).
 The same map has a second band, at $m=5.6\times10^{-4}$ and $10^{-3}$, where the peak is larger and
 grows faster: at $m=10^{-3}$ it is 1.56, 13.91 and 137.04 for $E=0$ and 2.23, 20.75 and 205.40 for
 $E=0.5$, about a factor of 10 per decade, so there the worst of 200 runs does not shrink with $\eps$.
 \item \textbf{Sampling straddles.} The band is the sampled-data effect of Section~\ref{sec:worst}, not a
 chained graze (\file{sim2/diag_band.py}, \file{sim2/diag_band.log}). At $m=10^{-3}$ the expert's impact
-falls just after a control-sampling instant ($\Delta t=0.05$\,s). Every run there with $D_x>1.6\eps$ has
-its impact in a different control step from the expert's (104, 92 and 4 of 200 runs at
-$\eps=10^{-3},10^{-4},10^{-5}$); among the other runs the peak is at most $0.86\eps$. The expert's
+falls just after a control-sampling instant ($\Delta t=0.05$\,s). The runs whose first impacts fall
+in different control steps number 104, 92 and 4 of 200 at
+$\eps=10^{-3},10^{-4},10^{-5}$. No run above $1.6\eps$ fails to straddle.
+At $\eps=10^{-3}$ no run exceeds $1.6\eps$ at all, since the maximum is
+$1.56\eps$. Among the non-straddling runs the peak is at most $0.68\eps$ at
+$\eps=10^{-3}$ and $0.86\eps$ at the two smaller values. The expert's
 sampled velocity just before its impact is 0.0516. Adding the velocity-feedback gain times that
 velocity to the expert's own input for one step reproduces a deviation of $1.24\times10^{-3}$, against
 $1.37\times10^{-3}$ observed. At $m=5.6\times10^{-4}$, $\eps=10^{-5}$, both runs impact in the same
@@ -626,8 +651,9 @@ hold that reads velocity does.
 \item \textbf{Average.} With margins spread uniformly over $\pm2\%$ (20000 episodes), the mean of
 $D_x/\eps$ is 0.40 to 0.42 for $E=0$, $k=1$, across $\eps=10^{-2}$ to $10^{-5}$ (\file{sim2/e1.json}).
 \item \textbf{No compounding.} With four taps and $N_g$ of them inside the grazing window
-($\eps=10^{-5}$, $E=0$), the mean of $D_x/\eps$ is 2.00, 2.98, 3.64, 4.10 for $N_g=1,\dots,4$, the worst
-case goes only from 9.8 to 11.3 between one and four taps, and the final-state deviation does not change
+($\eps=10^{-5}$, $E=0$), the mean of $D_x/\eps$ is 2.00, 2.98, 3.64, 4.10 for $N_g=1,\dots,4$. The
+worst case of $D_x/\eps$ goes only from 9.8 to 11.3 between one and four
+taps, and the two-tap value already reaches 11.3. The final-state deviation does not change
 with $N_g$ (\file{sim2/e2.json}).
 \item \textbf{Chunks.} See Section~\ref{sec:chunks} (\file{sim2/e3.json}).
 \item \textbf{Friction.} A 1D Coulomb stick-slip case shows no square-root effect: peak
@@ -635,8 +661,10 @@ $\max$ deviation$/\eps$ 0.028, 0.025, 0.023 at $\eps=10^{-3}$ to $10^{-5}$
 (\file{sim2/friction_map.log}). One case only; no theorem.
 \item \textbf{Close contacts} (rerun from a clean copy, matched exactly). One wall with overdamped
 control: the coupling from impact to the next margin is $-0.23$ at 0.5\,s spacing and $-0.03$ at 1.0\,s
-(\file{sim2/close_coupling.log}) and the worst-case exponent is 0.50 at every tap
-(\file{sim2/close_contacts.log}): no chaining, as Proposition~\ref{prop:3b} predicts for $\gamma\le0$.
+(\file{sim2/close_coupling.log}) and the fitted worst-case exponents per tap
+stay near 0.50, from 0.499 to 0.540 across the spacings and restitutions in
+\file{sim2/close_contacts.log}. There is no chaining, as
+Proposition~\ref{prop:3b} predicts for $\gamma\le0$.
 Two opposite walls with taps 1.0\,s apart and $E=0$: the worst-case exponents per tap are 0.50, 0.28,
 0.13, 0.06, 0.01 against the halving prediction 0.5, 0.25, 0.125, 0.0625, 0.031; at 0.5\,s they are 0.50,
 0.26, 0.14, 0.09, 0.05, and with $E=0.5$ at 1.0\,s 0.51, 0.27, 0.11, 0.01, 0.00. At 4.0\,s every tap
@@ -683,26 +711,34 @@ measurable. Caveat: the tuned expert never tilts, so tilt is excited only by the
 \subsection{Compliant contact in MuJoCo and Drake}
 
 (MuJoCo and Drake outputs rerun from a clean copy and matched.) A 1D tap whose free
-apex would pass the wall by $h$;
-$a$ is the acceleration away from the wall at the apex and $k$ the contact stiffness per unit mass.
+apex would pass the wall by $h$; $a$ is the acceleration away from the wall at the apex and $k$ the contact stiffness per unit mass.
 \textbf{Drake 1.60} (point contact, Hunt--Crossley damping \cite{hunt1975}): the deviation is
-$D=c\,k\,h^{1.5}$ with $c=0.022$ for $h\ll a/k$, the soft-impact normal form of Ma et al.\ \cite{ma2008},
-and follows the square-root law (local slope 0.50 to 0.55) for $h\gg a/k$ (\file{sim6/}).
+$D=c\,k\,h^{1.5}$ with $c=0.022$ for $h\ll a/k$, the soft-impact normal form of Ma et al.\ \cite{ma2008}.
+At intermediate margins above the crossover the local slope is 0.50 to 0.55.
+At the largest margins tried it rises to about 0.71 to 0.74. The square-root
+reading is therefore an intermediate-margin one, not the large-margin limit
+(\file{sim6/}).
 \textbf{MuJoCo 4.2.0} \cite{todorov2012mujoco}: below a depth $h^\ast$ the contact force is exactly zero
 and $D=0$, with $h^\ast/(a/k)=0.9992$ at $k=10^8$, because MuJoCo's constraint force vanishes whenever the
-free acceleration already exceeds its reference acceleration; just above $h^\ast$,
-$D\approx2\times10^{6}(h-h^\ast)^{1.5}$ at $k=10^8$; for large margins the square-root law
-(\file{sim5/}). Compliant contact therefore caps the square-root effect rather than removing
-it. With $h$ of order $\eps$, the crossover is near $\eps\sim a/k$; there
-$D$ is of order $\sqrt{a/k}$, so the gain $D/\eps$ is of order
-$\sqrt{k/a}$ at that crossover scale. The earlier shorthand is only that
-crossover reading, not a dimensionless constant.
+free acceleration already exceeds its reference acceleration. Just above $h^\ast$,
+$D\approx2\times10^{6}(h-h^\ast)^{1.5}$ at $k=10^8$. At intermediate margins
+the same square-root range appears, and the local slope again rises toward
+about 0.71 to 0.74 at the largest margins (\file{sim5/}).
+
+Compliant contact therefore caps the square-root effect rather than removing
+it. The velocity jump at a graze is of order $\sqrt{a h}$. Propagated over a
+time $\tau$ to the point where the deviation is read, it gives a position
+deviation of order $\tau\sqrt{a h}$. At the crossover $h\sim a/k$ the
+deviation is therefore of order $\tau a/\sqrt{k}$. With $\eps$ of order $h$,
+the gain $D/\eps$ at that scale is of order $\tau\sqrt{k}$, and the
+acceleration cancels. Below the crossover the $h^{1.5}$ law makes the gain
+fall off.
 
 \subsection{A learned chunked policy in robosuite}
 
 (Saved outputs, not rerun from a clean copy; robosuite 1.5.2 \cite{zhu2020robosuite} with MuJoCo 3.3.2,
 CPU only; the torch version used for training was not recorded.) Task: NutAssemblySquare. A scripted
-expert succeeds in 85\% of episodes; 173 demonstrations. Two policies on 16 low-dimensional inputs,
+expert succeeds in 86.5\% of episodes, 173 of 200; those 173 demonstrations were saved. Two policies on 16 low-dimensional inputs,
 chunks of 16 actions with 8 executed: an MLP trained by behavior cloning with action chunking (as in
 ACT \cite{zhao2023act}, but without a transformer or CVAE), which succeeds in 15 of 30 held-out seeds, and
 a small diffusion policy \cite{chi2023diffusion} with an MLP denoiser, which succeeded in 0 of 30 and so
@@ -710,17 +746,29 @@ gives no drift data. We perturb one action by $\eps$ (1 action unit $=5$\,cm com
 nut--peg contact and record the largest change in end-effector position, nut position and scaled nut yaw
 over the next 40 steps.
 
-With robosuite's default solver settings, a $10^{-6}$ perturbation gives $D$ of about $5.6\times10^{-4}$ m, so $D/\eps$ is about 560 at that scale; $D$ itself is nearly independent of $\eps$ over the small-perturbation range: the solver stops early, so drift studies at small perturbations in default
-robosuite measure solver noise (likely known in general form; not claimed as new). With tight solver
-settings (20 held-out seeds, 11 reached the peg, 88 windows, $\eps=10^{-6}$ to $10^{-2}$), the slope of
-$D$ against $\eps$ is 1.01 for the median (linear), 0.52 for the mean and 0.46 for the maximum; Separately, 18\% of windows have $D/\eps>1$ at $\eps=10^{-6}$, rising to
-40\% at $3\times10^{-5}$ and 0\% at $10^{-2}$; and, as a different statistic,
-jumps of about 10 to 100 micrometres appear nearly independently of $\eps$,
-including in windows where the nut--peg contact does not change. The two
-numbers should not be read as one claim about the same windows. This fits closely spaced, chained contacts, where the spacing
-assumption of Theorems~\ref{thm:worst} and~\ref{thm:avg} fails, but \textbf{the cause of the jumps is
-not explained}: one examined jump is a $10^{-5}$\,m slip of the nut in the grasp within one control
-step, and MuJoCo's multi-CCD flag did not remove it.
+With robosuite's default solver settings, the largest $D/\eps$ over the 40
+windows at $\eps=10^{-6}$ is 560, so the largest $D$ there is about
+$5.6\times10^{-4}$ m. That maximum is not typical. At the same $\eps$ the
+mean $D/\eps$ is 55.4 and the median is 0.046. A separate floor check in one
+window gives $D$ of about $5\times10^{-4}$ m, nearly independent of $\eps$
+in that window. The solver stops early, so drift studies at small
+perturbations in default robosuite measure solver noise. This is likely
+known in general form and is not claimed as new.
+
+With tight solver settings there were 20 held-out seeds. Eleven reached the
+peg, giving 88 windows with $\eps$ from $10^{-6}$ to $10^{-2}$. The slope of
+$D$ against $\eps$ is 1.01 for the median, which is linear. It is 0.52 for
+the mean and 0.46 for the maximum. Separately, 18\% of windows have
+$D/\eps>1$ at $\eps=10^{-6}$. That share rises to 40\% at $3\times10^{-5}$
+and falls to 0\% at $10^{-2}$. As a different statistic, jumps of about 10
+to 100 micrometres appear nearly independently of $\eps$. Some occur in
+windows where the nut--peg contact does not change. These statistics should
+not be read as one claim about the same windows. The pattern fits closely
+spaced, chained contacts, where the spacing assumption of
+Theorems~\ref{thm:worst} and~\ref{thm:avg} fails. Even so, \textbf{the
+cause of the jumps is not explained}. One examined jump is a $10^{-5}$\,m
+slip of the nut in the grasp within one control step. MuJoCo's multi-CCD
+flag did not remove it.
 
 \subsection{A tight slot that jams}
 
@@ -784,7 +832,14 @@ friction; and assumption (AC) on real data.
 
 \section{Corrections found by the formalization}\label{sec:corrections}
 
-Writing the proofs in Lean and reviewing the published version found errors in our earlier hand drafts and in version 1.0.0 of this preprint. We list them because both are public; in particular, the non-positive-coupling claim below appeared in published version 1.0.0 and is withdrawn here. No other rate in $\eps$ changed, except that two walls in one step can lose a factor two in the exponent.
+Writing the proofs in Lean and reviewing version 1.0.0 found errors in our
+earlier hand drafts and in that version. Version 1.0.0 was posted on
+December 19, 2026 and withdrawn the same day. Its record is now a tombstone
+and it should not be cited. We list the errors because copies may exist. In
+particular, the non-positive-coupling claim below appeared in version 1.0.0
+and is false. This corrected manuscript is not published. No other rate in
+$\eps$ changed, except that two walls in one step can lose a factor two in
+the exponent.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Theorem~\ref{thm:worst}: the draft bound $J_1$ ignored the level before the first event, which can
 reach $(A_0-1)\eps$; the correct bound is $\max(J_1,A_0\eps)$.
@@ -794,10 +849,13 @@ $\rhob+K\kappa<1/2$; the correct bound is $\max(2(\rhob+K\kappa),1)A_0\eps$.
 needed.
 \item The mean corner bound $2p_sL_sJ_cD$ holds only while $L_sD$ stays inside the window where the gap
 density is at most $p_s$; with the window $[-S,S]$ the bound for every $D$ is $(2p_s+1/S)L_sJ_cD$.
-\item Two walls grazed in one step add their square-root terms for orthogonal
-normals. The stronger claim for non-positive coupling is false as stated and
-is withdrawn in this version; with positive coupling the wall-2 term is of
-order $H_1^{1/4}$ (Section~\ref{sec:general}).
+\item Two walls grazed in one step have velocity terms that add for
+orthogonal normals, each with its own apex deviation. Composing those terms
+into the summed state bound is not proved. The stronger claim for
+non-positive coupling appeared in version 1.0.0, posted on December 19, 2026
+and withdrawn the same day, and it is false as stated. With positive
+coupling the wall-2 term is of order $H_1^{1/4}$
+(Section~\ref{sec:general}).
 \end{enumerate}
 Two assumptions were also corrected by hand before the formalization: the square-root worst case needs
 the $\eps$-dependent spacing (which led to Proposition~\ref{prop:1b}), and (AC) conditions on the incoming
@@ -845,8 +903,10 @@ effort and project the feedback onto impact-invariant directions; reference spre
 Sections~\ref{sec:worst} and~\ref{sec:general} is this mechanism seen through a sampled-data policy; our
 use of it is only the resulting term in the imitation bounds.
 
-\paragraph{Clearance.} Before the first publication on December 19, 2026, we searched Google Scholar, Semantic Scholar, OpenAlex, arXiv and
-the web, including all citing papers of \cite{zhang2025chunking} and \cite{block2023smoothed}, for an
+\paragraph{Clearance.} Before version 1.0.0 was posted on December 19, 2026,
+the clearance covered Google Scholar, arXiv and the web on that day, with
+Semantic Scholar and OpenAlex checked on December 18, 2026. It included all
+citing papers of \cite{zhang2025chunking} and \cite{block2023smoothed}, for an
 imitation-learning bound under impact, contact or grazing dynamics, and found none
 (\file{CLEARANCE.md}). Such searches are index-level and lag new postings by weeks.
 

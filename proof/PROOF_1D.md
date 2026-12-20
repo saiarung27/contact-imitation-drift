@@ -1,6 +1,6 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the published statement. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis, proved for orthogonal same-step walls and not for general non-positive coupling; curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
+> Version 1.0.1 correction note (Dec 19, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day; the corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; the multi-event sign consequence is a hand argument; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and not for general non-positive coupling); curved-wall event bounds have explicit conditions and no Lean composition theorem into the recursion.
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
@@ -85,7 +85,7 @@ Lower bound (tightness). Take the 1D wall with any controller for which the apex
 action with sensitivity |dh/du| >= c > 0, and an expert that grazes exactly (m = 0). A single error e = eps
 before the apex gives h^ >= c eps / 2 for small eps, so by Lemma 1 the post-event velocity deviation is
 (1 + E) sqrt(2 a c eps / 2) = Omega(sqrt(eps)). No O(eps) worst-case bound can hold, for any chunk size.
-Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about x2.7-2.9 per decade of eps
+Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about x2.5-2.9 per decade of eps
 (margin_map.json: 1.27, 3.47, 10.18 for E = 0; 2.18, 5.46, 15.52 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5;
 corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The same map has a second band at
 m = 5.6e-4 and 1e-3 where the worst of 200 runs does not shrink with eps (at m = 1e-3: 1.56, 13.91, 137.04
@@ -153,9 +153,10 @@ int min(D, D^2/|m|) dm = 2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall:
 
 ## 6. Proposition 3 (no compounding across well-separated events; exponent loss when events are close)
 
-Separated events. Under Theorem 1's separation, each event's jump decays to the off-contact level before
-the next event, so the sup over the horizon is the largest single jump, not a sum or product. Simulation
-(e2, 4 taps): worst case for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0), 14.9 vs 17.2 (E = 0.5); final-state
+Separated events. Under Theorem 1's separation, each event's deviation decays to the off-contact level
+before the next event. Every post-event deviation is therefore bounded by the same uniform bound J1,
+whatever the number of events. That bound is not domination by the largest actual jump. Simulation
+(e2, 4 taps): worst case of Dx/eps for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0; two taps already 11.3), 14.9 vs 17.2 (E = 0.5); final-state
 deviation identical for every number of taps.
 
 Close events. When the spacing is below about log(1/eps) / (2 log(1/rho)) steps, the recursion D_{j+1} ~
@@ -203,7 +204,7 @@ C_k eps with C_k = sum_{i<k} lambda_ol^i (lambda_ol the open-loop growth factor 
 jump is K sqrt(C_k eps) and the expected jump K kappa C_k eps. Restarting the chunk after an impact cannot
 change the jump itself, because the jump is set by D_j, which is fixed before the impact; it only shortens
 open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
-4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation unchanged by restarting (112.5 both).
+4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation/eps unchanged by restarting (112.5 both, so the deviation is about 1.12e-3 at eps 1e-5).
 
 ## 8. Known gaps and open points
 

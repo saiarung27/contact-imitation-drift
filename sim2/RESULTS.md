@@ -12,9 +12,9 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > its outputs in v1_buggy_outputs/). All experiments were rerun. Conclusions are unchanged; corrected numbers:
 > margin-map peak max Dx/eps 1.3, 3.3, 9.7 (E=0) and 1.9, 5.2, 14.9 (E=0.5) at eps 1e-3, 1e-4, 1e-5
 > [wrong: these read only the printed every-other margins; see the correction of Dec 18 ~18:30 UTC in section 1];
-> e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst 9.8 -> 11.3
+> e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst Dx/eps 9.8 -> 11.3 (two taps already 11.3)
 > and 14.9 -> 17.2 from 1 to 4 taps, final-state deviation unchanged; e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
-> 3.32 (k=10 restart), worst velocity deviation 112.5 with or without restart. e1 (+-2% margins) unchanged.
+> 3.32 (k=10 restart), worst velocity deviation/eps 112.5 with or without restart (deviation about 1.12e-3 at eps 1e-5). e1 (+-2% margins) unchanged.
 > Lemma check (lemma1_check.py): jump/sqrt(h) is constant for h = 1e-9..1e-6 (0.088 for E=0, 0.132 for E=0.5,
 > ratio 1.50 = (1+0.5)/(1+0)), confirming the square-root law and its (1+E) factor.
 
@@ -31,7 +31,7 @@ step of an impact in either run. All numbers below are D/eps.
   Peak max Dx/eps inside the window: E=0: 1.3, 3.6, 11.1; E=0.5: 2.2, 5.6, 16.9 for eps=1e-3,1e-4,1e-5
   [pre-fix v1 numbers, superseded].
   **Correction, Dec 18 ~18:30 UTC (from the full margin_map.json, all 50 margins).** Peak max Dx/eps near grazing
-  (|m| <= 3.2e-4): E=0: 1.27, 3.47, 10.18; E=0.5: 2.18, 5.46, 15.52 for eps=1e-3,1e-4,1e-5. That is x2.7-2.9 per
+  (|m| <= 3.2e-4): E=0: 1.27, 3.47, 10.18; E=0.5: 2.18, 5.46, 15.52 for eps=1e-3,1e-4,1e-5. That is x2.5-2.9 per
   decade, close to sqrt(10), i.e. worst-case D ~ sqrt(eps) (Holder-1/2), as the grazing square-root law predicts.
   The figures 1.3, 3.3, 9.7 / 1.9, 5.2, 14.9 quoted in the note above came from the printed rows only
   (margin_map.py prints every other margin). The full map also has a second band at m = 5.6e-4 and 1e-3 where
