@@ -33,7 +33,7 @@ h(z, u) be that maximum height (h > 0: the free flight would penetrate, so an im
 impact). A step whose expert apex is within the contact neighbourhood is an event step; its margin is
 m_j = h(z_{t_j}, u_{t_j}). Non-degeneracy: at an apex, v' = -a with a in [a_min, a_max], a_min > 0.
 
-## 2. Lemma 1 (square-root jump; classical, verified)
+## 2. Lemmas 1 and 2 (square-root jump, classical; elementary G bound)
 
 Constant-acceleration model near the apex: x(t) = h - a t^2 / 2 (apex at t = 0). If h > 0 the impact is at
 t = -sqrt(2h/a) with speed sqrt(2ah). At any time s > 0 after both runs have left the wall,
@@ -50,7 +50,7 @@ and K = (1 + E) sqrt(2 a_max) (1 + dt) + O(dt), L a Lipschitz constant of the sm
 smooth g the same form holds to leading order by the classical zero-time discontinuity mapping
 (di Bernardo et al. 2008); we use it as an assumption-level citation, not a new result.
 
-Lemma 2 (elementary, verified numerically on 2e5 random cases, max ratio 1.38 <= sqrt 2). If |h_i - m| <= D
+Lemma 2 (elementary; seeded numerical check in symbolic_checks.py on 2e5 random cases gives max ratio 1.3817 <= sqrt 2 = 1.4142, reproduced by scripts/reproduce.sh quick). If |h_i - m| <= D
 for i = 1, 2, then |sqrt(h1+) - sqrt(h2+)| <= 2 G(m, D), where G is defined by
 G(0, D) = sqrt(D) and, for m != 0, G(m, D) = min( sqrt(D), D / sqrt|m| ). The
 m = 0 case is a convention, not the formula D / sqrt|m|, which is undefined
@@ -59,7 +59,7 @@ Proof: (i) sqrt is 1/2-Holder on [0, inf), so the difference is <= sqrt|h1 - h2|
 (ii) if m >= 2D, both h_i >= m/2, where sqrt is Lipschitz with constant 1/(2 sqrt(m/2)), giving
 <= 2D / (2 sqrt(m/2)) = sqrt(2) D / sqrt(m); (iii) if m <= -D, both h_i <= 0 and the difference is 0;
 (iv) if -D < m < 2D, then D / sqrt|m| > sqrt(D/2), so sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|).
-So the bound holds with constant 2 in all cases (sqrt 2 in the random tests). Below we absorb the constant into K.
+So the bound holds with constant 2 in all cases (the seeded random check above reaches 1.3817, below sqrt 2). Below we absorb the constant into K.
 
 ## 3. Abstract deviation recursion (what the proofs use)
 
@@ -122,7 +122,7 @@ impact speed are both nonzero, (B) with fixed constants then fails for all suffi
 since the jump is of order gain x impact speed and does not shrink with D while the right-hand side
 of (B) tends to zero as D -> 0; zero gain or zero impact speed gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
 expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
-of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed, O(1) only when both are bounded below. The square-root worst case needs impacts away from sampling
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed (with the (1+E) and hold-period propagation factors), O(1) only when that product is bounded below, neither factor separately. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
@@ -139,15 +139,17 @@ K = 1, tau = 12, 60 events): sup = 0.121, 0.113, 0.113, 0.113, 0.113 for eps = 1
 predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau twice the threshold of Theorem 1,
 sup / sqrt(eps) = 2.54, 2.45, 2.45 for eps = 1e-4, 1e-8, 1e-12.
 
-## 5. Theorem 2 (expectation stays order eps under margin anti-concentration, at a FIXED separation)
+## 5. Theorem 2 (expectation stays order eps under margin anti-concentration, at a fixed separation satisfying the threshold rho^(tau-1)(rhobar + K kappa) <= 1/2)
 
 Assumption (AC). For each event j, conditional on D_j, the margin m_j has a density at most p on [-M, M].
 (Corrected in the tightening pass. The first draft conditioned on "everything up to step t_j"; that cannot
 hold, because m_j is a function of the expert state at t_j. What the proof needs is the conditional law of
 m_j given the incoming deviation D_j.) A sufficient condition: m_j = mt_j + xi_j, where xi_j (for example a
 random offset in the wall or object position) has density at most p and is independent of (mt_j, D_j). For that sufficient
-condition the offset must be fresh at each event and independent of the incoming deviation and the
-past, entering the margin additively with a bounded density. Merely unseen geometry does not by
+condition the offset must be fresh at each event and independent of the base margin mt_j as well
+as of the incoming deviation and the past, entering the margin additively with a bounded density;
+independence from the incoming deviation and the past alone would not suffice, since the offset
+could then cancel the base margin. Merely unseen geometry does not by
 itself give it: a fixed object position or surface offset drawn once can be depended on by later
 incoming deviations and the past, the margin need not shift additively with it, and its law may have
 atoms or an unbounded density. Unseen geometry is heuristic motivation only. (AC) can also fail when
@@ -191,13 +193,15 @@ y < D^(-1/2): a Pareto tail with index 2, cut off at the worst case. Second mome
 int min(D, D^2/|m|) dm = 2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall: fitted tail index 2.07
 (k = 10) and 2.75 (k = 1) at eps = 1e-5; mean deviation / eps flat at 0.40-0.42 from eps = 1e-2 to 1e-5.
 
-## 6. Proposition 3 (no compounding across well-separated events; exponent loss when events are close)
+## 6. Proposition 3 (no compounding beyond the uniform bound across events separated enough for Theorem 1; conditional exponent loss only under the step inequalities)
 
 Separated events. Under Theorem 1's separation, each event's deviation decays to the off-contact level
 before the next event. Every post-event deviation is therefore bounded by the same uniform bound J1,
 whatever the number of events. That bound is not domination by the largest actual jump. Simulation
 (e2, 4 taps): worst case of Dx/eps for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0; two taps already 11.3), 14.9 vs 17.2 (E = 0.5); final-state
-deviation identical for every number of taps.
+deviation summaries nearly unchanged: for N_g <= 3 within 1e-10 relative of N_g = 0, while at
+N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units (about 1.3e-5 relative, E = 0, k = 1)
+and the saved quantiles by up to about 1.6e-4 relative.
 
 Close events. Proposition 3 is a conditional iteration statement, not a consequence of the abstract
 recursion alone. With c, C, eps > 0: if a deviation sequence satisfies

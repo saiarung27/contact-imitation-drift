@@ -20,7 +20,7 @@ Contact-rich manipulation (pushing, insertion, grasping, tapping) is where BC po
 
 ## Setting used here
 
-Hybrid system: smooth controlled dynamics between impacts, frictionless unilateral constraints phi_i(q) >= 0, Newton restitution E_i in [0, 1]. Expert closed loop exponentially incrementally stable between impacts (rate rho < 1). Learner action = expert action + e_t with |e_t| <= eps (adversarial allowed) or Gaussian (simulations). Deviation delta_t = ||z^_t - z_t||. Event margin m_j = how far the expert's free (wall-removed) flight would penetrate the constraint at contact event j; m = 0 is an exact graze.
+Hybrid system: smooth controlled dynamics between impacts, frictionless unilateral constraints phi_i(q) >= 0, Newton restitution E_i in [0, 1]. Expert closed loop exponentially incrementally stable between impacts (rate rho < 1). Learner action = expert action + e_t with |e_t| <= eps (adversarial allowed) in the theory. In the simulations Gaussian per-action error is used only in some seeded exact-event runs; other runs are deterministic overshoot/amplitude sweeps, uniform error, adversarial exact grazes with uniform margins, or a single one-step perturbation, as recorded in the manuscript's experiment scope. Deviation delta_t = ||z^_t - z_t||. Event margin m_j = how far the expert's free (wall-removed) flight would penetrate the constraint at contact event j; m = 0 is an exact graze.
 
 ## What counts as an answer
 

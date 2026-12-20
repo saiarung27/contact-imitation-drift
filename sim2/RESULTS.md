@@ -13,7 +13,7 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > margin-map peak max Dx/eps 1.3, 3.3, 9.7 (E=0) and 1.9, 5.2, 14.9 (E=0.5) at eps 1e-3, 1e-4, 1e-5
 > [wrong: these read only the printed every-other margins; see the correction of Dec 18 ~18:30 UTC in section 1];
 > e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst Dx/eps 9.8 -> 11.3 (two taps already 11.3)
-> and 14.9 -> 17.2 from 1 to 4 taps, final-state deviation unchanged; e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
+> and 14.9 -> 17.2 from 1 to 4 taps, final-state summaries nearly unchanged (N_g <= 3 within 1e-10 relative of N_g = 0; at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units, about 1.3e-5 relative at E=0, k=1, quantiles up to about 1.6e-4 relative); e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
 > 3.32 (k=10 restart), worst velocity deviation/eps 112.5 with or without restart (deviation about 1.12e-3 at eps 1e-5). e1 (+-2% margins) unchanged.
 > Lemma check (lemma1_check.py): jump/sqrt(h) is constant for h = 1e-9..1e-6 (0.088 for E=0, 0.132 for E=0.5,
 > ratio 1.50 = (1+0.5)/(1+0)), confirming the square-root law and its (1+E) factor.
@@ -55,7 +55,7 @@ step of an impact in either run. All numbers below are D/eps.
 > **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e2 values are in the correction note at the top of this file: mean Dx/eps for one to four taps is 2.00, 2.98, 3.64 and 4.10 at E=0, and worst Dx/eps rises from 9.8 to 11.3, with two taps already at 11.3.
 - Mean Dx/eps (E=0, k=1) for N_g=0..4: 0.47, 1.99, 3.14, 4.02, 4.69; max 0.84, 11.1, 13.1, 13.1, 13.1.
   E=0.5: mean 0.47, 2.85, 4.65, 6.03, 7.06; max 0.84, 16.8, 20.1, 20.1, 20.1.
-- Final-state deviation is identical for every N_g (mean 0.13, max 0.59 at k=1): each jump decays before the next tap.
+- Final-state deviation is nearly identical for every N_g in this superseded run (mean 0.13, max 0.59 at k=1, rounded): each jump decays before the next tap. In the corrected e2.json it is not literally identical: N_g <= 3 agree with N_g = 0 to below 1e-10 relative, while at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units (about 1.3e-5 relative, E=0, k=1) and quantiles by up to about 1.6e-4 relative.
 - Reading (superseded as stated Dec 20, 2026): in this tested setup the worst case does not grow
   with the number of taps. That is not a general no-compounding claim and not domination by the
   largest actual jump; the proved statement bounds every post-event deviation by the uniform bound
@@ -87,7 +87,10 @@ and per-step action error eps:
 Start with the 1D wall (Nordmark map + EISS between impacts), then a Lean statement of the 1D sqrt lemma.
 
 ## Caveats
-1D toy, one wall, scripted expert, synthetic Gaussian error. "Margin density" is an assumption about the
+1D toy, one wall, scripted expert. Synthetic Gaussian per-action error describes the seeded
+exact-event runs in this file (e1, e2, e3, margin map, close contacts, two walls, diag_band);
+it is not blanket: the friction map uses uniform error in [-eps, eps] and lemma1_check.py is a
+deterministic overshoot sweep with no action noise. "Margin density" is an assumption about the
 task distribution that needs checking in real contact tasks. Quick prior-work search for this exact
 angle (Dec 18, 2026) found no match; closest is smoothing work (Suh et al. 2022; Li & Chou, arXiv 2602.09368),
 which bounds smoothing error for planning, not imitation error.

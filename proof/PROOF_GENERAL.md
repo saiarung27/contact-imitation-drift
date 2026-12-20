@@ -36,7 +36,7 @@ H2 unless H2 is bounded. The round obstacle satisfies the structural setting and
 (L_g = 2Q, Curved.Obstacle.setting_g_lip) on its region, but applying the bounds there still needs
 runs staying in that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
 Lean (CurvedB, Dec 19): with the gap g L_g-Lipschitz on the region the apex heights differ by at most
-L_g delta', so |sqrt H1 - sqrt H2| <= 2 G(m, L_g delta') and both curved event bounds hold with that
+L_g delta', where delta' = delta e^{L_F (b-a)} with L_F the Lipschitz constant of the free dynamics (not the event-bound constant K of (B)), so |sqrt H1 - sqrt H2| <= 2 G(m, L_g delta') and both curved event bounds hold with that
 G term in place of the square-root gap (Curved.Setting.event_bound_B, event_bound_one_B). Composing
 those bounds into the abstract recursion is a separate modelling step. In a sampled-data loop, reading
 any of these bounds as (B) also needs no sampling instant of a loop that reads velocity falling
@@ -125,8 +125,10 @@ event, a smooth function of the state with gradient bounded by L_s. The order ca
 learner only if |s_j| <= L_s D_j. So:
   worst case: in the explicit wedge below, an O(1) jump for runs arbitrarily close together (no
   Holder bound at all). In a given system a corner or straddle term is O(1) only when the quantity
-  setting its size is bounded below; for a sampling straddle that quantity is the feedback gain
-  times the impact speed, and neither the wedge nor the upper bound J_max supplies a lower bound.
+  setting its size is bounded below; for a sampling straddle that quantity is the product of
+  feedback gain, (1+E), impact speed and the hold-period propagation factor (neither the gain
+  nor the speed need be bounded below separately), and neither the wedge nor the upper bound
+  J_max supplies a lower bound.
   [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart end with velocities
   (-1/2, 1/2) apart for every eta in (0, 1). The jump is at most 2|v| for any impact order, for unit normals with restitution in [0, 1] (FlatWall.corner_jump_le).]
   average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j
@@ -180,7 +182,10 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to 0.71 at the largest margins without damping and 0.68 with damping. The value 0.74 occurs only at k = 1e6 without damping, where no intermediate square-root range is claimed, and neither range is claimed at k = 1e4.
   MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
-  D ~ 2e6 (h - h*)^(3/2), the same constant as Drake's, and at k = 1e8 the local slope likewise rises to 0.71 at the largest margins, with 0.74 only at k = 1e6. So MuJoCo ~ Drake shifted by a/k.
+  D/(h - h*)^(3/2) ranges over 1.32e6 to 2.04e6 across the sampled offsets at k = 1e8
+  (sim5/mj_onset.log), the same order as Drake's c k = 2.2e6 rather than a single shared
+  constant, and at k = 1e8 the local slope likewise rises to 0.71 at the largest margins, with
+  0.74 only at k = 1e6. So MuJoCo ~ Drake shifted by a/k, at that order-of-magnitude level.
   Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact, saved outputs not rerun from a clean copy. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor

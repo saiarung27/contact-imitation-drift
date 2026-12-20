@@ -83,8 +83,10 @@ one-step algebraic sign statement describes how a learner's own impact term
 enters its next margin. It does not compare the learner's kick with the
 expert's, and no multi-event consequence, in either direction, is claimed
 from the sign alone. Corners give an order-one worst case in an explicit
-wedge, and a sampling straddle gives one only when the feedback gain and the
-impact speed are bounded below. Several contacts are covered only as
+wedge, and a sampling straddle gives one only when the product
+setting its size---feedback gain times $(1+E)$ times impact speed,
+propagated over one hold period---is bounded below; neither factor
+need be bounded below separately. Several contacts are covered only as
 follows: the worst case needs (A), (S) and (I) with the summed event bound
 assumed in place of (B) and the worst-case spacing condition, with no corner
 term; the average needs (A), (S) and (I) with the summed event bound
@@ -225,7 +227,9 @@ and is not $O(\sqrt{H_1})$, while for fixed $H_2>0$ it tends to
 $\sqrt{H_2}$ as $H_1\to0$; no construction showing that the summed event
 bound itself fails is claimed from that term alone. A corner is order one
 in the explicit wedge of Proposition~\ref{prop:corner}; a straddle is
-order one only when gain and impact speed are bounded below, and its
+order one only when the product setting $J_s$ (gain times $(1+E)$
+times impact speed, propagated over one hold period) is bounded
+below---neither factor separately---and its
 reduction to corner form is a hand argument. Curved-wall event bounds hold
 under explicit smoothness, curvature, speed, window and staying-in-region
 conditions, with no Lean composition into the recursion. Chunking is open
@@ -322,8 +326,9 @@ grazing map in general is classical \cite{fredriksson1997}.
 \paragraph{Curved walls, state-dependent forces, mass matrices.}
 \status{Lean event bounds, under the conditions below; no composition theorem.}
 Let the state live in a real normed space and let $U$ be the region in which
-the comparison is made. The free dynamics are $z'=F(z)$ with $F$ Lipschitz on
-$U$. The gap $g$ and its rate $g_1=Dg\cdot F$ are differentiable at every
+the comparison is made. The free dynamics are $z'=F(z)$ with $F$ $L_F$-Lipschitz on
+$U$ ($L_F$ is the Lipschitz constant of $F$, not the event-bound
+constant $K$ of (B)). The gap $g$ and its rate $g_1=Dg\cdot F$ are differentiable at every
 point of $U$; the curvature term $g_2=Dg_1\cdot F$ is not assumed
 differentiable, and $g_1$ and $g_2$ are Lipschitz on $U$. Newton's law is
 written in any mass metric as $R(z)=z-(1+E)g_1(z)V(z)$, where $V$ is Lipschitz
@@ -358,7 +363,7 @@ The apex-height form can be rewritten with $G(m,D)$ only after an extra
 comparison step. If $g$ is $L_g$-Lipschitz on $U$ and the curvature condition
 holds with $a_L>0$ for the event bounds (the apex comparison itself allows
 $a_L\ge0$), then the apex heights differ by at most $L_g\delta'$, where
-$\delta'=\delta e^{K(b-a)}$, and Lemma~\ref{lem:2} gives
+$\delta'=\delta e^{L_F(b-a)}$, and Lemma~\ref{lem:2} gives
 $|\sqrt{H_1}-\sqrt{H_2}|\le 2G(m,L_g\delta')$ for $m=H_2$
 (\lean{Curved.Setting.apex_height_compare},
 \lean{Curved.Setting.event_bound_B},
@@ -655,14 +660,17 @@ $D$ of at most $p_s\ge0$ on $[-S,S]$ with $S>0$, and the spacing threshold
 $\rho^{\tau-1}L\le1/2$ with $(2p_s+1/S)L_sJ_s$ included in $L$. Under those
 conditions the mean deviation stays $O(\eps)$. A sufficient condition
 for that density is the same fresh-offset form as for (AC): the phase
-$s$ is a base phase plus a fresh offset, independent of the incoming
-deviation and the past, with a bounded density. Merely unobserved
+$s$ is a base phase plus a fresh offset, the offset independent of
+the base phase, the incoming deviation and the past, with a bounded
+density. Merely unobserved
 geometry spreading the impact phase over the sampling grid is heuristic
 motivation only, for the same reason as in (AC). Without such a density
 the worst case is of order $J_s$, since some geometries put
 the expert's impact within $L_s\eps$ of a sampling instant for every $\eps$,
-and it is of order one only when $J_s$ is bounded below, i.e.\ when gain and
-impact speed are. The 1D model shows the effect at both its sampling rates
+and it is of order one only when $J_s$ is bounded below, i.e.\ when
+the product of gain, $(1+E)$, impact speed and the hold-period
+propagation factor is bounded below; neither the gain nor the impact
+speed need be bounded below separately. The 1D model shows the effect at both its sampling rates
 (Section~\ref{sec:experiments}).
 
 \paragraph{Two walls in one step.} \status{Lean, \lean{FlatWall.wall2_after_wall1},
@@ -809,14 +817,17 @@ except \file{sim/grazing_exact.json}, an older three-case run that is not
 reproduced;
 \file{sim2/}\{\file{e1},\file{e2},\file{e3},\file{margin_map},\file{friction_map}\}\file{.json};
 \file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} logs and json (1D close contacts);
-\file{sim2/diag_band.log}; all \file{sim3/} outputs; \file{sim4/expA_close_{both,one}.json}
+\file{sim2/diag_band.log}; all \file{sim3/} outputs
+(\file{sim3/peg2d_close.log} matched except the printed run times);
+\file{sim4/expA_close_{both,one}.json}
 (logs differ only in printed run times); all \file{sim5/} (MuJoCo 4.2.0) and \file{sim6/} (Drake 1.60) outputs;
 \file{sim8/drift8_mu1.0_th8.0_T80} (MuJoCo 3.3.2; arrays identical, two fitted slopes equal to a relative
 $2\times10^{-16}$)
 &
 \file{sim7/} (robosuite 1.5.2 with MuJoCo
 3.3.2; robosuite 1.5.2 needs MuJoCo 3.3.2 because 4.2.0 breaks it; the torch version used for training
-was not recorded), the rattling and boundary numbers of \file{sim8/} (MuJoCo 3.3.2)\\
+was not recorded), the rattling and boundary numbers and the floor
+checks of \file{sim8/} (MuJoCo 3.3.2)\\
 \bottomrule
 \end{tabular}
 \caption{Historical reproducibility status (December 18--19, 2026) of the
@@ -892,8 +903,13 @@ $D_x/\eps$ is 0.40 to 0.42 for $E=0$, $k=1$, across $\eps=10^{-2}$ to $10^{-5}$ 
 \item \textbf{No compounding.} With four taps and $N_g$ of them inside the grazing window
 ($\eps=10^{-5}$, $E=0$), the mean of $D_x/\eps$ is 2.00, 2.98, 3.64, 4.10 for $N_g=1,\dots,4$. The
 worst case of $D_x/\eps$ goes only from 9.8 to 11.3 between one and four
-taps, and the two-tap value already reaches 11.3. The final-state deviation does not change
-with $N_g$ (\file{sim2/e2.json}).
+taps, and the two-tap value already reaches 11.3. The final-state
+deviation summaries are nearly, not literally, unchanged with $N_g$:
+for $N_g\le3$ they agree with the $N_g=0$ summaries to below
+$10^{-10}$ relative, while at $N_g=4$ the mean differs by about
+$1.7\times10^{-6}$ in $D_x/\eps$ units (about $1.3\times10^{-5}$
+relative; $E=0$, $k=1$) and the saved quantiles differ by up to about
+$1.6\times10^{-4}$ relative (\file{sim2/e2.json}).
 \item \textbf{Chunks.} See Section~\ref{sec:chunks} (\file{sim2/e3.json}).
 \item \textbf{Friction.} A 1D Coulomb stick-slip case shows no square-root effect: peak
 $\max$ deviation$/\eps$ 0.028, 0.025, 0.023 at $\eps=10^{-3}$ to $10^{-5}$
@@ -983,8 +999,11 @@ intermediate-margin one for stiff contact, not the large-margin limit
 depth $h^\ast$ the contact force is exactly zero and $D=0$, with
 $h^\ast/(a/k)=0.9992$ at $k=10^8$, because MuJoCo's constraint force
 vanishes whenever the free acceleration already exceeds its reference
-acceleration. Just above $h^\ast$, $D\approx2\times10^{6}(h-h^\ast)^{1.5}$
-at $k=10^8$. In that stiff setting, an intermediate square-root range
+acceleration. Just above $h^\ast$ at $k=10^8$,
+$D/(h-h^\ast)^{1.5}$ ranges over $1.32$--$2.04\times10^{6}$ across the
+sampled offsets $h=h^\ast(1+0.001)$ to $h^\ast(1+0.1)$
+(\file{sim5/mj_onset.log}), so the onset coefficient is of that order
+rather than a single constant $2\times10^{6}$. In that stiff setting, an intermediate square-root range
 appears at intermediate margins, and the local slope rises to 0.71 at the
 largest margins tried, with and without damping. Here too 0.74 occurs only
 at $k=10^6$, where the intermediate range is not claimed (\file{sim5/}).
@@ -1220,7 +1239,10 @@ Semantic Scholar and OpenAlex checked on December 18, 2026. For the citing
 papers of \cite{zhang2025chunking} and \cite{block2023smoothed} it scanned
 titles (with abstracts or full text only for flagged items), and the counts
 differed by index: Google Scholar showed 25 and 20 citers on December 19,
-Semantic Scholar 28 and 14 on December 18, and OpenAlex 32 for the first and
+Semantic Scholar 28 on the arXiv record and 10 on a separate ICLR 2026
+record for the first paper, both scanned (the overlap between the two
+records is not stated, so the counts are not added), and 14 for the
+second, all on December 18, and OpenAlex 32 for the first and
 a panel count of 22 for the second, of which only 18 were exposed in the
 list; a duplicate OpenAlex record with 4 citations, which likely explains
 that discrepancy, was not inspected. No imitation-learning bound under
@@ -1240,8 +1262,8 @@ succeeded in its saved evaluation log.
 \item Assumption (AC) is a statement about the task distribution and is unchecked on real manipulation
 data. Merely unobserved contact geometry does not by itself imply it;
 the sufficient condition stated in Section~\ref{sec:avg} needs a fresh
-additive offset at each event, independent of the incoming deviation
-and the past, with a bounded density. It can fail when the policy's
+additive offset at each event, the offset independent of the base
+margin, the incoming deviation and the past, with a bounded density. It can fail when the policy's
 error correlates with the contact geometry.
 \item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry) only; general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
 rigid Coulomb model (non-unique) is not treated.

@@ -41,8 +41,10 @@ Mean over 200 starts of the worst position deviation from the expert, 5 seeds, 2
 Read: chunking still helps a lot with contact (k=1 is unstable for this smooth learner with or
 without a wall, the known Pitfalls effect). With a hard wall the worst 5% of chunked rollouts are
 about 2.2x worse than without it at k = 5 and about 3.6x worse at k = 10, but 0.78x at k = 2 and
-1.58x at k = 20, so a 2-4x reading holds only for k = 5 and k = 10. The mean barely moves at those
-chunk lengths. Contact makes the error heavy-tailed in this toy setup.
+1.58x at k = 20, so a 2-4x reading holds only for k = 5 and k = 10. The mean does not barely
+move at both: with the hard wall it is about 1.22x the no-wall mean at k = 5 (0.040 vs 0.033)
+and about 1.96x, roughly double, at k = 10 (0.043 vs 0.022), though both stay far below the
+k = 1 means. Contact makes the error heavy-tailed in this toy setup.
 Caveats: the coarse simulator used for BC blurs the grazing law below delta about 1e-4; at the
 exact grazing amplitude the coarse model barely touches the wall, so the "graze" BC rows in
 bc_tap.json equal the no-wall rows and say nothing. The hit-fraction column there is a bug
