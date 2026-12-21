@@ -506,8 +506,12 @@ theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     _ < √γ * x := mul_lt_mul_of_pos_right hCx hx0
     _ ≤ _ := hlow
 
-/-- When `γ > 0` and when `γ < 0`: with wall 2 still approached at the wall-1 impact
-(`⟪ν₂, v⟫ > 0`), `γ > 0` exactly when `⟪ν₁, ν₂⟫ < 0`. -/
+/-- Sign of the coupling `γ = -(1 + E₁) √(2a₁) k w / a₂` of `wall2_after_wall1`,
+where `k = ⟪ν₁, ν₂⟫` and `w = ⟪ν₂, vF g v (tImpact a₁ ν₁ q v)⟫` is wall 2's approach
+speed at the wall-1 impact time. Under the hypotheses `a₁ > 0`, `a₂ > 0`, `E₁ ≥ 0`
+and `w > 0` (wall 2 still approached at the wall-1 impact), `γ > 0` exactly when
+`k < 0`, i.e. exactly when `⟪ν₁, ν₂⟫ < 0`. This is the `γ > 0` half only; no
+statement about `γ < 0` or `γ = 0` is made here. -/
 theorem coupling_sign {a₁ a₂ E₁ k w : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hE₁ : 0 ≤ E₁)
     (hw : 0 < w) : (0 < -(1 + E₁) * √(2 * a₁) * k * w / a₂ ↔ k < 0) := by
   have hs : 0 < √(2 * a₁) := Real.sqrt_pos.2 (by positivity)

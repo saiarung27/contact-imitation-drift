@@ -32,7 +32,10 @@ integrability side conditions.
   can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean statement uses
   `max (2 (ρ̄ + K κ), 1) A₀ ε`; the two agree when `ρ̄ + K κ ≥ 1/2`.
 * The key bound `E[G(m, D) | D] ≤ κ D` is proved for every `D > 0` by the single estimate
-  `G ≤ D / √|m|`, so the hand proof's case split `D ≤ M` / `D > M` is not needed.
+  `G m D ≤ D / √|m|`, which holds only for `m ≠ 0` (`G_le_div`; at `m = 0`,
+  `G 0 D = √D` by convention and `D / √|m|` is not the bound) and hence for almost
+  every `m`, which is all the integral uses. So the hand proof's case split
+  `D ≤ M` / `D > M` is not needed.
 -/
 
 namespace ContactDrift

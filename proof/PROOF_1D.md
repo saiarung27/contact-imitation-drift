@@ -57,10 +57,21 @@ for i = 1, 2, then |sqrt(h1+) - sqrt(h2+)| <= 2 G(m, D), where G is defined by
 G(0, D) = sqrt(D) and, for m != 0, G(m, D) = min( sqrt(D), D / sqrt|m| ). The
 m = 0 case is a convention, not the formula D / sqrt|m|, which is undefined
 there; it is the value the Lean definition `G` takes at m = 0.
-Proof: (i) sqrt is 1/2-Holder on [0, inf), so the difference is <= sqrt|h1 - h2| <= sqrt(2D) always;
-(ii) if m >= 2D, both h_i >= m/2, where sqrt is Lipschitz with constant 1/(2 sqrt(m/2)), giving
-<= 2D / (2 sqrt(m/2)) = sqrt(2) D / sqrt(m); (iii) if m <= -D, both h_i <= 0 and the difference is 0;
-(iv) if -D < m < 2D and m != 0, then D / sqrt|m| > sqrt(D/2), so sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|) = 2 G(m, D); if m = 0, G(0, D) = sqrt(D) by the convention above and sqrt(2D) <= 2 sqrt(D) = 2 G(0, D).
+Proof: the hypotheses give D >= 0, and G(m, D) >= 0. The cases (ii), (iii) and (iv) below cover every
+m (m >= 2D, m <= -D, or -D < m < 2D), with m = 0 handled by the convention in (iv) when D > 0
+and in the D = 0 subcase of (ii); case (i) is
+the estimate used in (iv). (i) sqrt is 1/2-Holder on [0, inf), so the difference is
+<= sqrt|h1+ - h2+| <= sqrt|h1 - h2| <= sqrt(2D) always. (ii) If m >= 2D and m > 0, both
+h_i >= m - D >= m/2 > 0, so h_i+ = h_i and |h1 - h2| <= 2D; sqrt is Lipschitz there with
+constant 1/(2 sqrt(m/2)), giving
+<= 2D / (2 sqrt(m/2)) = sqrt(2) D / sqrt(m) <= 2 D / sqrt(m); and D / sqrt(m) <= sqrt(D/2) < sqrt(D)
+when D > 0 (both sides are 0 when D = 0), so min(sqrt D, D/sqrt|m|) = D/sqrt(m) and the difference
+is <= 2 G(m, D). The remaining subcase m >= 2D with m = 0 forces D = 0 and h1 = h2 = 0, so the
+difference is 0 <= 2 G(0, 0) = 0. (iii) If m <= -D, both h_i <= m + D <= 0, both positive parts are
+0 and the difference is 0 <= 2 G(m, D). (iv) If -D < m < 2D and m != 0, then |m| < 2D (so D > 0) and
+D / sqrt|m| > sqrt(D/2), so by (i) the difference is <= sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|)
+= 2 G(m, D); if m = 0, G(0, D) = sqrt(D) by the convention above and by (i) the difference is
+<= sqrt(2D) <= 2 sqrt(D) = 2 G(0, D).
 So the bound holds with constant 2 in all cases (the seeded random check above reaches 1.3817, below sqrt 2). Below we absorb the constant into K.
 
 ## 3. Abstract deviation recursion (what the proofs use)
@@ -166,12 +177,16 @@ with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
 
 [Correction 3, from the Lean check: before the first event E delta_t can reach (A0 - 1) eps, so the bound is
 max(2 (rhobar + K kappa), 1) A0 eps; it equals C eps when rhobar + K kappa >= 1/2. Lean: theorem2. The key bound
-below holds for every D > 0 from G <= D / sqrt|m| alone (Lean: lintegral_G_le_kappa).]
+below holds for every D > 0 from G(m, D) <= D / sqrt|m| alone, an estimate that holds only for
+m != 0 (at m = 0, G(0, D) = sqrt(D) and D / sqrt|m| is undefined) and hence for almost every m,
+which is all the integral uses (Lean: lintegral_G_le_kappa, via G_le_div at m != 0).]
 
 with C independent of eps, T and the number of events N. The required tau does not depend on eps.
 
 Proof. Key bound: E[ G(m_j, D_j) | D_j ] <= kappa D_j for every D_j > 0. For D <= M, the integral
-int_{-M}^{M} min( sqrt(D), D / sqrt|m| ) dm = 4 D sqrt(M) - 2 D^(3/2) <= 4 D sqrt(M) (sympy-verified). For D > M,
+int_{-M}^{M} min( sqrt(D), D / sqrt|m| ) dm = 4 D sqrt(M) - 2 D^(3/2) <= 4 D sqrt(M) (sympy-verified;
+the integrand equals G(m, D) for m != 0, hence almost everywhere, so the value at m = 0 does not
+affect the integral). For D > M,
 min = sqrt(D) on [-M, M] and the integral is 2 M sqrt(D) <= 2 D sqrt(M) (sympy-verified). Outside [-M, M],
 G <= D / sqrt(M) and the probability is at most 1. Random check over 2e4 pairs (M, D) spanning nine decades:
 max E[G] / (kappa D) = 0.662 (tighten_checks.py). Taking expectations, E delta_{t_j+1} <= (rhobar + K kappa) E D_j;
@@ -289,5 +304,9 @@ D_j, which is fixed before the impact; it only shortens open-loop propagation af
   fixed simulator and the numbers above are from the fix; that rerun did not
   cover the later sim3-sim8 experiments, whose provenance is recorded in
   their own RESULTS.md files and in the manuscript's reproducibility table.
-- Prior-work gaps: no Google Scholar check; Semantic Scholar citer sweep of arXiv 2301.11187 not possible
-  at the time (rate limits).
+- Prior-work gaps: the Google Scholar check and the Semantic Scholar citer sweep of arXiv 2301.11187
+  that were outstanding when this draft was written were later done (CLEARANCE.md Checks 5-7 on
+  Dec 18, 2026, and the Google Scholar, arXiv and web rerun in Check 11 on Dec 19, 2026; Semantic
+  Scholar and OpenAlex were last checked on Dec 18, 2026). The standing gaps are those in
+  CLEARANCE.md: indexes lag by weeks, title/snippet scans can miss a result buried in a body, and
+  checks 1, 3, 4, 6 and 7 are to be repeated before any new submission.

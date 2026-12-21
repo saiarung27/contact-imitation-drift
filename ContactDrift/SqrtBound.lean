@@ -4,7 +4,10 @@ import ContactDrift.Basic
 # Lemma 2 of `proof/PROOF_1D.md`
 
 If two apex heights `h₁, h₂` are both within `D` of the expert margin `m`, then
-`|√(h₁⁺) - √(h₂⁺)| ≤ 2 G(m, D)` with `G(m, D) = min (√D, D / √|m|)`.
+`|√(h₁⁺) - √(h₂⁺)| ≤ 2 G(m, D)`, where `G(0, D) = √D` by convention and
+`G(m, D) = min (√D, D / √|m|)` for `m ≠ 0` (the `min` formula alone is undefined
+at `m = 0`; in particular `G m D ≤ D / √|m|` holds only for `m ≠ 0`, hence
+for almost every `m`).
 
 The hand proof splits into four cases (`m ≥ 2D`, `m ≤ -D`, `-D < m < 2D`, and the
 `1/2`-Hölder bound). The Lean proof follows the same cases. The constant `2` is the one stated

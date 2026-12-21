@@ -3,7 +3,8 @@ import Mathlib
 /-!
 # Basic definitions
 
-`G m D` is the event gain `min (√D, D / √|m|)` of `proof/PROOF_1D.md`, Lemma 2. Here `m` is the
+`G m D` is the event gain of `proof/PROOF_1D.md`, Lemma 2: `min (√D, D / √|m|)` for
+`m ≠ 0`, and `√D` at `m = 0`. Here `m` is the
 expert's grazing margin at a contact event and `D` the incoming deviation.
 
 At `m = 0` the second argument is `D / √0`, which the hand proof reads as `+∞`, so `G 0 D = √D`.
@@ -16,7 +17,7 @@ of a margin is the hand proof's `sqrt(h+)`.
 
 namespace ContactDrift
 
-/-- The event gain `G(m, D) = min (√D, D / √|m|)`, with `G(0, D) = √D`. -/
+/-- The event gain: `G(m, D) = min (√D, D / √|m|)` for `m ≠ 0`, with `G(0, D) = √D`. -/
 noncomputable def G (m D : ℝ) : ℝ :=
   if m = 0 then Real.sqrt D else min (Real.sqrt D) (D / Real.sqrt |m|)
 

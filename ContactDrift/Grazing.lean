@@ -187,8 +187,10 @@ theorem incoming_difference (t : ℝ) :
   · simp [xFree]
   · ring
 
-/-- After the learner's impact its velocity differs from the grazing expert's (free flight) by
-`(1 + E) √(2ah)`. -/
+/-- For `a > 0` and `E ≥ 0`, at every time `s` the learner's post-impact velocity
+formula `vHit a h E s` differs in absolute value from the grazing expert's free-flight
+velocity `vFree a s` by exactly `(1 + E) √(2ah)` (`speed a h`, which is `0` when
+`h ≤ 0`). The identity is stated for every `s`, not only after the impact time. -/
 theorem outgoing_difference (ha : 0 < a) (hE : 0 ≤ E) (s : ℝ) :
     |vHit a h E s - vFree a s| = (1 + E) * speed a h := by
   rw [jump_v ha, neg_mul, abs_neg, abs_of_nonneg (mul_nonneg (by linarith) speed_nonneg)]
@@ -216,8 +218,11 @@ theorem grazing_not_lipschitz (ha : 0 < a) (hE : 0 ≤ E) (C : ℝ) :
     nlinarith [speed_nonneg (a := a) (h := h₀)]
   linarith [le_abs_self (C * h₀)]
 
-/-- Quantitative form: if the learner's apex height is at least `c ε`, the outgoing velocity
-deviation is at least `(1 + E) √(2 a c ε)`, which is order `√ε`. -/
+/-- Quantitative form: for `a > 0`, `E ≥ 0` and `c * ε ≤ h`, the quantity
+`(1 + E) * speed a h` -- the outgoing velocity deviation of `outgoing_difference` --
+is at least `(1 + E) √(2 a (c ε))`. The order-`√ε` reading needs `c ε ≥ 0` with
+`c` a fixed positive constant; no such hypothesis is in the statement, and for
+`c ε < 0` the square root on the left is `0` in Lean's convention. -/
 theorem outgoing_ge (ha : 0 < a) (hE : 0 ≤ E) {c ε : ℝ} (hcε : c * ε ≤ h) :
     (1 + E) * √(2 * a * (c * ε)) ≤ (1 + E) * speed a h := by
   unfold speed

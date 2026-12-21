@@ -201,7 +201,10 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 
 ## Tight slot with jamming: numerical check, Dec 18
 
-MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1.0 (the only tested value that jams),
+MuJoCo, chamfered slot with 5 mm clearance per side, compliant wrist, friction 1.0 (the only tested value that jams;
+that friction-sweep statement is sim8/RESULTS.md item 1 and rests on the boundary and floor checks that were not
+rerun in the historical Dec 19, 2026 rerun, with no saved output in this repository mapping it to a rerun, unlike
+the drift numbers below, which are item 4),
 tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were discontinuous here; sim8/RESULTS.md item 2).
 Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 - Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10.2%, 35.3% at 1e-5..1e-2; each flip moves the peg by about
@@ -212,7 +215,10 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
   O(eps) mean contribution is claimed from these runs. The median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data.
 - Rattling: historical runs with no saved output in this repository and no rerun reported about 2% of inserted starts bouncing between the walls about 20 times after a near-jam, with linear gain growing about 3x per
   bounce to 1e8..1e11, so the deviation would saturate at the clearance scale for eps above about 1e-13; those numbers are not verified here. Such behaviour would not contradict Theorem 2G as stated, but not because its constant grows with the number of events: the constant max(2L, 1) A0 eps is event-independent. It would instead mean the hypotheses fail for those runs (for example the spacing threshold rho^(tau-1)L <= 1/2, the summed bound, or the densities), or that L itself is enormous for that system.
-- The interleaved jam/insert bands near the boundary move with time step and contact softness: not converged.
+- The interleaved jam/insert bands near the boundary move with time step and contact softness: not converged
+  (sim8/RESULTS.md item 3, with the same provenance as item 1 above: it rests on the boundary and floor checks
+  that were not rerun in the historical Dec 19, 2026 rerun, with no saved output in this repository mapping
+  it to a rerun, unlike item 4's drift output).
 
 ## Explicitly not covered (open)
 - Friction in general (2D friction cones, direction changes, Painleve paradoxes): no theorem. One 1D
