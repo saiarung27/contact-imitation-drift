@@ -2,8 +2,11 @@
 
 Setup: 1D mass under PD control tracking smooth "taps" toward a hard wall at x=1. Wall impacts are
 resolved exactly (closed-form parabola per substep, quadratic for crossing time, Newton restitution E,
-plastic resting rule). Learner = expert's next k actions from its current state + iid N(0, eps^2)
-per action (controlled policy error, not a trained network). Code: exact_sim.py, experiments.py,
+plastic resting rule). In the seeded exact-event runs below (e1, e2, e3, the margin map, close
+contacts, two walls and diag_band) the learner is the expert's next k actions from its current
+state + iid N(0, eps^2) per action (controlled policy error, not a trained network); that
+description does not cover the friction map, which uses uniform error in [-eps, eps], or
+lemma1_check.py, which is a deterministic overshoot sweep with no action noise. Code: exact_sim.py, experiments.py,
 margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.json.
 
 
@@ -22,8 +25,10 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > manuscript, Section 8.1.
 
 ## Metric fix
-Equal-time velocity distance jumps by O(1) whenever expert and learner hit the wall in different
-control steps, however close in time (seen: max dv = 0.172 for every eps). This is a timing artifact.
+Equal-time velocity distance jumps by (1+E) times the impact speed when expert and learner hit
+the wall in different control steps, however close in time, so the jump is arbitrarily small for
+a small impact speed. In these runs the observed maximum was max dv = 0.172 for every eps. This
+is a timing artifact.
 Reported metrics: Dx = sup_t |x_l - x_e|, and dv_robust = sup_t |v_l - v_e| skipping steps within one
 step of an impact in either run. All numbers below are D/eps.
 

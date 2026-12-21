@@ -1,6 +1,6 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2).
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1^+) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2^+).
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
@@ -142,7 +142,7 @@ the right-hand side of (B) tends to zero as D -> 0. It is not of order sqrt(D) w
 product, propagated over one hold period, is bounded below. Zero gain or zero impact speed
 gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
 expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
-of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times (1+E) times impact speed, propagated over one hold period. It is O(1) only when that product is bounded below, and neither the gain nor the impact speed need be bounded below separately. The square-root worst case needs impacts away from sampling
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times (1+E) times impact speed, propagated over one hold period. It is O(1) only when that product is bounded below, and no single factor in it need be bounded below separately. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
@@ -180,10 +180,13 @@ e_t may otherwise be adversarial. No assumption M >= sup D is needed (see the ke
 Statement. If (A), (B), (S), (I) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
 with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
 
-    E delta_t <= 2 (rhobar + K kappa) A0 eps = C eps,
+    E delta_t <= C eps,   where C := max(2 (rhobar + K kappa), 1) A0.
 
-[Correction 3, from the Lean check: before the first event E delta_t can reach (A0 - 1) eps, so the bound is
-max(2 (rhobar + K kappa), 1) A0 eps; it equals C eps when rhobar + K kappa >= 1/2. Lean: theorem2. The key bound
+[Correction 3, from the Lean check: an earlier draft defined C as 2 (rhobar + K kappa) A0. That
+definition is wrong before the first event, where E delta_t can reach (A0 - 1) eps; with
+rhobar = K = 0 the old C is 0 while that pre-event level need not be. The corrected C above is
+the one used in the corollary below. It reduces to the old value when rhobar + K kappa >= 1/2.
+Lean: theorem2. The key bound
 below holds for every D > 0 from G(m, D) <= D / sqrt|m| alone, an estimate that holds only for
 m != 0 (at m = 0, G(0, D) = sqrt(D) and D / sqrt|m| is undefined) and hence for almost every m,
 which is all the integral uses (Lean: lintegral_G_le_kappa, via G_le_div at m != 0).]
@@ -213,7 +216,8 @@ conclusion), while under (AC) and the threshold above the average is O(eps). Che
 60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
 eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
 
-Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, E[J(pi^) - J(pi*)] <= L_c C T eps:
+Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, with L_c >= 0 and C as
+defined in Theorem 2 above, E[J(pi^) - J(pi*)] <= L_c C T eps:
 the same linear rate as the smooth theory (Zhang et al., Block et al.), now through impacts.
 
 Tail. Take margins with density at most p on [-M, M], and take D <= M. For |m| > D the

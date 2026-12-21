@@ -95,9 +95,22 @@ def load(f):
     t = open(f).read().strip()
     if not t.startswith('{'):
         raise ValueError(f"{f}: output does not start with a JSON object")
-    return json.loads(t)
+    def no_duplicates(pairs):
+        obj = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"{f}: duplicate key {k!r}")
+            obj[k] = v
+        return obj
+    def no_constant(name):
+        raise ValueError(f"{f}: non-finite constant {name}")
+    return json.loads(t, object_pairs_hook=no_duplicates,
+                      parse_constant=no_constant)
 def is_number(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    # Finite only: a literal such as 1e999 parses to inf, and inf must
+    # not compare equal to inf on the other side.
+    return (isinstance(x, (int, float)) and not isinstance(x, bool)
+            and math.isfinite(x))
 def close(a, b):
     if isinstance(a, bool) or isinstance(b, bool):
         return isinstance(a, bool) and isinstance(b, bool) and a == b

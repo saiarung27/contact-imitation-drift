@@ -1,7 +1,8 @@
 import Lean
 import Lean.Replay
 
-/-! Resubmit every project declaration to the Lean kernel, starting from the third-party
+/-! Resubmit every non-partial, non-unsafe project declaration to the Lean kernel (partial and
+unsafe declarations are skipped below), starting from the third-party
 imports of the first module. No project theorem is in the initial environment. Adapted from
 oeis-a403066 `audit/Replay.lean`. -/
 open Lean

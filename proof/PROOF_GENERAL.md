@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2).
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2^+)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1^+) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2^+).
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -31,7 +31,7 @@ curvature (no differentiation of the flow): Curved.Setting.event_bound (both run
 event_bound_one (one run impacts). Conditions: Lipschitz dynamics on a region U, g and g1 differentiable
 on U, g1 and g2 Lipschitz there (g2 not assumed differentiable), curvature of the gap in
 [a_L, a_U] with a_L > 0 along the runs, speed and apex/impact-window bounds, free runs staying in
-U on [a, b] and post-impact runs staying in U from their impact times to b. Their error term e sqrt(H2)/a_L means any constant in a clean linear reading depends on
+U on [a, b] and post-impact runs staying in U from their impact times to b. Their error term e sqrt(H2^+)/a_L means any constant in a clean linear reading depends on
 H2 unless H2 is bounded. The round obstacle satisfies the structural setting and the Lipschitz gap
 (L_g = 2Q, Curved.Obstacle.setting_g_lip) on its region, but applying the bounds there still needs
 runs staying in that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
@@ -77,11 +77,12 @@ velocity at the wall-1 impact, and beta >= 0 (FlatWall.wall2_after_wall1).
 Orthogonal normals give gamma = beta = 0, and the velocity terms add with
 separate apex deviations; composing those terms into the summed state
 bound is not proved. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0)
-the wall-2 term is sqrt((H2 + gamma sqrt(H_1) + beta H_1)^+). At an
-exact second graze (H2 = 0) it is of order H_1^(1/4) and is not
-O(sqrt(H_1)) (FlatWall.wall2_not_sqrt). The same fourth-root order
-holds when H2 is of order sqrt(H_1) with a positive combined
-coefficient. For fixed H2 > 0 it instead tends to sqrt(H2) as
+the wall-2 term is sqrt((H2 + gamma sqrt(H_1^+) + beta H_1^+)^+). At an
+exact second graze (H2 = 0), as H_1 decreases to 0 through positive
+values, it is of order H_1^(1/4) and is not
+O(sqrt(H_1^+)) (FlatWall.wall2_not_sqrt). The same fourth-root order
+holds when H2 is of order sqrt(H_1^+) with a positive combined
+coefficient. For fixed H2 > 0 it instead tends to sqrt(H2^+) as
 H1 -> 0. That term alone does not
 construct a failure of the summed bound, and none is claimed here. That calculation is separate
 from Proposition 3b. Non-positive coupling does not by itself prove the
@@ -129,11 +130,12 @@ learner only if |s_j| <= L_s D_j. So:
   worst case: in the explicit wedge below, an O(1) jump for runs arbitrarily close together (no
   Holder bound at all). In a given system a corner or straddle term is O(1) only when the quantity
   setting its size is bounded below; for a sampling straddle that quantity is the product of
-  feedback gain, (1+E), impact speed and the hold-period propagation factor (neither the gain
-  nor the speed need be bounded below separately), and neither the wedge nor the upper bound
+  feedback gain, (1+E), impact speed and the hold-period propagation factor (no single factor
+  need be bounded below separately, only the product), and neither the wedge nor the upper bound
   J_max supplies a lower bound.
-  [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart end with velocities
-  (-1/2, 1/2) apart for every eta in (0, 1). The jump is at most 2|v| for any impact order, for unit normals with restitution in [0, 1] (FlatWall.corner_jump_le).]
+  [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart have velocities
+  (-1/2, 1/2) apart at every time t > 1 + eta, for every eta in (0, 1). The jump is at most
+  2|v| for any impact order, for unit normals with restitution in [0, 1] (FlatWall.corner_jump_le).]
   average: if s_j, conditional on D_j, has density <= p_s near zero, E[jump | D_j] <= 2 p_s L_s J_max D_j
   while L_s D_j stays inside the density window, which is linear; the averaged conclusion then needs
   (A), (S), (I), the summed event bound, (AC) for each margin, bounded densities for each corner
@@ -212,7 +214,7 @@ tight solver, smooth sphere-corner contacts (MuJoCo's box-box contacts were disc
 Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
 - Jam/insert flips: none at eps <= 1e-6, then 0.4%, 3.2%, 10.2%, 35.3% at 1e-5..1e-2; each flip moves the peg by about
   0.78, and the largest deviation is already 0.783 at eps = 1e-5 (max_over_eps 78322.878 in the saved
-  json), so the worst case is O(1) (exponent 0) for eps >= 1e-5. The flip percentages grow
+  json), so the worst case is O(1) (exponent 0 over the measured range) at each measured eps from 1e-5 to 1e-2, the top of that range. The flip percentages grow
   sublinearly, by factors of about 8.0, 3.2 and 3.5 per decade of eps. A log-log fit of the flip percentages gives exponent 0.634 and the endpoint ratio, using the exact flip fractions 0.004 and 0.353, gives 0.649. Their mean contribution
   therefore scales roughly like eps^0.63 to eps^0.65 over the measured range, which is worse than linear. No
   O(eps) mean contribution is claimed from these runs. The median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data.

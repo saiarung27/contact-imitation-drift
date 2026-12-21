@@ -84,9 +84,9 @@ enters its next margin. It does not compare the learner's kick with the
 expert's, and no multi-event consequence, in either direction, is claimed
 from the sign alone. Corners give an order-one worst case in an explicit
 wedge, and a sampling straddle gives one only when the product
-setting its size---feedback gain times $(1+E)$ times impact speed,
-propagated over one hold period---is bounded below; neither factor
-need be bounded below separately. Several contacts are covered only as
+setting its size (feedback gain times $(1+E)$ times impact speed,
+propagated over one hold period) is bounded below; no single factor
+need be bounded below separately, only the product. Several contacts are covered only as
 follows: the worst case needs (A), (S) and (I) with the summed event bound
 assumed in place of (B) and the worst-case spacing condition, with no corner
 term; the average needs (A), (S) and (I) with the summed event bound
@@ -99,11 +99,12 @@ state bound. That bound is not proved for general non-positive coupling:
 the claim that non-positive coupling suffices appeared in version 1.0.0,
 was withdrawn with it, and remains unproved; no counterexample to it is
 claimed here. With positive coupling the wall-2 term is
-$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with $\gamma>0$. At an exact
-second graze ($H_2=0$) it is of order $H_1^{1/4}$ and is not
-$O(\sqrt{H_1})$. The same fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1}$ with a positive combined coefficient. For fixed $H_2>0$ the
-term instead tends to $\sqrt{H_2}$ as $H_1\to0$. That
+$\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with $\gamma>0$. At an exact
+second graze ($H_2=0$), as $H_1$ decreases to 0 through positive values,
+it is of order $H_1^{1/4}$ and is not
+$O(\sqrt{H_1^+})$. The same fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1^+}$ with a positive combined coefficient. For fixed $H_2>0$ the
+term instead tends to $\sqrt{H_2^+}$ as $H_1\to0$. That
 one-wall calculation alone is not a construction showing that the summed
 event bound fails, and no such construction is claimed here.
 Curved-wall event bounds are proved under explicit regularity, curvature,
@@ -225,17 +226,18 @@ the summed state bound is not proved. The summed bound is also not proved
 for general non-positive coupling: the claim that non-positive coupling
 suffices appeared in version 1.0.0, was withdrawn with it, and remains
 unproved, with no counterexample claimed here. With positive coupling
-the wall-2 term is $\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with
-$\gamma>0$. At an exact second graze ($H_2=0$) it is of order
-$H_1^{1/4}$ and is not $O(\sqrt{H_1})$. The same fourth-root order holds
-when $H_2$ is of order $\sqrt{H_1}$ with a positive combined
-coefficient. For fixed $H_2>0$ the term instead tends to $\sqrt{H_2}$ as
+the wall-2 term is $\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with
+$\gamma>0$. At an exact second graze ($H_2=0$), as $H_1$ decreases to 0
+through positive values, it is of order
+$H_1^{1/4}$ and is not $O(\sqrt{H_1^+})$. The same fourth-root order holds
+when $H_2$ is of order $\sqrt{H_1^+}$ with a positive combined
+coefficient. For fixed $H_2>0$ the term instead tends to $\sqrt{H_2^+}$ as
 $H_1\to0$. No construction showing that the summed event bound itself
 fails is claimed from that term alone. A corner is order one
 in the explicit wedge of Proposition~\ref{prop:corner}; a straddle is
 order one only when the product setting $J_s$ (gain times $(1+E)$
 times impact speed, propagated over one hold period) is bounded
-below---neither factor separately---and its
+below, no single factor separately, only the product, and its
 reduction to corner form is a hand argument. Curved-wall event bounds hold
 under explicit smoothness, curvature, speed, window and staying-in-region
 conditions, with no Lean composition into the recursion. Chunking is open
@@ -303,7 +305,7 @@ margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results pro
 \begin{lemma}[Square-root jump; classical \cite{nordmark1991,dibernardo2008}]\label{lem:jump}
 \status{Lean, constant-acceleration model.} Let the free flight be $x(t)=h-at^2/2$, $v(t)=-at$ with
 $a>0$, wall at $x=0$, admissible side $x\le0$, and let the hybrid run impact with Newton's law
-$v\mapsto -Ev$. If $h\ge 0$ then for every time $s$ after the impact
+$v\mapsto -Ev$, with restitution $E\in[0,1]$. If $h\ge 0$ then for every time $s$ after the impact
 \[
 v_{\rm hit}(s)-v_{\rm free}(s)=-(1+E)\sqrt{2ah},\qquad
 x_{\rm hit}(s)-x_{\rm free}(s)=-(1+E)\bigl(\sqrt{2ah}\,s+2h\bigr).
@@ -355,11 +357,11 @@ curvature satisfies $-g_2\in[a_L,a_U]$ with $a_L>0$; the comparison also uses
 a speed bound $M$ for the second free run and for the post-impact runs. Under
 those conditions, when both runs impact, their later states differ by the
 explicit Lean bound \lean{Curved.Setting.event_bound}. That bound is not
-simply a constant times $\delta+|\sqrt{H_1}-\sqrt{H_2}|$ with a constant
+simply a constant times $\delta+|\sqrt{H_1^+}-\sqrt{H_2^+}|$ with a constant
 independent of the second run: the impact-time comparison carries the error
-term $e\sqrt{H_2}/a_L$, where $e$ bounds the curvature difference between the
-runs, and the speed comparison carries the same term and $e\sqrt{2H_2/a_L}$.
-Any constant $C$ in a clean reading $C(\delta+|\sqrt{H_1}-\sqrt{H_2}|)$
+term $e\sqrt{H_2^+}/a_L$, where $e$ bounds the curvature difference between the
+runs, and the speed comparison carries the same term and $e\sqrt{2H_2^+/a_L}$.
+Any constant $C$ in a clean reading $C(\delta+|\sqrt{H_1^+}-\sqrt{H_2^+}|)$
 therefore depends on $H_2$, unless $H_2$ is bounded above as an extra
 hypothesis. When only the
 first run impacts and the second apex height satisfies $H_2\le0$, the Lean
@@ -373,12 +375,12 @@ comparison step. If $g$ is $L_g$-Lipschitz on $U$ and the curvature condition
 holds with $a_L>0$ for the event bounds (the apex comparison itself allows
 $a_L\ge0$), then the apex heights differ by at most $L_g\delta'$, where
 $\delta'=\delta e^{L_F(b-a)}$, and Lemma~\ref{lem:2} gives
-$|\sqrt{H_1}-\sqrt{H_2}|\le 2G(m,L_g\delta')$ for $m=H_2$
+$|\sqrt{H_1^+}-\sqrt{H_2^+}|\le 2G(m,L_g\delta')$ for $m=H_2$
 (\lean{Curved.Setting.apex_height_compare},
 \lean{Curved.Setting.event_bound_B},
 \lean{Curved.Setting.event_bound_one_B}). This is a $G$-shaped event bound,
 not yet assumption (B) for a closed loop: the coefficients still carry the
-window, speed, curvature and $\sqrt{H_2}$ dependence above, and no Lean
+window, speed, curvature and $\sqrt{H_2^+}$ dependence above, and no Lean
 theorem composes the curved event bound with Theorems~\ref{thm:worst} or
 \ref{thm:avg}. The round-obstacle instance satisfies the structural setting and the extra
 Lipschitz-gap condition on $R/2\le\|q\|\le Q$, $\|v\|\le V_m$
@@ -603,9 +605,10 @@ summed bound is likewise not proved here: the claim that non-positive
 coupling suffices appeared in version 1.0.0, posted on December 19, 2026
 and withdrawn the same day, and it remains unproved; no counterexample to
 it is claimed. With positive coupling, the two-wall calculation below
-shows that the wall-2 term is not $O(\sqrt{H_1})$ at an exact second
-graze, and the same fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1}$ with a positive combined coefficient. That calculation
+shows that the wall-2 term is not $O(\sqrt{H_1^+})$ at an exact second
+graze as $H_1$ decreases to 0 through positive values, and the same
+fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1^+}$ with a positive combined coefficient. That calculation
 does not by itself construct a failure of the summed event bound, and
 no such construction is claimed here.
 
@@ -659,7 +662,7 @@ term of size $J_s$---where $J_s$, defined in the next paragraph, is of
 the order of the feedback gain times $(1+E)$ times the impact speed,
 propagated over one hold period---in a given system is of order one only
 when the quantity setting its size is bounded below; for a straddle that
-is the product just named, neither factor separately. Neither the wedge
+is the product just named, no single factor separately. Neither the wedge
 nor the upper bound $J_c\le2\|v\|$ supplies such a lower bound in
 general. The average stays linear only
 under (A), (S) and (I), the summed event bound, (AC) for each margin, the
@@ -687,8 +690,8 @@ the worst case is of order $J_s$, since some geometries put
 the expert's impact within $L_s\eps$ of a sampling instant for every $\eps$,
 and it is of order one only when $J_s$ is bounded below, i.e.\ when
 the product of gain, $(1+E)$, impact speed and the hold-period
-propagation factor is bounded below; neither the gain nor the impact
-speed need be bounded below separately. The 1D model shows the effect at both its sampling rates
+propagation factor is bounded below; no single factor in that product
+need be bounded below separately. The 1D model shows the effect at both its sampling rates
 (Section~\ref{sec:experiments}).
 
 \paragraph{Two walls in one step.} \status{Lean, \lean{FlatWall.wall2_after_wall1},
@@ -730,14 +733,15 @@ here either, so its truth is left open in this manuscript; the summed
 bound therefore stays a hypothesis of \lean{theorem1_multi} and
 \lean{theorem2_multi} in the non-positive case just as in the
 orthogonal case. If instead $\gamma>0$, the wall-2 term is
-$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$. At an exact second graze
-($H_2=0$), for every $C$ there is $h>0$ with
+$\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$. At an exact second graze
+($H_2=0$), as $H_1$ decreases to 0 through positive values, for every $C$
+there is $h>0$ with
 $C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the term is of order
-$H_1^{1/4}$ and no bound $C\sqrt{H_1}$ holds. The same fourth-root
-order holds when $H_2$ is of order $\sqrt{H_1}$ with a positive combined
+$H_1^{1/4}$ and no bound $C\sqrt{H_1^+}$ holds. The same fourth-root
+order holds when $H_2$ is of order $\sqrt{H_1^+}$ with a positive combined
 coefficient, because the expression inside the square root is then of
-order $\sqrt{H_1}$. For fixed $H_2>0$ the same expression instead tends
-to $\sqrt{H_2}$ as $H_1\to0$. The exact graze is therefore one case of
+order $\sqrt{H_1^+}$. For fixed $H_2>0$ the same expression instead tends
+to $\sqrt{H_2^+}$ as $H_1\to0$. The exact graze is therefore one case of
 the fourth-root regime, not the only one. That wall-2
 calculation alone does not construct two runs, an incoming deviation
 $D$ and margins for which the summed event bound
@@ -808,8 +812,10 @@ apply a single one-step perturbation of size $\eps$ in a fixed seeded
 direction (the learned robosuite policy itself is named where it is used).
 Deviation is
 $\sup_t|x_{\rm learner}-x_{\rm expert}|$ (position) unless stated;
-equal-time velocity distance jumps by $O(1)$ whenever the two runs impact
-in different control steps, a timing artifact (the peaking of
+equal-time velocity distance jumps by $(1+E)$ times the impact speed when
+the two runs impact in different control steps, so it is order one only
+when that speed is bounded below and is arbitrarily small for a small
+impact speed; it is a timing artifact (the peaking of
 \cite{biemond2013tracking}). Randomised runs use fixed seeds; the deterministic sweeps have no random input.
 Table~\ref{tab:repro} records the historical clean-copy reruns of
 December 18--19, 2026, on the code and saved outputs as they then stood,
@@ -901,7 +907,7 @@ The same map has a second band, at $m=5.6\times10^{-4}$ and $10^{-3}$, where the
 grows faster: at $m=10^{-3}$ it is 1.56, 13.91 and 137.04 for $E=0$ and 2.23, 20.75 and 205.40 for
 $E=0.5$, about a factor of 10 per decade, so there the worst of 200 runs does not shrink with $\eps$.
 \item \textbf{Sampling straddles.} The band is the sampled-data effect of Section~\ref{sec:worst}, not a
-chained graze (\file{sim2/diag_band.py}, \file{sim2/diag_band.log}). At $m=10^{-3}$ the expert's impact
+chained graze (\file{sim2/diag_band.py}, \file{sim2/diag_band.log}; that diagnosis is at $E=0$). At $m=10^{-3}$ the expert's impact
 falls just after a control-sampling instant ($\Delta t=0.05$\,s). The runs whose first impacts fall
 in different control steps number 104, 92 and 4 of 200 at
 $\eps=10^{-3},10^{-4},10^{-5}$. No run above $1.6\eps$ fails to straddle.
@@ -915,10 +921,12 @@ control step but in adjacent 5\,ms physics substeps, where the simulator holds t
 run is at the wall with zero velocity at the substep boundary, the other still moving at 0.037. Shifting
 the task by 1\,ms relative to the sampling grid removes both bands: the largest $D_x/\eps$ outside the
 grazing window drops to 1.54 ($\eps=10^{-4}$) and 1.14 ($\eps=10^{-5}$). The band moves with the
-sampling phase, not with the margin. Its size is set by the gains and the impact speed, not by $\eps$,
-which is why the worst of 200 runs does not shrink there. The substep effect comes from how the
-simulator holds the PD acceleration; the control-step effect is what any controller with a zero-order
-hold that reads velocity does.
+sampling phase, not with the margin. Its size is set by the gains, the factor $(1+E)$ and the
+impact speed, not by $\eps$ (at the diagnosed $E=0$ that factor is 1), which is why the worst of
+200 runs does not shrink there. The substep effect comes from how the simulator holds the PD
+acceleration. The control-step effect needs a zero-order hold loop whose held input depends on
+the velocity reading through a nonzero velocity-feedback path that is not projected away; a zero
+velocity gain, or a projection that removes that path, gives no such term.
 \item \textbf{Average.} With margins spread uniformly over $\pm2\%$ (20000 episodes), the mean of
 $D_x/\eps$ is 0.40 to 0.42 for $E=0$, $k=1$, across $\eps=10^{-2}$ to $10^{-5}$ (\file{sim2/e1.json}).
 \item \textbf{No compounding.} With four taps and $N_g$ of them inside the grazing window
@@ -1112,8 +1120,9 @@ one-step perturbation before contact: jam-or-insert flips are absent for $\eps\l
 0.4\%, 3.2\%, 10.2\% and 35.3\% of starts at $\eps=10^{-5},10^{-4},10^{-3},10^{-2}$; each flip changes the depth
 by about 0.78, and the largest deviation is already 0.783 at $\eps=10^{-5}$
 (\file{sim8/drift8_mu1.0_th8.0_T80.json}), so the worst case is of order one
-from $\eps=10^{-5}$ up and does not shrink with $\eps$ over that range
-(exponent 0).
+at each measured $\eps$ from $10^{-5}$ to $10^{-2}$, the top of the
+measured range, and does not shrink with $\eps$ over that range
+(exponent 0 over that range).
 The flip percentages grow sublinearly over this range. They rise by factors
 of about 8.0, 3.2 and 3.5 per decade of $\eps$, all below the factor of 10
 that linear growth would give. A log-log fit of the flip percentages over
@@ -1126,7 +1135,7 @@ $\eps^{0.63}$ to $\eps^{0.65}$ over the measured range rather than $\eps$.
 The median deviation divided by $\eps$ is about 0.13 only for
 $\eps\le10^{-5}$ in the saved data (0.134 at each of $10^{-10}$ to
 $10^{-5}$); it is larger at bigger $\eps$, and the fitted median slope over
-all $\eps$ is 1.1. Historical rattling runs, whose output was not saved in
+the measured $\eps$ from $10^{-10}$ to $10^{-2}$ is 1.1. Historical rattling runs, whose output was not saved in
 this repository and which were not rerun, reported about 2\% of inserted
 starts, not 2\% of all starts, rattling between the walls about 20 times,
 with sensitivity growing about $3\times$ per bounce to $10^8$--$10^{11}$,
@@ -1198,8 +1207,8 @@ $0\le x_0\le\eps$ for the upper bound, together with its step inequalities
 at every step, rather than a consequence of the recursion alone; and the
 fourth-root wall term was stated only for an exact second graze. With
 positive coupling it also has fourth-root order when $H_2$ is of order
-$\sqrt{H_1}$ with a positive combined coefficient, while for fixed
-$H_2>0$ it tends to $\sqrt{H_2}$.
+$\sqrt{H_1^+}$ with a positive combined coefficient, while for fixed
+$H_2>0$ it tends to $\sqrt{H_2^+}$.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Theorem~\ref{thm:worst}: the draft bound $J_1$ ignored the level before the first event, which can
 reach $(A_0-1)\eps$; the correct bound is $\max(J_1,A_0\eps)$.
@@ -1218,11 +1227,12 @@ non-positive coupling appeared in version 1.0.0, posted on December 19,
 counterexample to it is claimed here, so the summed bound remains a
 hypothesis in that case as well (Section~\ref{sec:general}). With
 positive coupling the wall-2 term is
-$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with $\gamma>0$. At an exact
-second graze ($H_2=0$) it is of order $H_1^{1/4}$ and is not
-$O(\sqrt{H_1})$. The same fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1}$ with a positive combined coefficient. For fixed $H_2>0$ it
-instead tends to $\sqrt{H_2}$ as $H_1\to0$
+$\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with $\gamma>0$. At an exact
+second graze ($H_2=0$), as $H_1$ decreases to 0 through positive values,
+it is of order $H_1^{1/4}$ and is not
+$O(\sqrt{H_1^+})$. The same fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1^+}$ with a positive combined coefficient. For fixed $H_2>0$ it
+instead tends to $\sqrt{H_2^+}$ as $H_1\to0$
 (Section~\ref{sec:general}). No construction
 showing that the summed event bound itself fails under positive
 coupling is claimed from that term alone.

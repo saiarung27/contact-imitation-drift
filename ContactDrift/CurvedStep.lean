@@ -17,7 +17,8 @@ region `U`:
 
 All of this is recorded in `Setting`. Proved here:
 
-* `drift`: two free trajectories separate at most like `δ e^{K t}` (Gronwall, mathlib's
+* `drift`: two free trajectories separate at most like `δ e^{K (b - a)}` over an interval
+  `[a, b]`, with the elapsed duration `b - a` in the exponent, not the absolute time (Gronwall, mathlib's
   `dist_le_of_trajectories_ODE_of_mem`);
 * `gapOf`: along a free trajectory with curvature `-g₂ ∈ [a_L, a_U]`, the gap is a `Gap`;
 * `no_second_contact`: after the impact the run stays on the admissible side;

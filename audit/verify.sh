@@ -9,7 +9,7 @@ export LEAN_PATH="$work:${LEAN_PATH:-}"
 lean --version
 
 echo "Source scan: no sorry, admit, axiom or native_decide"
-if grep -nE '\b(sorry|admit|native_decide)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lean; then
+if grep -nE '\b(sorry|admit|native_decide)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lean audit/Replay.lean; then
     echo "FAIL: found sorry, admit, axiom or native_decide" >&2
     exit 1
 fi
