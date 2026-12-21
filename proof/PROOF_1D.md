@@ -41,8 +41,10 @@ t = -sqrt(2h/a) with speed sqrt(2ah). At any time s > 0 after both runs have lef
     v_hit(s) - v_free(s) = -(1 + E) sqrt(2 a h),
     x_hit(s) - x_free(s) = -(1 + E) (sqrt(2 a h) s + 2h).
 
-(Checked with sympy, symbolic_checks.py; on the exact simulator, the measured jump / sqrt(h) is constant
-for h = 1e-9..1e-6 and the ratio between E = 0.5 and E = 0 is 1.50 = (1+0.5)/(1+0), lemma1_check.py.)
+(Checked with sympy, symbolic_checks.py; on the exact simulator, the measured jump / sqrt(h) drifts
+from 0.088 (E = 0) and 0.132 (E = 0.5) at h = 1e-9, ratio 1.50 = (1+0.5)/(1+0), to 0.083 and
+0.124 at h = 1e-6, so it is not constant over h = 1e-9..1e-6; fitted exponent 0.475 for
+h <= 1e-5 against the predicted 0.5, lemma1_check.py.)
 
 Consequence (local event bound). For two states whose apex heights are h1, h2 and that are otherwise
 delta-close, the post-event deviation is at most L delta + K |sqrt(h1+) - sqrt(h2+)| with h+ = max(h, 0)
@@ -58,7 +60,7 @@ there; it is the value the Lean definition `G` takes at m = 0.
 Proof: (i) sqrt is 1/2-Holder on [0, inf), so the difference is <= sqrt|h1 - h2| <= sqrt(2D) always;
 (ii) if m >= 2D, both h_i >= m/2, where sqrt is Lipschitz with constant 1/(2 sqrt(m/2)), giving
 <= 2D / (2 sqrt(m/2)) = sqrt(2) D / sqrt(m); (iii) if m <= -D, both h_i <= 0 and the difference is 0;
-(iv) if -D < m < 2D, then D / sqrt|m| > sqrt(D/2), so sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|).
+(iv) if -D < m < 2D and m != 0, then D / sqrt|m| > sqrt(D/2), so sqrt(2D) <= 2 min(sqrt D, D/sqrt|m|) = 2 G(m, D); if m = 0, G(0, D) = sqrt(D) by the convention above and sqrt(2D) <= 2 sqrt(D) = 2 G(0, D).
 So the bound holds with constant 2 in all cases (the seeded random check above reaches 1.3817, below sqrt 2). Below we absorb the constant into K.
 
 ## 3. Abstract deviation recursion (what the proofs use)

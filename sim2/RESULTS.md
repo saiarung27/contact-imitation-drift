@@ -15,8 +15,11 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst Dx/eps 9.8 -> 11.3 (two taps already 11.3)
 > and 14.9 -> 17.2 from 1 to 4 taps, final-state summaries nearly unchanged (N_g <= 3 within 1e-10 relative of N_g = 0; at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units, about 1.3e-5 relative at E=0, k=1, quantiles up to about 1.6e-4 relative); e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
 > 3.32 (k=10 restart), worst velocity deviation/eps 112.5 with or without restart (deviation about 1.12e-3 at eps 1e-5). e1 (+-2% margins) unchanged.
-> Lemma check (lemma1_check.py): jump/sqrt(h) is constant for h = 1e-9..1e-6 (0.088 for E=0, 0.132 for E=0.5,
-> ratio 1.50 = (1+0.5)/(1+0)), confirming the square-root law and its (1+E) factor.
+> Lemma check (lemma1_check.py): jump/sqrt(h) drifts from 0.088 (E=0) and 0.132 (E=0.5) at h = 1e-9
+> (ratio 1.50 = (1+0.5)/(1+0)) to 0.083 and 0.124 at h = 1e-6, so it is not constant over
+> h = 1e-9..1e-6; the fitted exponent for h <= 1e-5 is 0.475 against the predicted 0.5. The drift
+> is the one-step-after-impact reading moving away from the graze at larger h, as stated in the
+> manuscript, Section 8.1.
 
 ## Metric fix
 Equal-time velocity distance jumps by O(1) whenever expert and learner hit the wall in different

@@ -639,11 +639,14 @@ $t>1+\eta$.
 No bound that vanishes with the incoming deviation can hold at this corner:
 the two runs start $2\eta$ apart, for every $\eta\in(0,1)$, and for every
 $t>1+\eta$ their velocities are a fixed distance apart. That is a
-statement about this wedge. A corner or straddle term of size $J_c$ or
-$J_s$ in a given system is of order one only when the quantity setting its
-size---for a straddle, the feedback gain times the impact speed---is
-bounded below; neither the wedge nor the upper bound $J_c\le2\|v\|$
-supplies such a lower bound in general. The average stays linear only
+statement about this wedge. A corner term of size $J_c$, or a straddle
+term of size $J_s$---where $J_s$, defined in the next paragraph, is of
+the order of the feedback gain times $(1+E)$ times the impact speed,
+propagated over one hold period---in a given system is of order one only
+when the quantity setting its size is bounded below; for a straddle that
+is the product just named, neither factor separately. Neither the wedge
+nor the upper bound $J_c\le2\|v\|$ supplies such a lower bound in
+general. The average stays linear only
 under (A), (S) and (I), the summed event bound, (AC) for each margin, the
 corner-gap densities and the spacing threshold $\rho^{\tau-1}L\le1/2$ in
 \lean{theorem2_multi} above.
@@ -1076,7 +1079,11 @@ fails. Even so, \textbf{the cause of the jumps is not explained}.
 saved output that was rerun from a clean copy on December 19, 2026, with the
 arrays identical and two fitted slopes equal to a relative $2\times10^{-16}$.
 The rattling numbers below are historical: they have no saved output in this
-repository, were not rerun, and are not verified here.) A 2D peg (position and tilt)
+repository, were not rerun, and are not verified here. The friction values
+tried and the band behaviour below are \file{sim8/RESULTS.md} items 1
+and 3; the boundary and floor checks behind them were not rerun in the
+December 19, 2026 rerun, and no saved output here maps those two items
+to a rerun.) A 2D peg (position and tilt)
 enters a slot with 5\,mm clearance per side; it jams only at friction 1.0 among the values tried
 (0.3, 0.6, 1.0). A MuJoCo box--box contact artifact (a $10^{-13}$ change in start offset moved the contact
 points by the full peg thickness) was found and removed by using corner spheres. Over 1000 starts with a

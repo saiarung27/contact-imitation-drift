@@ -5,7 +5,7 @@ per side (3% of the peg half-width), 45-degree chamfers of 3 cm, depth 1. PD on 
 Expert: start 2 cm above the mouth with tilt 8 degrees and offset x0, target x = 0, tilt 0, z descending at 0.4 m/s.
 Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search tolerance 1e-10, dt 0.0005, solref 0.002.
 
-1. Jamming: with these settings the peg jams at the mouth only at friction 1.0 (none at 0.3 or 0.6). A jammed peg sits
+1. Jamming [provenance: this item and item 3 rest on the boundary and floor checks (`floor8.py`, `dtcheck.py`, `finescan.py`, `slivers2.py`), which were not rerun in the historical Dec 19, 2026 rerun; no saved output in this repository maps items 1 and 3 to a rerun, unlike item 4's drift output]: with these settings the peg jams at the mouth only at friction 1.0 (none at 0.3 or 0.6). A jammed peg sits
    about 8.5 cm in, tilted about 16 degrees, and stays there 8 s after the target stops moving (creeps 1.7 mm).
 2. MuJoCo artifact: with box-box contacts, a 1e-13 change in x0 moved the contact points by the full peg thickness in one
    step (edge lying flat on the chamfer face), giving isolated jam/insert flips at every scale (about 1-2% of points).
