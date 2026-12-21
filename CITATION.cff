@@ -23,12 +23,13 @@ abstract: >-
   drifts from its expert when the task has rigid impacts. The proved rates
   concern an abstract deviation recursion: (A) contraction off events, (B)
   an event bound with a square-root term, (S) event spacing and (I) an
-  initial deviation of order eps. Under (A), (B), (S) and (I) the worst
-  case is of order sqrt(eps) at an eps-dependent event spacing; reading it
+  initial deviation at most of order eps. Under (A), (B), (S) and (I) the
+  worst case is O(sqrt(eps)) as an upper bound at an eps-dependent event
+  spacing, with that rate tight in the constant-acceleration graze; reading it
   for a physical loop also needs impacts away from sampling straddles. In
   the abstract recursion with K > 0 and 0 < rho < 1, adversarial exact-graze
   margins keep the worst case from vanishing at a fixed spacing; with K = 0
-  there is no such term. The mean is of order eps under (A),
+  there is no such term. The mean is O(eps) as an upper bound under (A),
   (B), (S), (I), margin anti-concentration (AC) and the fixed-spacing
   contraction threshold rho^(tau - 1) (rhobar + K kappa) <= 1/2. Proposition
   3b is a one-step algebraic sign statement for the learner's own margin,
@@ -39,9 +40,10 @@ abstract: >-
   bounded corner-gap densities and rho^(tau - 1) L <= 1/2 with the finitely
   many hypothesised corner terms in L. Corners give an order-one worst
   case in an explicit wedge; a sampling straddle gives one only when the
-  product setting its size (feedback gain times (1+E) times impact speed,
-  propagated over one hold period) is bounded below; no single factor
-  need be bounded below separately, only the product. For orthogonal
+  effective propagated term actually attained is bounded below, with no
+  projection or cancellation removing it. The product of feedback gain,
+  (1+E), impact speed and hold-period propagation bounds that term above,
+  not below. For orthogonal
   same-step walls, Lean proves only that the velocity terms add, with
   separate apex deviations. No composition into the summed state bound is
   proved. The bound is also not proved for general non-positive coupling:

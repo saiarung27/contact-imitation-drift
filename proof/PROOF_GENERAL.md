@@ -30,13 +30,17 @@ step-map event bounds are proved directly, comparing two runs with Gronwall and 
 curvature (no differentiation of the flow): Curved.Setting.event_bound (both runs impact),
 event_bound_one (one run impacts). Conditions: Lipschitz dynamics on a region U, g and g1 differentiable
 on U, g1 and g2 Lipschitz there (g2 not assumed differentiable), curvature of the gap in
-[a_L, a_U] with a_L > 0 along the runs, speed and apex/impact-window bounds, free runs staying in
-U on [a, b] and post-impact runs staying in U from their impact times to b. Their error term e sqrt(H2^+)/a_L means any constant in a clean linear reading depends on
+[a_L, a_U] with a_L > 0 along the runs, speed and apex/impact-window bounds, free runs obeying
+the free dynamics and staying in U on [a, b], and post-impact runs that are free trajectories
+from the Newton reset at their impact times to b, staying in U. Staying in U alone is not the
+hypothesis. Here delta >= 0 bounds the initial distance between the two free runs, H_i is the
+apex height g(z_i(s_i)) of run i, and e is the curvature mismatch term
+L_2 delta' + L_2 M (L_1 delta' / a_L), with delta' = delta e^{L_F (b-a)}. Their error term e sqrt(H2^+)/a_L means any constant in a clean linear reading depends on
 H2 unless H2 is bounded. The round obstacle satisfies the structural setting and the Lipschitz gap
 (L_g = 2Q, Curved.Obstacle.setting_g_lip) on its region, but applying the bounds there still needs
 runs staying in that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
 Lean (CurvedB, Dec 19): with the gap g L_g-Lipschitz on the region the apex heights differ by at most
-L_g delta', where delta' = delta e^{L_F (b-a)} with L_F the Lipschitz constant of the free dynamics (not the event-bound constant K of (B)), so |sqrt H1 - sqrt H2| <= 2 G(m, L_g delta') and both curved event bounds hold with that
+L_g delta', where delta' = delta e^{L_F (b-a)} with L_F the Lipschitz constant of the free dynamics (not the event-bound constant K of (B)), so |sqrt(H1^+) - sqrt(H2^+)| <= 2 G(m, L_g delta'), with the positive parts kept because an apex height can be negative for a run that misses and both curved event bounds hold with that
 G term in place of the square-root gap (Curved.Setting.event_bound_B, event_bound_one_B). Composing
 those bounds into the abstract recursion is a separate modelling step. In a sampled-data loop, reading
 any of these bounds as (B) also needs no sampling instant of a loop that reads velocity falling
@@ -105,7 +109,7 @@ restitution, non-degenerate grazing and incremental exponential stability off im
 modelling setting, not a discharge of the summed bound.
   (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, for 0 < rho < 1 (the spacing
        condition of Theorem 1, with K summed), sup_t delta_t = O(sqrt(eps)), and this is tight in the
-       constant-acceleration graze. In the abstract recursion with K > 0 and 0 < rho < 1, at a fixed spacing, adversarial exact-graze margins reach an eps-independent level after about log2 log2(1/eps) events (PROOF_1D.md, Proposition 1b); with K = 0 there is no such term, and physical realization is separate.
+       constant-acceleration graze. In the abstract recursion with K > 0 and 0 < rho < 1, at a fixed spacing, adversarial exact-graze margins reach an eps-independent level after about log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive (PROOF_1D.md, Proposition 1b); with K = 0 there is no such term, and physical realization is separate.
   (2G) if each event margin satisfies (AC) (density <= p near zero given the incoming deviation) and
        each corner gap has a bounded density given the incoming deviation, then at a fixed spacing
        tau satisfying rho^(tau-1)L <= 1/2 with the corner terms in L, E delta_t <= C eps for
@@ -122,17 +126,18 @@ Proof: the recursion arguments are the 1D ones, conditional on the summed event 
 The recursion arguments are dimension-free and are the ones checked in Lean. Given the summed event bound as a hypothesis, Lean checks 1G with K summed over constraints and no corner term (theorem1_multi) and 2G with several contacts and finitely many corner terms (theorem2_multi, ../ContactDrift/Several.lean). The general n-D local bound itself is the cited many-DOF grazing map and is not formalized; the flat-wall and curved-wall bounds are ingredients under their own hypotheses, with no composition into the summed bound.
 
 ## Corners (simultaneous impacts on two constraints): Proposition 4, added Dec 18
-Where two constraints are hit in the same instant, swapping the order of the two Newton impacts changes the outcome by the exact formula in FlatWall.newton_comm. That identity is algebraic and needs no unit-normal hypothesis; the speed and corner-jump bounds do need unit normals with restitution in [0, 1]. The change vanishes when the constraint normals are orthogonal in the mass metric, so orthogonality is sufficient for the updates to commute; it is not necessary, since equal normals with the velocity along them also give a zero change. Only the formula and that sufficiency are claimed.
+Where two constraints are hit in the same instant, swapping the order of the two Newton impacts changes the outcome by the exact formula in FlatWall.newton_comm, in the Euclidean case. That identity is for the Euclidean update v -> v - (1 + E) <nu, v> nu. It is algebraic and needs no unit-normal hypothesis; the speed and corner-jump bounds do need unit normals with restitution in [0, 1]. The change vanishes when the normals are orthogonal in that Euclidean inner product, so Euclidean orthogonality is sufficient for those updates to commute. It is not necessary, since equal normals with the velocity along them also give a zero change. This is not the mass-metric update in the setting above, where the impulse direction is M^-1 n / (n^T M^-1 n). No swap formula or commutation condition for that mass-metric update is proved here, and Euclidean orthogonality of the normals is not claimed to be the condition for it. Only the Euclidean formula and that sufficiency are claimed.
 In the non-commuting case the step map has a jump of size up to J_max (bounded by the velocities involved)
 across the surface where the two impact times are equal. Let s_j be the expert's impact-time gap at a corner
 event, a smooth function of the state with gradient bounded by L_s. The order can differ between expert and
 learner only if |s_j| <= L_s D_j. So:
   worst case: in the explicit wedge below, an O(1) jump for runs arbitrarily close together (no
-  Holder bound at all). In a given system a corner or straddle term is O(1) only when the quantity
-  setting its size is bounded below; for a sampling straddle that quantity is the product of
-  feedback gain, (1+E), impact speed and the hold-period propagation factor (no single factor
-  need be bounded below separately, only the product), and neither the wedge nor the upper bound
-  J_max supplies a lower bound.
+  Holder bound at all). In a given system a corner or straddle term is O(1) only when the term
+  actually attained is bounded below. For a sampling straddle that is the effective term after
+  the feedback map and the hold period have acted on the velocity jump, with no projection or
+  cancellation removing it. The product of feedback gain, (1+E), impact speed and the
+  hold-period propagation factor bounds that term above. It does not bound it below, and
+  neither the wedge nor the upper bound J_max supplies a lower bound.
   [Lean: Corner.corner_O1, an explicit 135 degree wedge with plastic impacts; runs 2 eta apart have velocities
   (-1/2, 1/2) apart at every time t > 1 + eta, for every eta in (0, 1). The jump is at most
   2|v| for any impact order, for unit normals with restitution in [0, 1] (FlatWall.corner_jump_le).]
@@ -141,7 +146,7 @@ learner only if |s_j| <= L_s D_j. So:
   (A), (S), (I), the summed event bound, (AC) for each margin, bounded densities for each corner
   gap, and rho^(tau-1)L <= 1/2 with the corner terms in L.
   [Correction 4, from the Lean check: 2 p_s L_s J_max D_j needs L_s D_j inside the window where the density bound
-  holds. With the density bound on [-S, S], the bound for every D_j is (2 p_s + 1/S) L_s J_max D_j. Lean:
+  holds. With the density bound on [-S, S], S > 0, the bound for every D_j >= 0, when p_s, L_s and J_max are nonnegative, is (2 p_s + 1/S) L_s J_max D_j. It is not a bound for negative D_j or negative constants. Lean:
   measure_abs_le_le and theorem2_multi, the latter with finitely many corners per event step (indexed by Fin nc), each with its own window and jump-size hypothesis.]
 Credit: this is the jump-discontinuity mechanism with anti-concentration of Block, Simchowitz & Tedrake
 (arXiv 2301.11187), applied to corner impacts; it is not new as a technique. Status (updated Dec 18): the
@@ -179,7 +184,7 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 
 ## Rigid peg with friction and tilt; simulation engines; a learned policy (numerical, Dec 18, 2026)
 - Rigid tilting peg, Coulomb friction mu in {0, 0.3}, restitution E in {0, 0.5} (sim4/rigidpeg.py, exact events,
-  self-tested): the same pattern as 1D and 2D in all 24 configurations. Friction and tilt changed nothing measurable.
+  self-tested): the same pattern as 1D and 2D in all 24 configurations. The fitted exponents with friction and tilt stayed in the same ranges as without them in those configurations; that is not a claim that friction or tilt changed no deviation at all.
   Caveat: the tuned expert never tilts, so tilt is only excited by the learner's own error.
 - Compliant contact (an engine's model, not a rigid wall). Let a = acceleration away from the wall at the free apex,
   k = contact stiffness per unit mass, h = how far the free apex would pass the wall.
@@ -191,7 +196,7 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   (sim5/mj_onset.log), the same order as Drake's c k = 2.2e6 rather than a single shared
   constant, and at k = 1e8 the local slope likewise rises to 0.71 at the largest margins, with
   0.74 only at k = 1e6. So MuJoCo ~ Drake shifted by a/k, at that order-of-magnitude level.
-  Consequence: the velocity jump is of order sqrt(a h), so propagated over a time tau the position deviation is of order tau sqrt(a h). At the crossover h ~ a/k, D is of order tau a/sqrt(k). With eps of order h, the gain D/eps is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
+  Local scaling reading only: the rigid velocity jump is proportional to sqrt(a h), constants omitted. If that velocity difference persisted for a short local time tau to where the deviation is read, with no restoring feedback in between, the position deviation would be proportional to tau sqrt(a h). Here tau is that local propagation time, not an event spacing. At the crossover h ~ a/k that gives D proportional to tau a/sqrt(k), and with eps comparable to h a gain D/eps proportional to tau sqrt(k). That is a crossover scaling estimate, not a bound for a general loop. Below the crossover the gain falls off in these runs. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact, saved outputs not rerun from a clean copy. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
   from the solver stopping early. In the saved subset sim7/drift_mlp_2000.json (40 windows, the subset the default summary is over, not every drift_mlp_*.json file) the largest D/eps at eps 1e-6 is 560, with mean 55.4 and median 0.046, so 560 is a maximum, not typical; including drift_mlp_2010.json gives 48 windows and mean 67.0. A historical floor check with no saved output and no rerun reported D of about 5e-4 m nearly independent of eps in one window, and tight-settings D/eps 0.02 to 0.45 in the same window; those numbers are not verified here. The MLP's reported 15-of-30 success count is likewise historical, with no saved output, not rerun and not verified here. With tight
@@ -232,14 +237,16 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
   bound and averaged recursion in Lean, the order-switch window by hand; no simulation.
 - Lift-off from persistent contact when the contact force touches zero tangentially (a different grazing
   type). Not claimed.
-- Zeno chatter (bouncy pressed contact): margins accumulate at zero, the density assumption fails; the
-  simulator's heavier tail for E = 0.5 is consistent with this. Open.
+- Zeno chatter (bouncy pressed contact): margins can accumulate at zero, so the density
+  assumption can fail. The heavier fitted tail at E = 0.5 in the 1D runs is consistent with
+  that picture, but it does not prove a Zeno sequence in those runs. Open.
 - Checking the margin-density assumption on real manipulation data. Open, and the most important empirical
   question for whether 2G applies to real robots.
 - Which contact event produces each jump in the robosuite runs (grasp slip, nut-peg onset, contact-point changes);
   the multiccd flag did not remove the one jump examined. Open.
 - A diffusion policy: the small one trained here (MLP denoiser, CPU) missed the grasp every time, so no drift data.
-- Rattling (repeated full impacts in a tight slot): sensitivity grows exponentially in the number of bounces. No bound
-  on the bounce count or the growth factor is claimed. Open.
+- Rattling (repeated full impacts in a tight slot): the numbers quoted above are historical
+  runs with no saved output in this repository, not rerun and not verified here. No bound on
+  the bounce count or the growth factor is claimed. Open.
 - Jamming boundaries in a rigid Coulomb model (two-point contact with self-locking geometry is non-unique): not treated;
   the MuJoCo check uses compliant contact. Open.

@@ -364,10 +364,12 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
   with it, and remains unproved, with no counterexample claimed here
   (manuscript, Section 6).
 * `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): the
-  wall-2 term is `√((H₂ + γ √H₁ + β H₁)⁺)`. At an exact wall-2 graze (`H₂ = 0`) it is of
-  order `H₁^(1/4)` and is not bounded by any `C √H₁` (`wall2_not_sqrt`). The same fourth-root
-  order holds when `H₂` is of order `√H₁` with a positive combined coefficient. For fixed
-  `H₂ > 0` the term instead tends to `√H₂` as `H₁ → 0`. The exact graze is one case of the
+  wall-2 term is `√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)`. The positive parts matter: an apex height
+  `H₁` can be negative, where a bare `√H₁` would not be the quantity in the identity. At an
+  exact wall-2 graze (`H₂ = 0`), as `H₁` decreases to `0` through positive values, the term is
+  of order `H₁^(1/4)` and is not bounded by any `C √(H₁⁺)` (`wall2_not_sqrt`). The same
+  fourth-root order holds when `H₂` is of order `√(H₁⁺)` with a positive combined
+  coefficient. For fixed `H₂ > 0` the term instead tends to `√(H₂⁺)` as `H₁ → 0`. The exact graze is one case of the
   fourth-root regime, not the only one. That term alone does not construct a failure of the
   summed event bound, and none is claimed here. This is the same one-step algebra as Proposition 3b.
 -/
@@ -481,12 +483,13 @@ theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W}
     _ ≤ ‖v₁ - v₂‖ + 2 * (1 + E₁) * √(2 * a₁) * G m₁ D₁ + 2 * (1 + E₂) * √(2 * a₂) * G m₂ D₂ := by
         linarith
 
-/-- **Positive coupling: the wall-2 term is not `O(√H₁)` at an exact graze.** If wall 2 is grazed exactly
-(`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
-`√((γ √h + β h)⁺)` with `h = H₁`, is not bounded by any `C √h`. This statement is the
-exact-graze case. In general the term is `√((H₂ + γ √H₁ + β H₁)⁺)`, which also has
-fourth-root order when `H₂` is of order `√H₁` with a positive combined coefficient. For
-fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`. -/
+/-- **Positive coupling: the wall-2 term is not `O(√(H₁⁺))` at an exact graze.** If wall 2 is
+grazed exactly (`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
+`√((γ √(h⁺) + β h⁺)⁺)` with `h = H₁ > 0`, is not bounded by any `C √(h⁺)`. This statement
+is the exact-graze case, with `h` ranging over positive values. In general the term is
+`√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)`, with the positive parts kept because `H₁` can be negative.
+It also has fourth-root order when `H₂` is of order `√(H₁⁺)` with a positive combined
+coefficient. For fixed `H₂ > 0` it instead tends to `√(H₂⁺)` as `H₁ → 0`. -/
 theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0) := by
   set x := √γ / (|C| + 1) with hx

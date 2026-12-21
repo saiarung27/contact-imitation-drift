@@ -18,7 +18,9 @@ remains a separate modelling step.
 * `Setting.apex_height_compare`: if the gap `g` is `L_g`-Lipschitz on `U`, the apex heights of two
   runs that start `δ` apart differ by at most `L_g δ'`, `δ' = δ e^{K (b - a)}`.
 * `Setting.apex_sqrt_compare`: hence, with the second run's apex height as the margin `m`,
-  `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')` (`lemma2`).
+  `|√(H₁⁺) - √(H₂⁺)| ≤ 2 G(m, L_g δ')` (`lemma2`). The positive parts matter in the
+  hand reading, because an apex height can be negative for a run that misses; in Lean
+  `√H` for negative `H` is `0`, which is `√(H⁺)`.
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
   square-root gap replaced by `2 G(m, L_g δ')`, which gives the $G(m, L_g δ')$ term used in the manuscript. That is a $G$-shaped event bound, not yet assumption (B): composing it into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. The coefficients still carry the `e √H₂ / a_L` error dependence, so a uniform constant needs `H₂` bounded.
 
@@ -104,7 +106,8 @@ theorem apex_height_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
   constructor <;> linarith [l₁.1, l₁.2, l₂.1, l₂.2]
 
 /-- **The square-root gap as a $G$ term.** With the second run's apex height as the margin
-`m = H₂`: `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')`. -/
+`m = H₂`: `|√(H₁⁺) - √(H₂⁺)| ≤ 2 G(m, L_g δ')`, written in Lean with `√Hᵢ`, which is
+`0` for negative `Hᵢ`. -/
 theorem apex_sqrt_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
     (hLg : ∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) (haL : 0 ≤ aL)
     {z₁ z₂ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)

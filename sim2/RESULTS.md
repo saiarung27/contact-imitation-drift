@@ -16,8 +16,11 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > margin-map peak max Dx/eps 1.3, 3.3, 9.7 (E=0) and 1.9, 5.2, 14.9 (E=0.5) at eps 1e-3, 1e-4, 1e-5
 > [wrong: these read only the printed every-other margins; see the correction of Dec 18 ~18:30 UTC in section 1];
 > e2 mean Dx/eps for N_g = 1..4: 2.00, 2.98, 3.64, 4.10 (E=0), 2.95, 4.49, 5.53, 6.23 (E=0.5), worst Dx/eps 9.8 -> 11.3 (two taps already 11.3)
-> and 14.9 -> 17.2 from 1 to 4 taps, final-state summaries nearly unchanged (N_g <= 3 within 1e-10 relative of N_g = 0; at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units, about 1.3e-5 relative at E=0, k=1, quantiles up to about 1.6e-4 relative); e3 mean Dx/eps 2.01 (k=1), 4.30 (k=10 fixed),
-> 3.32 (k=10 restart), worst velocity deviation/eps 112.5 with or without restart (deviation about 1.12e-3 at eps 1e-5). e1 (+-2% margins) unchanged.
+> and 14.9 -> 17.2 from 1 to 4 taps, final-state summaries nearly unchanged (N_g <= 3 within 1e-10 relative of N_g = 0; at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units, about 1.3e-5 relative at E=0, k=1, quantiles up to about 1.6e-4 relative); e3, grazing window at eps = 1e-5 and E = 0: mean Dx/eps 2.01 (k = 1), 4.30 (k = 10 fixed),
+> 3.32 (k = 10 restart), worst robust velocity deviation/eps 112.5 with or without restart
+> (deviation about 1.12e-3). At E = 0.5, same window and eps, the k = 10 mean is 6.42 fixed
+> and 4.94 restarted, and the worst robust velocity deviation/eps is 169.9 either way.
+> e1 (+-2% margins) unchanged.
 > Lemma check (lemma1_check.py): jump/sqrt(h) drifts from 0.088 (E=0) and 0.132 (E=0.5) at h = 1e-9
 > (ratio 1.50 = (1+0.5)/(1+0)) to 0.083 and 0.124 at h = 1e-6, so it is not constant over
 > h = 1e-9..1e-6; the fitted exponent for h <= 1e-5 is 0.475 against the predicted 0.5. The drift
@@ -25,10 +28,16 @@ margin_map.py, diag_outlier.py. Outputs: e1.json, e2.json, e3.json, margin_map.j
 > manuscript, Section 8.1.
 
 ## Metric fix
-Equal-time velocity distance jumps by (1+E) times the impact speed when expert and learner hit
-the wall in different control steps, however close in time, so the jump is arbitrarily small for
-a small impact speed. In these runs the observed maximum was max dv = 0.172 for every eps. This
-is a timing artifact.
+Between the two impacts, when one run has bounced and the other has not, the equal-time velocity
+difference is about (1+E) times the impact speed. That reading is approximate, because the two
+impact speeds and the acceleration over the gap between the impacts also enter. After both runs
+have impacted, that term is gone and the remaining velocity difference is the small one the event
+bound describes. The between-impacts difference is arbitrarily small for a small impact speed.
+It is a timing artifact, not a post-impact deviation. In e1.json, with margins spread over
++-2 percent, the largest equal-time velocity difference over episodes is, at E = 0 and k = 1,
+0.236, 0.177, 0.172 and 0.172 at eps = 1e-2, 1e-3, 1e-4 and 1e-5. It is not 0.172 at every eps
+or in every run: at E = 0 and k = 10 it reaches 0.246 at eps = 1e-2, and at E = 0.5 it ranges
+from 0.382 at k = 10 and eps = 1e-2 down to about 0.258 at the smallest eps values in that file.
 Reported metrics: Dx = sup_t |x_l - x_e|, and dv_robust = sup_t |v_l - v_e| skipping steps within one
 step of an impact in either run. All numbers below are D/eps.
 
@@ -43,7 +52,7 @@ step of an impact in either run. All numbers below are D/eps.
   decade, close to sqrt(10), i.e. worst-case D ~ sqrt(eps) (Holder-1/2), as the grazing square-root law predicts.
   The figures 1.3, 3.3, 9.7 / 1.9, 5.2, 14.9 quoted in the note above came from the printed rows only
   (margin_map.py prints every other margin). The full map also has a second band at m = 5.6e-4 and 1e-3 where
-  the worst of 200 runs does not shrink with eps: at m = 1e-3, max Dx/eps 1.56, 13.91, 137.04 (E=0) and
+  the absolute worst of 200 runs is roughly constant over the measured eps values, shrinking only slightly (at m = 1e-3 and E = 0, from 1.56e-3 to 1.37e-3): at m = 1e-3, max Dx/eps 1.56, 13.91, 137.04 (E=0) and
   2.23, 20.75, 205.40 (E=0.5), mean 3.14 at E=0, eps=1e-5. Diagnosed Dec 19 (`diag_band.py`, `diag_band.log`):
   a sampling straddle, not a later graze. At m = 1e-3 the expert's impact falls just after a control-sampling
   instant (step 62); the learner's falls just before it in every run above 1.6 eps (104, 92, 4 of 200 at
@@ -60,7 +69,7 @@ step of an impact in either run. All numbers below are D/eps.
 
 ## 2. Number of grazing touches (e2: 4 taps, N_g inside the grazing window, eps=1e-5)
 
-> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e2 values are in the correction note at the top of this file: mean Dx/eps for one to four taps is 2.00, 2.98, 3.64 and 4.10 at E=0, and worst Dx/eps rises from 9.8 to 11.3, with two taps already at 11.3.
+> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e2 values are in the correction note at the top of this file: mean Dx/eps for one to four taps is 2.00, 2.98, 3.64 and 4.10 at E = 0, k = 1 and eps = 1e-5, and worst Dx/eps rises from 9.8 to 11.3, with two taps already at 11.3.
 - Mean Dx/eps (E=0, k=1) for N_g=0..4: 0.47, 1.99, 3.14, 4.02, 4.69; max 0.84, 11.1, 13.1, 13.1, 13.1.
   E=0.5: mean 0.47, 2.85, 4.65, 6.03, 7.06; max 0.84, 16.8, 20.1, 20.1, 20.1.
 - Final-state deviation is nearly identical for every N_g in this superseded run (mean 0.13, max 0.59 at k=1, rounded): each jump decays before the next tap. In the corrected e2.json it is not literally identical: N_g <= 3 agree with N_g = 0 to below 1e-10 relative, while at N_g = 4 the mean differs by about 1.7e-6 in Dx/eps units (about 1.3e-5 relative, E=0, k=1) and quantiles by up to about 1.6e-4 relative.
@@ -71,7 +80,7 @@ step of an impact in either run. All numbers below are D/eps.
 
 ## 3. Chunking and restarting chunks at contact (e3, eps=1e-5)
 
-> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e3 values are in the correction note at the top of this file: mean Dx/eps is 2.01 for k=1, 4.30 for fixed k=10 and 3.32 for restarted k=10, and the worst velocity deviation divided by eps is 112.5 with or without restarting.
+> **Superseded numbers.** The values in this section are from the earlier run and are kept only as a record. The corrected e3 values are in the correction note at the top of this file: in the grazing window at eps = 1e-5 and E = 0, mean Dx/eps is 2.01 for k = 1, 4.30 for fixed k = 10 and 3.32 for restarted k = 10, and the worst robust velocity deviation divided by eps is 112.5 with or without restarting. At E = 0.5 the k = 10 mean is 6.42 fixed and 4.94 restarted, and that worst velocity statistic is 169.9 either way.
 - Inside the grazing window, chunks hurt: mean Dx/eps 1.94 (k=1) vs 4.38 (k=10 fixed); max dv 33 vs 131.
 - Restarting the chunk right after an impact lowers the mean and p90 by about 20-25% (k=10: mean 4.38 -> 3.45,
   p90 11.6 -> 8.6) but leaves p99 and max velocity deviation unchanged, because the damage is done in the

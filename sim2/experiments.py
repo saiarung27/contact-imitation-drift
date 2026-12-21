@@ -45,9 +45,10 @@ def learner_traj(amps, E, x0, v0, n_steps, k, eps, rng, event_replan=False):
 
 def robust_dv(Vl, Ve, Il, Ie, pad=1):
     """Max |dv| over time, skipping steps within `pad` steps of an impact in either trajectory.
-    Equal-time velocity distance jumps by (1+E) times the impact speed when two trajectories hit
-    the wall in different control steps, however close in time, so the jump is arbitrarily small
-    for a small impact speed; this mask removes that timing artifact."""
+    Between the two impacts, when one trajectory has bounced and the other has not, the
+    equal-time velocity difference is about (1+E) times the impact speed. That size is
+    approximate, and after both trajectories have impacted the term is gone. It is
+    arbitrarily small for a small impact speed. This mask removes that timing artifact."""
     imp = np.zeros((Vl.shape[0], Vl.shape[1]), bool)
     imp[1:] = Il | Ie
     m = imp.copy()

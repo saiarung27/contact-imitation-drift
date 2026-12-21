@@ -107,27 +107,39 @@ def load(f):
     return json.loads(t, object_pairs_hook=no_duplicates,
                       parse_constant=no_constant)
 def is_number(x):
-    # Finite only: a literal such as 1e999 parses to inf, and inf must
-    # not compare equal to inf on the other side.
-    return (isinstance(x, (int, float)) and not isinstance(x, bool)
-            and math.isfinite(x))
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+def is_finite_number(x):
+    # A literal such as 1e999 parses to inf. Inf on both sides must not
+    # compare equal, and a huge integer must not overflow the finite
+    # check or the closeness check. Either case fails the comparison.
+    if not is_number(x):
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
 def close(a, b):
     if isinstance(a, bool) or isinstance(b, bool):
         return isinstance(a, bool) and isinstance(b, bool) and a == b
     if is_number(a) or is_number(b):
-        return is_number(a) and is_number(b) and math.isclose(a, b, rel_tol=REL, abs_tol=1e-9)
+        if not (is_finite_number(a) and is_finite_number(b)):
+            return False
+        try:
+            return math.isclose(a, b, rel_tol=REL, abs_tol=1e-9)
+        except OverflowError:
+            return False
     if isinstance(a, dict):
         if not (isinstance(b, dict) and a.keys() == b.keys()):
             return False
         for k in a:
             if k == "expert_vs_free":
-                if not all(is_number(x) and 0 <= x <= 0.02
+                if not all(is_finite_number(x) and 0 <= x <= 0.02
                            for x in (a[k], b[k])):
                     return False
             elif k == "free_violation":
                 for x in (a[k], b[k]):
                     vals = x if isinstance(x, list) else [x]
-                    if not all(is_number(v) and abs(v) <= 1e-12
+                    if not all(is_finite_number(v) and abs(v) <= 1e-12
                                for v in vals):
                         return False
             elif not close(a[k], b[k]):

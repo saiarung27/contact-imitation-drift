@@ -365,10 +365,16 @@ theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) 
         simp only [stepB, ← hD']
         ring
 
-/-- **Curved-wall event bound, one run impacts.** Run 1 grazes with `H₁ ≥ 0` and impacts; run 2
-has apex height `H₂ ≤ 0`, so it never reaches the wall and stays free. At any time `t ≥ τ₁`:
-`‖w₁ t - z₂ t‖ ≤ e^{K(b-a)} (δ' + (1+E) M_V a_U √(2/a_L) |√H₁ - √H₂|)`
-(here `√H₂ = 0`). -/
+/-- **Curved-wall event bound, one run impacts.** Run 1 is a free trajectory that grazes
+and impacts at `τ₁ = s₁ - u₁`, with apex height `H₁ = g(z₁(s₁))`. Run 2 is a free
+trajectory on `[a, b]`. The statement does not assume an apex, a curvature bound or a
+no-impact condition for run 2: `H₂` is only an arbitrary parameter with `H₂ ≤ 0`, so
+`√H₂ = 0` in the displayed bound and `|√H₁ - √H₂|` is just `√H₁`. The post-impact run
+`w₁` is a free trajectory on `[τ₁, b]` starting at the Newton reset of run 1 at `τ₁`, not
+merely a curve staying in `U`. With `δ ≥ 0` bounding the initial distance
+`‖z₁(a) - z₂(a)‖`, `E ≥ 0` and `a_L > 0`, at any time `t` with `τ₁ ≤ t ≤ b`:
+`‖w₁ t - z₂ t‖ ≤ e^{K(b-a)} (δ' + (1+E) M_V a_U √(2/a_L) |√H₁ - √H₂|)`,
+where `δ' = δ e^{K(b-a)}` is the drift bound over the window. -/
 theorem event_bound_one {Er aL aU W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hδ : 0 ≤ δ)
     {z₁ z₂ w₁ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)
     (hL₁ : ∀ t ∈ Icc a b, aL ≤ -S.g₂ (z₁ t)) (hU₁ : ∀ t ∈ Icc a b, -S.g₂ (z₁ t) ≤ aU)

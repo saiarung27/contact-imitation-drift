@@ -28,9 +28,10 @@ integrability side conditions.
 
 ## Corrections to the hand statement
 
-* The hand proof states `E δ_t ≤ 2 (ρ̄ + K κ) A₀ ε` for all `t`. Before the first event the mean
-  can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean statement uses
-  `max (2 (ρ̄ + K κ), 1) A₀ ε`; the two agree when `ρ̄ + K κ ≥ 1/2`.
+* An earlier hand draft stated `E δ_t ≤ 2 (ρ̄ + K κ) A₀ ε` for all `t`. Before the first
+  event the mean can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean
+  statement uses `max (2 (ρ̄ + K κ), 1) A₀ ε`, and the hand draft now uses that same
+  corrected constant; the two agree with the old draft value when `ρ̄ + K κ ≥ 1/2`.
 * The key bound `E[G(m, D) | D] ≤ κ D` is proved for every `D > 0` by the single estimate
   `G m D ≤ D / √|m|`, which holds only for `m ≠ 0` (`G_le_div`; at `m = 0`,
   `G 0 D = √D` by convention and `D / √|m|` is not the bound) and hence for almost

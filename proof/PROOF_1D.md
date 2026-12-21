@@ -96,10 +96,13 @@ log(1/eps) / (2 log(1/rho)) steps; the logarithmic form needs rho > 0, while
 the spacing condition itself also makes sense at rho = 0), every incoming
 D_j <= 2 A0 eps and
 
-    sup_t delta_t <= 2 rhobar A0 eps + K sqrt(2 A0 eps)  =  O(sqrt(eps)).
+    sup_t delta_t <= max(2 rhobar A0 eps + K sqrt(2 A0 eps), A0 eps),
 
-[Correction 3, from the Lean check: before the first event delta can reach (A0 - 1) eps, so the bound is
-max(2 rhobar A0 eps + K sqrt(2 A0 eps), A0 eps), as the last line of the proof says. Lean: theorem1, theorem1_sqrt.]
+which is O(sqrt(eps)) for eps <= 1, as an upper bound.
+
+[Correction 3, from the Lean check: an earlier draft stated the bound without the max.
+Before the first event delta can reach (A0 - 1) eps, so the max with A0 eps is needed, as
+the last line of the proof says. Lean: theorem1, theorem1_sqrt.]
 
 Proof. The initial deviation need not be zero: (I) allows any
 delta_0 <= b eps / (1 - rho) = (A0 - 1) eps. Off events, (A) preserves the
@@ -131,18 +134,20 @@ chunking question (Section 7), and no claim is made here for any chunk size.
 Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about x2.5-2.9 per decade of eps
 (margin_map.json: 1.27, 3.47, 10.18 for E = 0; 2.18, 5.46, 15.52 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5;
 corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The same map has a second band at
-m = 5.6e-4 and 1e-3 where the worst of 200 runs does not shrink with eps (at m = 1e-3: 1.56, 13.91, 137.04
+m = 5.6e-4 and 1e-3 where the absolute worst of 200 runs is roughly constant over the measured eps values, shrinking only slightly (at m = 1e-3 and E = 0, from 1.56e-3 to 1.37e-3) (at m = 1e-3: 1.56, 13.91, 137.04
 for E = 0; 2.23, 20.75, 205.40 for E = 0.5). Diagnosed Dec 19 as a sampling straddle (sim2/diag_band.py): the
 expert's impact falls just after a sampling instant and the learner's just before it, so a feedback loop that
-reads velocity sees one run before its impact and the other after. When the feedback gain and the
-impact speed are both nonzero, (B) with fixed constants then fails for all sufficiently small D,
-since the held inputs differ by gain times (1+E) times impact speed, the step deviation
-carries that product through the hold period, and that deviation does not shrink with D while
-the right-hand side of (B) tends to zero as D -> 0. It is not of order sqrt(D) when the
-product, propagated over one hold period, is bounded below. Zero gain or zero impact speed
-gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
-expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
-of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times (1+E) times impact speed, propagated over one hold period. It is O(1) only when that product is bounded below, and no single factor in it need be bounded below separately. The square-root worst case needs impacts away from sampling
+reads velocity sees one run before its impact and the other after. Between the impacts the
+sampled velocities differ by about (1+E) times the impact speed. When the effective path from
+that jump, through the feedback map and the held input to the deviation over the hold period,
+gives a term that does not shrink with D, (B) with fixed constants then fails for all
+sufficiently small D, since the right-hand side of (B) tends to zero as D -> 0. A nonzero gain
+and a nonzero impact speed are not enough on their own: if the feedback projects the jump away,
+or the propagation cancels it, there is no such failure, and zero gain or zero impact speed
+also gives none. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
+expert's impact to the nearest sampling instant, where J_s is an upper bound built from gain,
+(1+E), impact speed and propagation, so the average stays linear when s has a density (corner term
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case from this term is at most of order J_s. It is O(1) only when the effective term actually attained is bounded below on straddling geometries. J_s alone gives no matching lower bound. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
@@ -151,7 +156,7 @@ the conclusion is false, since K = 0 removes the square-root term. The adversari
 has exact grazes (m_j = 0) every tau steps and satisfies (A), (B), (S) and (I) with equality in the
 recursion. Along its event subsequence the incoming deviations satisfy D_{j+1} >= rho^(tau-1) K
 sqrt(D_j), so the conditional lower iteration bound applies and, once log(1/eps) <= 2^k log 2, that
-is after about log2 log2(1/eps) events, the post-event deviation is at least
+is after about log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive, the post-event deviation is at least
 K sqrt(min(c, c^2)/2) with c = rho^(tau-1) K, a level independent of eps. So in this abstract model,
 with K > 0, 0 < rho < 1 and adversarial exact-graze margins at a fixed spacing, no bound vanishing
 with eps follows. Physical realization of those margins is separate. Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
@@ -203,7 +208,7 @@ The integral over [-M, M] is therefore 2 M sqrt(D) <= 2 D sqrt(M) (sympy-verifie
 single point m = 0 does not affect the integral in any case, so the integrand statement
 needed here holds almost everywhere on [-M, M] as well. Outside [-M, M],
 G <= D / sqrt(M) and the probability is at most 1. Random check over 2e4 pairs (M, D) spanning nine decades:
-max E[G] / (kappa D) = 0.662 (tighten_checks.py). Taking expectations, E delta_{t_j+1} <= (rhobar + K kappa) E D_j;
+max E[G] / (kappa D) = 0.662 in that sweep, with margins uniform on [-M, M] so p = 1/(2M) (tighten_checks.py). That is a uniform-margin numerical value, not a value for a general margin distribution. Taking expectations, E delta_{t_j+1} <= (rhobar + K kappa) E D_j;
 off events E delta_{t+1} <= rho E delta_t + b eps. Over one gap, E D_{j+1} <= rho^(tau-1) (rhobar + K kappa) E D_j
 + A0 eps <= E D_j / 2 + A0 eps, so E D_j <= 2 A0 eps for all j and the bound on E delta_t follows. QED.
 
@@ -211,7 +216,7 @@ What this does and does not say. The bound is on E delta_t at each time, not on 
 with Proposition 1b it gives a sharp contrast inside the abstract model: when
 K > 0 and 0 < rho < 1, at a fixed spacing with adversarial exact-graze margins
 the worst case reaches an eps-independent level after about
-log2 log2(1/eps) events (with K = 0 there is no square-root term and no such
+log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive (with K = 0 there is no square-root term and no such
 conclusion), while under (AC) and the threshold above the average is O(eps). Check (tighten_checks.py, same constants, tau = 12,
 60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
 eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
@@ -220,7 +225,8 @@ Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, with L
 defined in Theorem 2 above, E[J(pi^) - J(pi*)] <= L_c C T eps:
 the same linear rate as the smooth theory (Zhang et al., Block et al.), now through impacts.
 
-Tail. Take margins with density at most p on [-M, M], and take D <= M. For |m| > D the
+Tail. Take margins with density at most p on [-M, M], with p >= 0 and M > 0, and take
+0 < D <= M. The ratio statements below need D > 0. For |m| > D the
 ratio G/D equals |m|^(-1/2), apart from the single point m = 0. For y with
 M^(-1/2) < y < D^(-1/2), the event G/D > y is the event |m| < y^-2, and y^-2 lies inside
 the margin support [-M, M], so P(G/D > y) <= 2p / y^2, with that bound attained in order
@@ -229,8 +235,10 @@ cut off at the worst case G/D = D^(-1/2), and for y at or below M^(-1/2) the pro
 not given by the y^-2 formula, since y^-2 then reaches outside the support. The second
 moment carries a log on the same range: for D <= M, the integral over [-M, M] of
 min(D, D^2/|m|) dm, with the integrand at m = 0 read as D, equals
-2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall: fitted tail index 2.07
-(k = 10) and 2.75 (k = 1) at eps = 1e-5; mean deviation / eps flat at 0.40-0.42 from eps = 1e-2 to 1e-5.
+2 D^2 (1 + log(M/D)) (sympy). Simulation: in e1.json, with margins spread over +-2 percent
+at E = 0 and eps = 1e-5, the fitted Dx tail index is 2.07 at k = 10 and 2.75 at k = 1.
+Those are fitted indices for that run, not a proved tail index for other E, k or eps. In the
+same file the mean Dx/eps at E = 0 and k = 1 stays at 0.40-0.42 from eps = 1e-2 to 1e-5.
 
 ## 6. Proposition 3 (no compounding beyond the uniform bound across events separated enough for Theorem 1; conditional exponent loss only under the step inequalities)
 
@@ -312,8 +320,12 @@ rho^(tau-1)(rhobar + K kappa) <= 1/2 at the new constant, would have to be reche
 points are settled the worst- and average-case theorems are not claimed for chunked policies, with
 or without the constant C_k. What remains is the simulation below and one elementary observation:
 restarting the chunk after an impact cannot change the jump itself, because the jump is set by
-D_j, which is fixed before the impact; it only shortens open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): mean deviation / eps 2.0 (k=1),
-4.3 (k=10 fixed), 3.3 (k=10 restart); worst velocity deviation divided by eps is unchanged by restarting, at 112.5 in both cases, so that velocity deviation is about 1.12e-3 at eps 1e-5.
+D_j, which is fixed before the impact; it only shortens open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): at E = 0, mean deviation / eps is 2.01 (k = 1),
+4.30 (k = 10 fixed) and 3.32 (k = 10 restart), and the worst robust velocity deviation divided
+by eps is unchanged by restarting, at 112.5 in both cases, so that velocity deviation is about
+1.12e-3 at eps = 1e-5. At E = 0.5, same window and eps, the k = 10 mean is 6.42 fixed and
+4.94 restarted, and the worst robust velocity deviation over eps is 169.9 with or without
+restarting.
 
 ## 8. Known gaps and open points
 

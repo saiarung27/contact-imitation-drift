@@ -12,7 +12,7 @@ A check of the 1D results in a 2D insertion task. It adds a check, not new physi
 
 ## Self-tests (`peg2d_selftest.py`, log `peg2d_selftest.log`)
 
-Free step exact (error 0); impulse gives normal velocity -1.0 and tangential 0.7 as expected; tuned expert grazes with violation below 1e-17; square-root law: position change / sqrt(overshoot) = 0.207 over overshoots 1e-10 to 1e-4, fitted exponent 0.507.
+Free step exact (error 0); impulse gives normal velocity -1.0 and tangential 0.7 as expected; tuned expert grazes with violation below 1e-17; square-root law: position change / sqrt(overshoot) is 0.207 at the smallest overshoots and rises to 0.232 at overshoot 9.90e-5, over offsets 1e-10 to 1e-4, with fitted exponent 0.507. The ratio is not constant over that range.
 
 ## Bug found and fixed before any result was used
 

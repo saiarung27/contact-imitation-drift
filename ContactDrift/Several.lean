@@ -32,11 +32,12 @@ deviations, holds for orthogonal normals under the hypotheses of
 bound on the resulting velocity expression, has no orthogonality
 hypothesis of its own, and is an ingredient only together with
 `two_walls_add`. With positive coupling the wall-2 term is
-`√((H₂ + γ √H₁ + β H₁)⁺)` with `γ > 0`. At an exact second graze it is
-of order `H₁^(1/4)` and is not `O(√H₁)` (`FlatWall.wall2_not_sqrt`).
-The same fourth-root order holds when `H₂` is of order `√H₁` with a
-positive combined coefficient. For a fixed positive second apex height
-the term instead tends to its square root as `H₁ → 0`.
+`√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)` with `γ > 0`. The positive parts matter
+because `H₁` can be negative. At an exact second graze, as `H₁` decreases
+to `0` through positive values, it is of order `H₁^(1/4)` and is not
+`O(√(H₁⁺))` (`FlatWall.wall2_not_sqrt`). The same fourth-root order holds
+when `H₂` is of order `√(H₁⁺)` with a positive combined coefficient. For
+fixed `H₂ > 0` the term instead tends to `√(H₂⁺)` as `H₁ → 0`.
 That term alone does not construct a failure of the summed bound, and
 none is claimed here. No composition into the summed
 state bound is proved, even for orthogonal normals. The summed form is
@@ -55,8 +56,10 @@ here.
 
 The hand proof bounds the mean corner jump by `2 p_s L_s J_c D`, from a density at most `p_s`
 of the gap "near zero". That holds while `L_s D` stays inside the window where the density bound
-holds. With the density bound on `[-S, S]`, the bound valid for every `D` is
-`(2 p_s + 1/S) L_s J_c D` (`measure_abs_le_le`), the same shape as the `1/√M` term of `κ`.
+holds. With the density bound on `[-S, S]`, with `S > 0`, the bound valid for every
+`D ≥ 0`, when `p_s, L_s, J_c ≥ 0`, is `(2 p_s + 1/S) L_s J_c D`
+(`measure_abs_le_le`), the same shape as the `1/√M` term of `κ`. It is not a bound
+for negative `D` or for negative constants.
 -/
 
 namespace ContactDrift

@@ -17,8 +17,9 @@ Two runs start with the same velocity `(1, 1)` and positions `2η` apart:
 * run B starts at `(-1, -1 + η)`: it hits wall B first at time `1 - η/2`, where `(1, 1)` is normal
   to B, so the plastic impact stops it: velocity `(0, 0)`.
 
-For every `η ∈ (0, 1)` the outgoing velocities differ by `(-1/2, 1/2)`, whatever `η` is
-(`corner_O1`). Each run is checked as a solution: it is continuous, stays in the wedge, moves
+For every `η ∈ (0, 1)`, at every time `t > 1 + η` the velocities differ by
+`(-1/2, 1/2)`, whatever `η` is (`corner_O1`). The statement is for those later times,
+after run A has taken its second impact at `t = 1 + η`. Each run is checked as a solution: it is continuous, stays in the wedge, moves
 with the stated constant velocity between impacts, and at each contact the velocity before
 points into the wall and the velocity after is the Newton update. After the last impact neither
 velocity points into either wall, so no further impact occurs.
@@ -210,9 +211,9 @@ theorem runB_leaves : dot nA (0, 0) ≤ 0 ∧ dot nB (0, 0) ≤ 0 := by
 
 end RunB
 
-/-- **Proposition 4, worst case: `O(1)`.** For every `η ∈ (0, 1)` the two runs start `2η` apart
-with the same velocity, take the two walls in opposite orders, and afterwards their velocities
-differ by `(-1/2, 1/2)`, which does not shrink with `η`. -/
+/-- **Proposition 4, worst case: `O(1)`.** For every `η ∈ (0, 1)` the two runs start `2η`
+apart with the same velocity, take the two walls in opposite orders, and at every time
+`t > 1 + η` their velocities differ by `(-1/2, 1/2)`, which does not shrink with `η`. -/
 theorem corner_O1 {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
     runA η 0 - runB η 0 = (0, -2 * η) ∧
     ∀ t, 1 + η < t → ∃ vA vB : ℝ × ℝ, HasDerivAt (runA η) vA t ∧ HasDerivAt (runB η) vB t

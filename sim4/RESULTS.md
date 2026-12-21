@@ -20,7 +20,7 @@ Free flight exact; energy kept at E = 1, mu = 0; stick gives zero contact veloci
 - **Alternating walls, 1.0 s:** 0.51, 0.29 to 0.32, 0.17 to 0.19, 0.10 to 0.13, 0.06 to 0.10. Still shrinking, more slowly than halving.
 - **One wall, any spacing, and 4 s spacing:** 0.48 to 0.52 on every tap. No chaining observed in these setups.
 - **Average case:** mean-deviation exponent 1.00 to 1.10 in all 24 configurations, close to the linear reading; that is a fitted exponent range, not a proof of exact linearity.
-- Friction and tilt changed nothing measurable.
+- The fitted exponents with friction and tilt stayed in the ranges above, the same ranges as without them in these 24 configurations. That is not a claim that friction or tilt changed no deviation at all.
 
 **Caveat.** The tuned expert never tilts (maximum 0.00 degrees), so tilt is only excited by the learner's own error. No tight-slot wedging test was run.
 
