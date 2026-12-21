@@ -41,7 +41,9 @@ for eps in (1e-4, 1e-6, 1e-8, 1e-10, 1e-12):
     s = adversarial(eps, 12, 60)
     print(f"    eps={eps:.0e}: sup = {s:.4f}   sup/sqrt(eps) = {s/np.sqrt(eps):10.1f}")
 r = rho**11
-print(f"    predicted eps-independent level ~ (r K/(1 - r rhobar))^2 = {(r*K/(1-r*rhobar))**2:.4f}")
+D_star = (r*K/(1-r*rhobar))**2
+print(f"    predicted incoming fixed point D* ~ (r K/(1 - r rhobar))^2 = {D_star:.4f}; "
+      f"predicted post-event level rhobar D* + K sqrt(D*) = {rhobar*D_star + K*np.sqrt(D_star):.4f}")
 print("(2b) tau needed for the sqrt(eps) regime, ~ log(1/eps)/(2 log(1/rho)):")
 for eps in (1e-4, 1e-8, 1e-12):
     print(f"    eps={eps:.0e}: {np.log(1/eps)/(2*np.log(1/rho)):.1f} steps; sup/sqrt(eps) at tau=2x that: "

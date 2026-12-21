@@ -1,6 +1,6 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; the fourth-root term needs an exact graze.
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2).
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
@@ -114,13 +114,17 @@ Between events delta is at most max(J, A0 eps): after an event it is at most
 J and then relaxes towards (A0 - 1) eps, and before the first event it is at
 most (A0 - 1) eps. QED.
 
-Lower bound (tightness). Take the 1D wall with any controller for which the apex height depends on the
-action with sensitivity |dh/du| >= c > 0, and an expert that grazes exactly (m = 0). A single error e = eps
-before the apex gives h^ >= c eps / 2 for small eps, so by Lemma 1 the post-event velocity deviation is
-(1 + E) sqrt(2 a c eps / 2) = Omega(sqrt(eps)). So no O(eps) worst-case bound
-holds for this event map under those hand assumptions (an error of size eps
-applied at that step, apex sensitivity |dh/du| >= c > 0, and an exact expert
-graze). This is a hand observation about the single event, not a Lean
+Lower bound (tightness). Take the 1D wall with a controller for which the apex height h depends
+on the action u, and an expert that grazes exactly, so the expert apex height is zero. Suppose
+the sensitivity dh/du at the expert action has absolute value at least c > 0. Choose the single
+error e before the apex with the sign of that sensitivity and with |e| = eps. The sign matters:
+with the opposite sign the apex height would move the other way and the learner would miss the
+wall. For small eps, continuity of the sensitivity along the segment from the expert action to
+the perturbed action gives a learner apex height h^ of at least c eps / 2. Lemma 1 then gives a
+post-event velocity deviation of at least (1 + E) sqrt(2 a c eps / 2), which is Omega(sqrt(eps)).
+So no O(eps) worst-case bound holds for this event map under those hand assumptions: an error
+of size eps applied at that step with the sign chosen as above, apex sensitivity of absolute
+value at least c > 0 with the continuity just stated, and an exact expert graze. This is a hand observation about the single event, not a Lean
 statement and not a theorem about chunked policies: whether an eps-sized
 error inside a chunk reaches the apex in this form is part of the open
 chunking question (Section 7), and no claim is made here for any chunk size.
@@ -132,10 +136,13 @@ for E = 0; 2.23, 20.75, 205.40 for E = 0.5). Diagnosed Dec 19 as a sampling stra
 expert's impact falls just after a sampling instant and the learner's just before it, so a feedback loop that
 reads velocity sees one run before its impact and the other after. When the feedback gain and the
 impact speed are both nonzero, (B) with fixed constants then fails for all sufficiently small D,
-since the jump is of order gain x impact speed and does not shrink with D while the right-hand side
-of (B) tends to zero as D -> 0; zero gain or zero impact speed gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
+since the held inputs differ by gain times (1+E) times impact speed, the step deviation
+carries that product through the hold period, and that deviation does not shrink with D while
+the right-hand side of (B) tends to zero as D -> 0. It is not of order sqrt(D) when the
+product, propagated over one hold period, is bounded below. Zero gain or zero impact speed
+gives no such failure. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
 expert's impact to the nearest sampling instant, so the average stays linear when s has a density (corner term
-of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times impact speed (with the (1+E) and hold-period propagation factors), O(1) only when that product is bounded below, neither factor separately. The square-root worst case needs impacts away from sampling
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case is of the order of gain times (1+E) times impact speed, propagated over one hold period. It is O(1) only when that product is bounded below, and neither the gain nor the impact speed need be bounded below separately. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
@@ -186,8 +193,12 @@ with C independent of eps, T and the number of events N. The required tau does n
 Proof. Key bound: E[ G(m_j, D_j) | D_j ] <= kappa D_j for every D_j > 0. For D <= M, the integral
 int_{-M}^{M} min( sqrt(D), D / sqrt|m| ) dm = 4 D sqrt(M) - 2 D^(3/2) <= 4 D sqrt(M) (sympy-verified;
 the integrand equals G(m, D) for m != 0, hence almost everywhere, so the value at m = 0 does not
-affect the integral). For D > M,
-min = sqrt(D) on [-M, M] and the integral is 2 M sqrt(D) <= 2 D sqrt(M) (sympy-verified). Outside [-M, M],
+affect the integral). For D > M, G(m, D) = sqrt(D) for every m in [-M, M]: for m != 0 the minimum in the
+definition is sqrt(D), since D / sqrt|m| >= D / sqrt(M) > sqrt(D), and at m = 0 the value
+sqrt(D) is the convention in the definition, so the minimum formula is not read at m = 0.
+The integral over [-M, M] is therefore 2 M sqrt(D) <= 2 D sqrt(M) (sympy-verified). The
+single point m = 0 does not affect the integral in any case, so the integrand statement
+needed here holds almost everywhere on [-M, M] as well. Outside [-M, M],
 G <= D / sqrt(M) and the probability is at most 1. Random check over 2e4 pairs (M, D) spanning nine decades:
 max E[G] / (kappa D) = 0.662 (tighten_checks.py). Taking expectations, E delta_{t_j+1} <= (rhobar + K kappa) E D_j;
 off events E delta_{t+1} <= rho E delta_t + b eps. Over one gap, E D_{j+1} <= rho^(tau-1) (rhobar + K kappa) E D_j
@@ -205,9 +216,16 @@ eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roug
 Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, E[J(pi^) - J(pi*)] <= L_c C T eps:
 the same linear rate as the smooth theory (Zhang et al., Block et al.), now through impacts.
 
-Tail. With uniform margins, G/D = |m|^(-1/2) for |m| > D, so P(G/D > y) = P(|m| < y^-2) ~ 2p / y^2 for
-y < D^(-1/2): a Pareto tail with index 2, cut off at the worst case. Second moment carries a log:
-int min(D, D^2/|m|) dm = 2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall: fitted tail index 2.07
+Tail. Take margins with density at most p on [-M, M], and take D <= M. For |m| > D the
+ratio G/D equals |m|^(-1/2), apart from the single point m = 0. For y with
+M^(-1/2) < y < D^(-1/2), the event G/D > y is the event |m| < y^-2, and y^-2 lies inside
+the margin support [-M, M], so P(G/D > y) <= 2p / y^2, with that bound attained in order
+when the density is comparable to p near zero. That is a Pareto tail with index 2 on that range of y. It is
+cut off at the worst case G/D = D^(-1/2), and for y at or below M^(-1/2) the probability is
+not given by the y^-2 formula, since y^-2 then reaches outside the support. The second
+moment carries a log on the same range: for D <= M, the integral over [-M, M] of
+min(D, D^2/|m|) dm, with the integrand at m = 0 read as D, equals
+2 D^2 (1 + log(M/D)) (sympy). Simulation, plastic wall: fitted tail index 2.07
 (k = 10) and 2.75 (k = 1) at eps = 1e-5; mean deviation / eps flat at 0.40-0.42 from eps = 1e-2 to 1e-5.
 
 ## 6. Proposition 3 (no compounding beyond the uniform bound across events separated enough for Theorem 1; conditional exponent loss only under the step inequalities)
@@ -250,8 +268,12 @@ from the sign alone, in either direction: not that non-positive coupling through
 case at order sqrt(eps), and not that a larger expert kick produces a larger deviation from an
 eps-sized start. Either claim would require control of the expert's kick against the learner's at
 every event, with remainder and spacing control, and no such control is proved or assumed here. If
-gamma_j > 0 and the learner's next event is an exact graze (m_{j+1} + l_{j+1} + r_j = 0), the learner's next square root has the
-fourth-root form sqrt(gamma_j) (h^_j+)^(1/4) in the Lean statement; for a fixed positive value of m_{j+1} + l_{j+1} + r_j it instead tends to the square root of that value as h^_j -> 0. In the tested 1D setups, repeated contacts with the same wall
+gamma_j > 0, the learner's next square root is
+sqrt((m_{j+1} + l_{j+1} + r_j + gamma_j sqrt(h^_j+))^+). At an exact graze
+(m_{j+1} + l_{j+1} + r_j = 0) it has the fourth-root form sqrt(gamma_j) (h^_j+)^(1/4) in
+the Lean statement. The same fourth-root order holds when m_{j+1} + l_{j+1} + r_j is of
+order sqrt(h^_j+) with a positive combined coefficient. For a fixed positive value of
+m_{j+1} + l_{j+1} + r_j it instead tends to the square root of that value as h^_j -> 0. In the tested 1D setups, repeated contacts with the same wall
 under an overdamped controller give gamma < 0, while contacts on opposite walls give gamma > 0.
 Those tests use exact expert grazes and learner overshoots, so they do not test the expert-kick case.
 Physical test (sim2/close_contacts.py, close_coupling.py, two_walls.py; exact event simulator; 5 taps tuned so
@@ -308,5 +330,6 @@ D_j, which is fixed before the impact; it only shortens open-loop propagation af
   that were outstanding when this draft was written were later done (CLEARANCE.md Checks 5-7 on
   Dec 18, 2026, and the Google Scholar, arXiv and web rerun in Check 11 on Dec 19, 2026; Semantic
   Scholar and OpenAlex were last checked on Dec 18, 2026). The standing gaps are those in
-  CLEARANCE.md: indexes lag by weeks, title/snippet scans can miss a result buried in a body, and
+  CLEARANCE.md: indexes lag by weeks, title/snippet scans can miss a result buried in a body,
+  scoop risk is high because the groups that posed the problem expect the extension, and
   checks 1, 3, 4, 6 and 7 are to be repeated before any new submission.

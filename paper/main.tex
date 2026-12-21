@@ -98,9 +98,12 @@ apex deviation for each wall; it does not compose them into the summed
 state bound. That bound is not proved for general non-positive coupling:
 the claim that non-positive coupling suffices appeared in version 1.0.0,
 was withdrawn with it, and remains unproved; no counterexample to it is
-claimed here. With positive coupling at an exact second graze ($H_2=0$)
-the wall-2 term can be of order $H_1^{1/4}$ and is not $O(\sqrt{H_1})$;
-for fixed $H_2>0$ it instead tends to $\sqrt{H_2}$ as $H_1\to0$. That
+claimed here. With positive coupling the wall-2 term is
+$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with $\gamma>0$. At an exact
+second graze ($H_2=0$) it is of order $H_1^{1/4}$ and is not
+$O(\sqrt{H_1})$. The same fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1}$ with a positive combined coefficient. For fixed $H_2>0$ the
+term instead tends to $\sqrt{H_2}$ as $H_1\to0$. That
 one-wall calculation alone is not a construction showing that the summed
 event bound fails, and no such construction is claimed here.
 Curved-wall event bounds are proved under explicit regularity, curvature,
@@ -221,11 +224,14 @@ velocity terms add, each with its own apex deviation; composing them into
 the summed state bound is not proved. The summed bound is also not proved
 for general non-positive coupling: the claim that non-positive coupling
 suffices appeared in version 1.0.0, was withdrawn with it, and remains
-unproved, with no counterexample claimed here. With positive coupling at
-an exact second graze ($H_2=0$) the wall-2 term is of order $H_1^{1/4}$
-and is not $O(\sqrt{H_1})$, while for fixed $H_2>0$ it tends to
-$\sqrt{H_2}$ as $H_1\to0$; no construction showing that the summed event
-bound itself fails is claimed from that term alone. A corner is order one
+unproved, with no counterexample claimed here. With positive coupling
+the wall-2 term is $\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with
+$\gamma>0$. At an exact second graze ($H_2=0$) it is of order
+$H_1^{1/4}$ and is not $O(\sqrt{H_1})$. The same fourth-root order holds
+when $H_2$ is of order $\sqrt{H_1}$ with a positive combined
+coefficient. For fixed $H_2>0$ the term instead tends to $\sqrt{H_2}$ as
+$H_1\to0$. No construction showing that the summed event bound itself
+fails is claimed from that term alone. A corner is order one
 in the explicit wedge of Proposition~\ref{prop:corner}; a straddle is
 order one only when the product setting $J_s$ (gain times $(1+E)$
 times impact speed, propagated over one hold period) is bounded
@@ -286,7 +292,9 @@ $\delta_{t+1}\le\rhob\,D_t+K\,G(m_t,D_t)$.
 \item[(S)] Any two event steps $i<t$ satisfy $t\ge i+\tau$.
 \item[(I)] $\delta_0\le b\eps/(1-\rho)$.
 \end{description}
-Write $A_0=b/(1-\rho)+1$, so that $A_0\eps$ is the level reached by (A) alone, and
+Write $A_0=b/(1-\rho)+1$. Off events, (A) alone keeps the deviation at
+the level $(A_0-1)\eps$, so the incoming deviation $D_t=\delta_t+\eps$
+at an event is at most $A_0\eps$ before the first event. Write also
 $J_1=2\rhob A_0\eps+K\sqrt{2A_0\eps}$. In Lean the event set is a fixed predicate on steps and the
 margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results prove ingredients for it in that model. For two orthogonal same-step walls Lean proves only that the velocity terms add, with a separate apex deviation for each wall, not the summed state bound. The curved-wall bounds are not composed with the recursion in Lean.
 
@@ -340,8 +348,9 @@ $g_1(Rz)=-Eg_1(z)$ for $z\in U$
 stay in $U$ on the whole stated time window $[a,b]$, reach apexes
 $s_i\in[a,b]$ with $g_1=0$, and impact at times $s_i-u_i$ with
 $u_i\in[0,W]$, $a\le s_i-W$ and gap zero there; each post-impact run must
-then stay in $U$ from its own impact time $s_i-u_i$ to $b$, and the
-comparison time satisfies $t\le b$. Along the runs the gap
+then stay in $U$ from its own impact time $s_i-u_i$ to $b$. The
+comparison time $t$ must satisfy $t\ge s_i-u_i$ for each run that
+impacts, and $t\le b$. Along the runs the gap
 curvature satisfies $-g_2\in[a_L,a_U]$ with $a_L>0$; the comparison also uses
 a speed bound $M$ for the second free run and for the post-impact runs. Under
 those conditions, when both runs impact, their later states differ by the
@@ -484,8 +493,12 @@ $\gamma\le0$,
 \[
 \sqrt{\bigl(m+l+\gamma\sqrt{h_j^+}+r\bigr)^+}\;\le\;\sqrt{(m+l+r)^+},
 \]
-so the learner's square-root term from event $j$ does not enter the learner's next square root in this algebraic comparison. If $\gamma>0$ and the learner's next event
-is an exact graze ($m+l+r=0$), the learner's next square root equals $\sqrt\gamma\,(h_j^+)^{1/4}$.
+so the learner's square-root term from event $j$ does not enter the learner's next square root in this algebraic comparison. If $\gamma>0$, the learner's next square root is
+$\sqrt{(m+l+r+\gamma\sqrt{h_j^+})^+}$. At an exact graze ($m+l+r=0$) it
+equals $\sqrt\gamma\,(h_j^+)^{1/4}$. The same fourth-root order holds
+when $m+l+r$ is of order $\sqrt{h_j^+}$ with a positive combined
+coefficient. For a fixed positive value of $m+l+r$ it instead tends to
+the square root of that value as $h_j\to0$.
 \end{proposition}
 
 This proposition compares two expressions for the learner's next margin; it
@@ -589,10 +602,12 @@ prove it, even for orthogonal walls. For general non-positive coupling the
 summed bound is likewise not proved here: the claim that non-positive
 coupling suffices appeared in version 1.0.0, posted on December 19, 2026
 and withdrawn the same day, and it remains unproved; no counterexample to
-it is claimed. With positive coupling at an exact second graze, the
-two-wall calculation below shows only that the wall-2 term is not
-$O(\sqrt{H_1})$; it does not by itself construct a failure of the summed
-event bound, and no such construction is claimed here.
+it is claimed. With positive coupling, the two-wall calculation below
+shows that the wall-2 term is not $O(\sqrt{H_1})$ at an exact second
+graze, and the same fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1}$ with a positive combined coefficient. That calculation
+does not by itself construct a failure of the summed event bound, and
+no such construction is claimed here.
 
 \paragraph{Corners and the average case.} \status{Lean, \lean{theorem2_multi},
 \lean{measure_abs_le_le}, \lean{lintegral_cornerJump_le}.} Unlike
@@ -714,13 +729,16 @@ and it remains unproved. No counterexample to that claim is claimed
 here either, so its truth is left open in this manuscript; the summed
 bound therefore stays a hypothesis of \lean{theorem1_multi} and
 \lean{theorem2_multi} in the non-positive case just as in the
-orthogonal case. If instead $\gamma>0$ and wall~2 is grazed exactly
-($H_2=0$) then for every $C$ there is $h>0$ with
-$C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the wall-2 term is of
-order $H_1^{1/4}$ at that exact graze and no bound $C\sqrt{H_1}$ holds:
-the wall-2 term is not $O(\sqrt{H_1})$ as $H_1\to0$. For fixed $H_2>0$
-the same expression instead tends to $\sqrt{H_2}$ as $H_1\to0$, so the
-fourth-root reading needs the exact-graze hypothesis. That wall-2
+orthogonal case. If instead $\gamma>0$, the wall-2 term is
+$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$. At an exact second graze
+($H_2=0$), for every $C$ there is $h>0$ with
+$C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the term is of order
+$H_1^{1/4}$ and no bound $C\sqrt{H_1}$ holds. The same fourth-root
+order holds when $H_2$ is of order $\sqrt{H_1}$ with a positive combined
+coefficient, because the expression inside the square root is then of
+order $\sqrt{H_1}$. For fixed $H_2>0$ the same expression instead tends
+to $\sqrt{H_2}$ as $H_1\to0$. The exact graze is therefore one case of
+the fourth-root regime, not the only one. That wall-2
 calculation alone does not construct two runs, an incoming deviation
 $D$ and margins for which the summed event bound
 $\delta_{t+1}\le\rhob D+\sum_iK_iG(m_i,D)$ fails, and no such
@@ -995,12 +1013,15 @@ form of Ma et al.\ \cite{ma2008}. For the stiff setting $k=10^8$, the
 local slope at intermediate margins above the crossover is 0.50 to 0.55,
 and at the largest margins tried it rises to 0.71 without damping and
 0.68 with damping $d=0.5$. The value 0.74 occurs only at $k=10^6$, in the
-undamped sweep, where no intermediate square-root range is claimed; it is
+undamped sweep, where no intermediate square-root range is claimed; the
+damped $k=10^6$ sweep reaches 0.73 and ends at 0.70. The value 0.74 is
 not a $k=10^8$ reading. The square-root reading is therefore an
 intermediate-margin one for stiff contact, not the large-margin limit
 (\file{sim6/}). \textbf{MuJoCo 4.2.0} \cite{todorov2012mujoco}: below a
-depth $h^\ast$ the contact force is exactly zero and $D=0$, with
-$h^\ast/(a/k)=0.9992$ at $k=10^8$, because MuJoCo's constraint force
+depth $h^\ast$ the contact force is exactly zero and $D=0$. The ratio
+$h^\ast/(a/k)$ is 0.9992 at $k=10^8$, 0.72 at $k=10^6$ and 0.62 at
+$k=10^4$, so the depth is close to $a/k$ only in the stiff setting. This
+happens because MuJoCo's constraint force
 vanishes whenever the free acceleration already exceeds its reference
 acceleration. Just above $h^\ast$ at $k=10^8$,
 $D/(h-h^\ast)^{1.5}$ ranges over $1.32$--$2.04\times10^{6}$ across the
@@ -1109,18 +1130,23 @@ all $\eps$ is 1.1. Historical rattling runs, whose output was not saved in
 this repository and which were not rerun, reported about 2\% of inserted
 starts, not 2\% of all starts, rattling between the walls about 20 times,
 with sensitivity growing about $3\times$ per bounce to $10^8$--$10^{11}$,
-so that their deviation would reach the clearance scale for any $\eps$ above
-about $10^{-13}$; those rattling numbers are not verified here. The interleaved jam and insert
+so that their deviation would saturate near $10^{-3}$, below the
+5\,mm clearance, for any $\eps$ above about $10^{-13}$; those rattling
+numbers are not verified here. The interleaved jam and insert
 bands near the boundary move with the time step and contact softness, so their positions are not
 converged (\file{sim8/RESULTS.md}).
 
 \section{What is machine-checked}\label{sec:lean}
 
 The formalization uses Lean 4.19.0 \cite{moura2021lean4} with mathlib \cite{mathlib2020} \texttt{v4.19.0}
-(commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources, compiles from a
-clean build with warnings as errors, prints the axioms of 104 main statements (all within
-\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorry}) and replays 432
-declarations in the kernel; its run log is \file{audit/verified.txt}, and CI reruns it. Table~\ref{tab:lean} maps each result to its Lean statement; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names---Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.
+(commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources for
+\texttt{sorry}, \texttt{admit}, \texttt{axiom} and \texttt{native\_decide}, compiles from a
+clean build with warnings as errors, and checks 104 printed axiom reports (all within
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) before replaying 432
+declarations in the kernel. The counts 104 and 432 are hard assertions
+in the audit, so a run that reaches a different count fails.
+\file{audit/verified.txt} is a saved run log from before the later
+review rounds, not the latest run. CI reruns the audit. Table~\ref{tab:lean} maps each result to its Lean statement; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names: Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.
 
 \begin{table}[h]
 \centering\small
@@ -1170,7 +1196,10 @@ fixed-spacing result needs $K>0$ and $0<\rho<1$; the halving statement is
 conditional, with $c,C,\eps>0$, $x_0\ge\eps$ for the lower bound and
 $0\le x_0\le\eps$ for the upper bound, together with its step inequalities
 at every step, rather than a consequence of the recursion alone; and the
-fourth-root wall term needs an exact second graze.
+fourth-root wall term was stated only for an exact second graze. With
+positive coupling it also has fourth-root order when $H_2$ is of order
+$\sqrt{H_1}$ with a positive combined coefficient, while for fixed
+$H_2>0$ it tends to $\sqrt{H_2}$.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Theorem~\ref{thm:worst}: the draft bound $J_1$ ignored the level before the first event, which can
 reach $(A_0-1)\eps$; the correct bound is $\max(J_1,A_0\eps)$.
@@ -1187,10 +1216,14 @@ terms into the summed state bound is not proved. The stronger claim for
 non-positive coupling appeared in version 1.0.0, posted on December 19,
 2026 and withdrawn the same day; it is withdrawn and unproved, and no
 counterexample to it is claimed here, so the summed bound remains a
-hypothesis in that case as well (Section~\ref{sec:general}). With positive
-coupling and an exact second graze ($H_2=0$) the wall-2 term is of order
-$H_1^{1/4}$ and is not $O(\sqrt{H_1})$; for fixed $H_2>0$ it tends to
-$\sqrt{H_2}$ as $H_1\to0$ (Section~\ref{sec:general}). No construction
+hypothesis in that case as well (Section~\ref{sec:general}). With
+positive coupling the wall-2 term is
+$\sqrt{(H_2+\gamma\sqrt{H_1}+\beta H_1)^+}$ with $\gamma>0$. At an exact
+second graze ($H_2=0$) it is of order $H_1^{1/4}$ and is not
+$O(\sqrt{H_1})$. The same fourth-root order holds when $H_2$ is of order
+$\sqrt{H_1}$ with a positive combined coefficient. For fixed $H_2>0$ it
+instead tends to $\sqrt{H_2}$ as $H_1\to0$
+(Section~\ref{sec:general}). No construction
 showing that the summed event bound itself fails under positive
 coupling is claimed from that term alone.
 \end{enumerate}

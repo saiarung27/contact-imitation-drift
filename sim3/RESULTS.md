@@ -44,6 +44,6 @@ With a diagonal controller and a 5 degree chamfer, the two axes couple only weak
 
 ## Reproduce
 
-`python3 peg2d_selftest.py`, `python3 peg2d_coupling.py`, `python3 peg2d_close.py` (the last took 8 minutes on one core). Each writes into the current folder, so run them in a copy. All runs are seeded.
+`python3 peg2d_selftest.py`, `python3 peg2d_coupling.py`, `python3 peg2d_close.py` (the last took 8 minutes on one core). Each writes into the current folder, so run them in a copy. The runs that use random inputs are seeded; the deterministic sweeps and self-tests have no random input to seed.
 
 Historical rerun, 2026-12-18, on the code and saved outputs as they then stood: all three were rerun from a clean copy and `peg2d_selftest.log`, `peg2d_coupling.json`/`.log` and `peg2d_close.json` matched exactly; `peg2d_close.log` matched except the run times it prints. That exact-match statement is dated historical evidence, not a claim about the current reproduce script, which compares the sim3 JSON within 1e-3 relative and 1e-9 absolute and checks the rounding-level `expert_vs_free` / `free_violation` diagnostics only against loose bounds (see ../README.md, Reproduce, and ../LOG.md for the latest full-run evidence).

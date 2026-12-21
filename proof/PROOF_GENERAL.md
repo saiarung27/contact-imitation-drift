@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; the fourth-root term needs an exact second graze.
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2).
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -77,9 +77,12 @@ velocity at the wall-1 impact, and beta >= 0 (FlatWall.wall2_after_wall1).
 Orthogonal normals give gamma = beta = 0, and the velocity terms add with
 separate apex deviations; composing those terms into the summed state
 bound is not proved. If gamma > 0 (wall 2 still approached, <n_1, n_2> < 0)
-the wall-2 square root at an exact second graze (H2 = 0) is of order
-H_1^(1/4) and is not O(sqrt(H_1)) (FlatWall.wall2_not_sqrt); for
-fixed H2 > 0 it tends to sqrt(H2) as H1 -> 0. That term alone does not
+the wall-2 term is sqrt((H2 + gamma sqrt(H_1) + beta H_1)^+). At an
+exact second graze (H2 = 0) it is of order H_1^(1/4) and is not
+O(sqrt(H_1)) (FlatWall.wall2_not_sqrt). The same fourth-root order
+holds when H2 is of order sqrt(H_1) with a positive combined
+coefficient. For fixed H2 > 0 it instead tends to sqrt(H2) as
+H1 -> 0. That term alone does not
 construct a failure of the summed bound, and none is claimed here. That calculation is separate
 from Proposition 3b. Non-positive coupling does not by itself prove the
 summed bound either, and no proof of it is given here: the claim that
@@ -179,8 +182,8 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
 - Compliant contact (an engine's model, not a rigid wall). Let a = acceleration away from the wall at the free apex,
   k = contact stiffness per unit mass, h = how far the free apex would pass the wall.
   Drake (Hunt-Crossley point contact): D ~ c k h^(3/2) for h << a/k (c = 0.022 in the test tap; mechanism: impulse
-  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to 0.71 at the largest margins without damping and 0.68 with damping. The value 0.74 occurs only at k = 1e6 without damping, where no intermediate square-root range is claimed, and neither range is claimed at k = 1e4.
-  MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) -> 1 as k grows (0.9992 at k = 1e8),
+  ~ k h^(3/2) a^(-1/2), the soft-impact normal form of Ma et al. 2008), at stiff contact k = 1e8, an intermediate square-root range appears above the crossover. Its local slope is 0.50 to 0.55 at intermediate margins and rises to 0.71 at the largest margins without damping and 0.68 with damping. The value 0.74 occurs only at k = 1e6 without damping, where no intermediate square-root range is claimed; the damped k = 1e6 sweep reaches 0.73 and ends at 0.70. Neither range is claimed at k = 1e4.
+  MuJoCo (soft constraints): exactly zero force for h < h*, with h*/(a/k) = 0.9992 at k = 1e8, 0.72 at k = 1e6 and 0.62 at k = 1e4, so h* is close to a/k only in the stiff setting,
   because the constraint force is zero while the free acceleration exceeds aref = -b v - k r; just above h*,
   D/(h - h*)^(3/2) ranges over 1.32e6 to 2.04e6 across the sampled offsets at k = 1e8
   (sim5/mj_onset.log), the same order as Drake's c k = 2.2e6 rather than a single shared
@@ -214,7 +217,7 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
   therefore scales roughly like eps^0.63 to eps^0.65 over the measured range, which is worse than linear. No
   O(eps) mean contribution is claimed from these runs. The median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data.
 - Rattling: historical runs with no saved output in this repository and no rerun reported about 2% of inserted starts bouncing between the walls about 20 times after a near-jam, with linear gain growing about 3x per
-  bounce to 1e8..1e11, so the deviation would saturate at the clearance scale for eps above about 1e-13; those numbers are not verified here. Such behaviour would not contradict Theorem 2G as stated, but not because its constant grows with the number of events: the constant max(2L, 1) A0 eps is event-independent. It would instead mean the hypotheses fail for those runs (for example the spacing threshold rho^(tau-1)L <= 1/2, the summed bound, or the densities), or that L itself is enormous for that system.
+  bounce to 1e8..1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance, for eps above about 1e-13; those numbers are not verified here. Such behaviour would not contradict Theorem 2G as stated, but not because its constant grows with the number of events: the constant max(2L, 1) A0 eps is event-independent. It would instead mean the hypotheses fail for those runs (for example the spacing threshold rho^(tau-1)L <= 1/2, the summed bound, or the densities), or that L itself is enormous for that system.
 - The interleaved jam/insert bands near the boundary move with time step and contact softness: not converged
   (sim8/RESULTS.md item 3, with the same provenance as item 1 above: it rests on the boundary and floor checks
   that were not rerun in the historical Dec 19, 2026 rerun, with no saved output in this repository mapping

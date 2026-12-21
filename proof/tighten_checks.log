@@ -6,7 +6,7 @@
     eps=1e-08: sup = 0.1132   sup/sqrt(eps) =     1131.9
     eps=1e-10: sup = 0.1132   sup/sqrt(eps) =    11318.9
     eps=1e-12: sup = 0.1132   sup/sqrt(eps) =   113188.7
-    predicted eps-independent level ~ (r K/(1 - r rhobar))^2 = 0.0097
+    predicted incoming fixed point D* ~ (r K/(1 - r rhobar))^2 = 0.0097; predicted post-event level rhobar D* + K sqrt(D*) = 0.1132
 (2b) tau needed for the sqrt(eps) regime, ~ log(1/eps)/(2 log(1/rho)):
     eps=1e-04: 20.6 steps; sup/sqrt(eps) at tau=2x that: 2.54
     eps=1e-08: 41.3 steps; sup/sqrt(eps) at tau=2x that: 2.45

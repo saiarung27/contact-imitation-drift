@@ -68,7 +68,7 @@ python3 -m pytest -q
 SCR="$(mktemp -d "${TMPDIR:-/tmp}/contact-reproduce.XXXXXX")"
 trap 'rm -rf "$SCR"' EXIT
 cp -r sim sim2 sim3 sim4 "$SCR/"
-same() {  # compare JSON payloads numerically, ignoring text before the first '{'
+same() {  # compare JSON payloads numerically; any text before or after the JSON fails
   # Numbers are compared with math.isclose(rel_tol=REL, abs_tol=1e-9): REL
   # is 1e-9 by default (1e-3 for the two sim3 comparisons, see below) and
   # the absolute tolerance is always 1e-9, so values near zero need not
@@ -89,7 +89,13 @@ same() {  # compare JSON payloads numerically, ignoring text before the first '{
 import json, math, sys
 REL = float(sys.argv[3])
 def load(f):
-    t = open(f).read(); return json.loads(t[t.index('{'):])
+    # The whole file must be one JSON object. Warnings or other text
+    # before or after it fail the comparison instead of being skipped,
+    # so a run that printed a warning cannot pass as a clean match.
+    t = open(f).read().strip()
+    if not t.startswith('{'):
+        raise ValueError(f"{f}: output does not start with a JSON object")
+    return json.loads(t)
 def is_number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 def close(a, b):

@@ -521,7 +521,11 @@ theorem prop3b_nonpos {m l r γ hj : ℝ} (hγ : γ ≤ 0) :
   nlinarith [Real.sqrt_nonneg (max hj 0)]
 
 /-- **Proposition 3b, positive coupling.** If `γ > 0` and the learner's next event is an exact
-graze (`m + l + r = 0`), the learner's next square root is `√γ · (h_j⁺)^(1/4)`. This is a
+graze (`m + l + r = 0`), the learner's next square root is `√γ · (h_j⁺)^(1/4)`. This
+statement is the exact-graze case. In general the next square root is
+`√((m + l + r + γ √(h_j⁺))⁺)`, which also has fourth-root order when `m + l + r` is of
+order `√(h_j⁺)` with a positive combined coefficient. For a fixed positive value of
+`m + l + r` it instead tends to the square root of that value as `h_j → 0`. This is a
 one-step algebraic statement, not a multi-event chaining theorem. -/
 theorem prop3b_pos {m l r γ hj : ℝ} (hγ : 0 < γ) (hgraze : m + l + r = 0) :
     √(max (m + l + γ * √(max hj 0) + r) 0) = √γ * (max hj 0) ^ (1 / 4 : ℝ) := by

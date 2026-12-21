@@ -23,8 +23,8 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
      Their mean contribution still scales roughly like eps^0.63 to eps^0.65, so it is worse than linear.
    - Median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data (0.134 at each eps from 1e-10 to 1e-5); the fitted median slope over all eps is 1.1.
    - Rattling: historical runs with no saved output in this repository, not rerun, reported about 2% of inserted starts leaving the mouth tilted about 3.7 degrees
-     and bouncing between the slot walls about 20 times, with gain growing about 3x per bounce to 1e8 to 1e11, so the deviation would saturate near 1e-3 (the clearance
-     scale) for eps above about 1e-13. Those rattling numbers are not verified here.
+     and bouncing between the slot walls about 20 times, with gain growing about 3x per bounce to 1e8 to 1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance,
+     for eps above about 1e-13. Those rattling numbers are not verified here.
    - Slopes over all eps: mean 0.64, median 1.10, max 0.33. Mean D/eps in the saved data rises from 28 at 1e-2 to 8e4 at 1e-10. No claim that the mean is linear below about 1e-13 with a constant near 1e9 is verified here; that reading came from the historical rattling runs above.
 5. Reading: jamming adds outcome flips with an O(1) jump (worst case exponent 0). Over the measured range the flip percentages grow sublinearly in eps, with a fitted exponent of 0.634 and an endpoint exponent of 0.649. Because each flip has size about 0.78, the mean contribution is worse than linear, and no linear-in-eps mean contribution is claimed from these runs. The historical rattling reports, not verified here, described repeated full impacts multiplying sensitivity exponentially in the number of bounces; that would not contradict the averaged theorem as stated, whose constant max(2L, 1) A0 eps is event-independent, but would mean its hypotheses fail for those runs or that L is enormous for this system. No real robot; one geometry, one compliance setting, one friction value that jams.
 

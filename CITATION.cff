@@ -47,8 +47,12 @@ abstract: >-
   proved. The bound is also not proved for general non-positive coupling:
   the claim that non-positive coupling suffices appeared in version 1.0.0,
   was withdrawn with it, and remains unproved, with no counterexample
-  claimed here. Positive coupling gives a fourth-root term only at an
-  exact second graze. The halving statement is conditional on c, C, eps > 0
+  claimed here. With positive coupling the wall-2 term is
+  sqrt((H2 + gamma sqrt(H1) + beta H1)^+) with gamma > 0. At an exact
+  second graze (H2 = 0) it is of order H1^(1/4). The same fourth-root
+  order holds when H2 is of order sqrt(H1) with a positive combined
+  coefficient. For fixed H2 > 0 the term instead tends to sqrt(H2) as
+  H1 -> 0. The halving statement is conditional on c, C, eps > 0
   with x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper
   bound, together with its step inequalities; it is not a consequence of
   the recursion alone. Curved-wall event bounds are proved under explicit

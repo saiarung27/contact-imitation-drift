@@ -2,6 +2,15 @@
 
 Frozen as worked on 2026-12-18. Candidate card format follows research-checklist-pipeline `templates/candidate.md`.
 
+This card is a frozen record of the problem as first posed. Where it differs from the manuscript
+(`paper/main.tex`), the Lean statements, `README.md` or `CLAIMS.md`, those later documents govern.
+Three differences are worth naming here. The sign convention for the constraints differs: this
+card writes phi_i(q) >= 0, while the manuscript writes phi_i(q) <= 0. The scope exclusions below
+list trained neural policies, but the later work does measure one learned chunked MLP in robosuite
+(`sim7/`), with the limits stated there. The average-case assumption (AC) is described below as
+one that can be checked on task distributions; the later work does not check it on real data, and
+merely unseen contact geometry does not by itself imply it.
+
 ## Question
 
 Behavior cloning (BC) learns a policy from expert demonstrations. Small per-step errors can compound over a rollout. For smooth dynamics, recent theory shows the compounding can be exponential in the horizon for simple learners, and that action chunking (Zhang et al., Theorem 1, under open-loop exponential incremental input-to-state stability, EISS, and a Lipschitz policy) or noise injection (Theorem 2, under smooth dynamics) brings the imitation gap back to linear in the per-step error.

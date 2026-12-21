@@ -31,9 +31,12 @@ deviations, holds for orthogonal normals under the hypotheses of
 `⟪ν₁, ν₂⟫ = 0`); `FlatWall.event_bound_two_orthogonal` is the algebraic
 bound on the resulting velocity expression, has no orthogonality
 hypothesis of its own, and is an ingredient only together with
-`two_walls_add`. With positive coupling at an exact second graze the
-wall-2 term is not `O(√H₁)` (`FlatWall.wall2_not_sqrt`); for a fixed
-positive second apex height the term instead tends to its square root.
+`two_walls_add`. With positive coupling the wall-2 term is
+`√((H₂ + γ √H₁ + β H₁)⁺)` with `γ > 0`. At an exact second graze it is
+of order `H₁^(1/4)` and is not `O(√H₁)` (`FlatWall.wall2_not_sqrt`).
+The same fourth-root order holds when `H₂` is of order `√H₁` with a
+positive combined coefficient. For a fixed positive second apex height
+the term instead tends to its square root as `H₁ → 0`.
 That term alone does not construct a failure of the summed bound, and
 none is claimed here. No composition into the summed
 state bound is proved, even for orthogonal normals. The summed form is

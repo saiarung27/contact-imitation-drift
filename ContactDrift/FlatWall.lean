@@ -363,11 +363,12 @@ changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
   non-positive coupling suffices appeared in version 1.0.0, was withdrawn
   with it, and remains unproved, with no counterexample claimed here
   (manuscript, Section 6).
-* `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
-  wall-2 graze (`H₂ = 0`) the second square root is of order `H₁^(1/4)`, not bounded by any
-  `C √H₁` (`wall2_not_sqrt`). For fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`, so the
-  fourth-root reading needs the exact-graze hypothesis. So the wall-2 term is not `O(√H₁)` in
-  the exact-graze positive-coupling case; that term alone does not construct a failure of the
+* `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): the
+  wall-2 term is `√((H₂ + γ √H₁ + β H₁)⁺)`. At an exact wall-2 graze (`H₂ = 0`) it is of
+  order `H₁^(1/4)` and is not bounded by any `C √H₁` (`wall2_not_sqrt`). The same fourth-root
+  order holds when `H₂` is of order `√H₁` with a positive combined coefficient. For fixed
+  `H₂ > 0` the term instead tends to `√H₂` as `H₁ → 0`. The exact graze is one case of the
+  fourth-root regime, not the only one. That term alone does not construct a failure of the
   summed event bound, and none is claimed here. This is the same one-step algebra as Proposition 3b.
 -/
 
@@ -482,8 +483,10 @@ theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W}
 
 /-- **Positive coupling: the wall-2 term is not `O(√H₁)` at an exact graze.** If wall 2 is grazed exactly
 (`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
-`√((γ √h + β h)⁺)` with `h = H₁`, is not bounded by any `C √h`. For fixed `H₂ > 0` the
-corresponding term instead tends to `√H₂` as `h → 0`. -/
+`√((γ √h + β h)⁺)` with `h = H₁`, is not bounded by any `C √h`. This statement is the
+exact-graze case. In general the term is `√((H₂ + γ √H₁ + β H₁)⁺)`, which also has
+fourth-root order when `H₂` is of order `√H₁` with a positive combined coefficient. For
+fixed `H₂ > 0` it instead tends to `√H₂` as `H₁ → 0`. -/
 theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0) := by
   set x := √γ / (|C| + 1) with hx
