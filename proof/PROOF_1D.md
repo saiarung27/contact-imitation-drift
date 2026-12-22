@@ -1,6 +1,6 @@
 # Imitation error under impact dynamics: 1D theorem and proof (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1^+) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2^+).
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term depending on the second apex height, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also as H1 -> 0+ when H2 = c sqrt(H1^+) + o(sqrt(H1^+)) with c + gamma > 0 and beta fixed, while for fixed H2 > 0 it tends to sqrt(H2^+).
 
 Status: human-readable proof draft, tightened Dec 18 (Proposition 1b added; Assumption (AC) corrected; the
 condition M >= sup D removed). Lemma 1 and the integrals are checked symbolically (symbolic_checks.py,
@@ -15,7 +15,7 @@ Kowalczyk 2008, discontinuity mappings). That additive noise near grazing gives 
 known in the stochastic-dynamics literature (Simpson, Hogan & Kuske, arXiv 1207.2703). Anti-concentration
 ("directional smoothness") as a tool for discontinuous dynamics in learning is from Block, Simchowitz & Tedrake
 (arXiv 2301.11187), for prediction in piecewise-affine systems. The new part here, as far as the Dec 18-19 clearance
-found, is the imitation-learning statement: tight worst case, linear expectation under per-event margin
+found, is the imitation-learning statement: tight worst case, mean deviation at most of order eps under per-event margin
 anti-concentration, no compounding across events separated enough for Theorem 1, exponent loss for clustered events, and the
 chunking question, which is open: no theorem here replaces eps by a chunk constant. No compounding is claimed only across events separated enough for Theorem 1, and exponent loss only under the conditional step inequalities of Proposition 3.
 
@@ -46,10 +46,16 @@ from 0.088 (E = 0) and 0.132 (E = 0.5) at h = 1e-9, ratio 1.50 = (1+0.5)/(1+0), 
 0.124 at h = 1e-6, so it is not constant over h = 1e-9..1e-6; fitted exponent 0.475 for
 h <= 1e-5 against the predicted 0.5, lemma1_check.py.)
 
-Consequence (local event bound). For two states whose apex heights are h1, h2 and that are otherwise
-delta-close, the post-event deviation is at most L delta + K |sqrt(h1+) - sqrt(h2+)| with h+ = max(h, 0)
-and K = (1 + E) sqrt(2 a_max) (1 + dt) + O(dt), L a Lipschitz constant of the smooth parts. For general
-smooth g the same form holds to leading order by the classical zero-time discontinuity mapping
+Consequence (local velocity event bound only). For two states whose apex heights are h1, h2 and
+that are otherwise delta-close, the velocity part of the post-event deviation is bounded in this
+constant-acceleration reading by L delta + K |sqrt(h1+) - sqrt(h2+)| with h+ = max(h, 0) and
+K = (1 + E) sqrt(2 a_max) (1 + dt) + O(dt), where dt is the reading offset after impact and L is a
+Lipschitz constant of the smooth parts. That K is not derived for the full state at arbitrary apex
+heights: the position formula above contains 2h as well as sqrt(2 a h) s, and
+2|h1+ - h2+| divided by |sqrt(h1+) - sqrt(h2+)| grows with the heights. A full-state bound of the
+same form needs bounded apex heights, or a reading time and state norm in which the position term
+has also been bounded; neither is supplied by the velocity bound alone. For general smooth g the
+velocity form holds to leading order by the classical zero-time discontinuity mapping
 (di Bernardo et al. 2008); we use it as an assumption-level citation, not a new result.
 
 Lemma 2 (elementary; seeded numerical check in symbolic_checks.py on 2e5 random cases gives max ratio 1.3817 <= sqrt 2 = 1.4142, reproduced by scripts/reproduce.sh quick). If |h_i - m| <= D
@@ -89,9 +95,9 @@ Let A0 = b/(1 - rho) + 1 (so the off-contact steady deviation plus one step of e
 ## 4. Theorem 1 (worst case: order sqrt(eps) when events are well separated, and this is tight)
 
 Upper bound. Under (A), (B), (S) and (I), with 0 <= rho < 1, b, rhobar, K >= 0
-and eps >= 0, and with the spacing condition rho^(tau-1) J <= A0 eps where
-J = 2 rhobar A0 eps + K sqrt(2 A0 eps) (for 0 < rho < 1 and eps > 0 this holds
-once tau >= 1 + log( J / (A0 eps) ) / log(1/rho), which for small eps is about
+and eps >= 0, and with the spacing condition rho^(tau-1) J1 <= A0 eps where
+J1 = 2 rhobar A0 eps + K sqrt(2 A0 eps) (for 0 < rho < 1 and eps > 0 this holds
+once tau >= 1 + log( J1 / (A0 eps) ) / log(1/rho), which for small eps is about
 log(1/eps) / (2 log(1/rho)) steps; the logarithmic form needs rho > 0, while
 the spacing condition itself also makes sense at rho = 0), every incoming
 D_j <= 2 A0 eps and
@@ -109,12 +115,12 @@ delta_0 <= b eps / (1 - rho) = (A0 - 1) eps. Off events, (A) preserves the
 bound delta_t <= (A0 - 1) eps, since rho (A0 - 1) eps + b eps = (A0 - 1) eps
 because b = (A0 - 1)(1 - rho); so before the first event D_1 = delta + eps
 <= A0 eps. Induction on j: suppose D_j <= 2 A0 eps. Then
-delta_{t_j+1} <= J := 2 rhobar A0 eps + K sqrt(2 A0 eps). By (A) over the
+delta_{t_j+1} <= J1 := 2 rhobar A0 eps + K sqrt(2 A0 eps). By (A) over the
 tau - 1 steps to the next event,
-delta <= rho^(tau-1) J + (A0 - 1) eps, so
-D_{j+1} <= rho^(tau-1) J + A0 eps <= 2 A0 eps by the spacing condition.
-Between events delta is at most max(J, A0 eps): after an event it is at most
-J and then relaxes towards (A0 - 1) eps, and before the first event it is at
+delta <= rho^(tau-1) J1 + (A0 - 1) eps, so
+D_{j+1} <= rho^(tau-1) J1 + A0 eps <= 2 A0 eps by the spacing condition.
+Between events delta is at most max(J1, A0 eps): after an event it is at most
+J1 and then relaxes towards (A0 - 1) eps, and before the first event it is at
 most (A0 - 1) eps. QED.
 
 Lower bound (tightness). Take the 1D wall with a controller for which the apex height h depends
@@ -124,7 +130,7 @@ error e before the apex with the sign of that sensitivity and with |e| = eps. Th
 with the opposite sign the apex height would move the other way and the learner would miss the
 wall. For small eps, continuity of the sensitivity along the segment from the expert action to
 the perturbed action gives a learner apex height h^ of at least c eps / 2. Lemma 1 then gives a
-post-event velocity deviation of at least (1 + E) sqrt(2 a c eps / 2), which is Omega(sqrt(eps)).
+post-event velocity deviation of at least (1 + E) sqrt(2 a_min c eps / 2), where a_min is the lower end of the acceleration range [a_min, a_max] at the apex, which is Omega(sqrt(eps)). The lower bound uses a_min, not an unspecified a in that range.
 So no O(eps) worst-case bound holds for this event map under those hand assumptions: an error
 of size eps applied at that step with the sign chosen as above, apex sensitivity of absolute
 value at least c > 0 with the continuity just stated, and an exact expert graze. This is a hand observation about the single event, not a Lean
@@ -134,8 +140,12 @@ chunking question (Section 7), and no claim is made here for any chunk size.
 Simulation: peak max deviation / eps near grazing (|m| <= 3.2e-4) grows by about x2.5-2.9 per decade of eps
 (margin_map.json: 1.27, 3.47, 10.18 for E = 0; 2.18, 5.46, 15.52 for E = 0.5, at eps = 1e-3, 1e-4, 1e-5;
 corrected Dec 18, the earlier 1.3, 3.3, 9.7 read only every other margin). The same map has a second band at
-m = 5.6e-4 and 1e-3 where the absolute worst of 200 runs is roughly constant over the measured eps values, shrinking only slightly (at m = 1e-3 and E = 0, from 1.56e-3 to 1.37e-3) (at m = 1e-3: 1.56, 13.91, 137.04
-for E = 0; 2.23, 20.75, 205.40 for E = 0.5). Diagnosed Dec 19 as a sampling straddle (sim2/diag_band.py): the
+m = 5.623e-4 and 1e-3. Only at m = 1e-3 is the absolute worst of 200 runs roughly constant over
+eps = 1e-3, 1e-4, 1e-5, shrinking only slightly (at E = 0, from 1.565e-3 to 1.370e-3; max Dx/eps
+1.56, 13.91, 137.04 for E = 0 and 2.23, 20.75, 205.40 for E = 0.5). At m = 5.623e-4 and E = 0 the
+absolute worst is 1.322e-3, 1.027e-4 and 7.835e-5 at the same eps values, a drop by a factor of
+about 17, so it is not roughly constant there. The control step in that setting is 0.05 s and the
+physics substep is 5 ms; 1e-3 and 5.623e-4 are margins, not steps. Diagnosed Dec 19 as a sampling straddle (sim2/diag_band.py): the
 expert's impact falls just after a sampling instant and the learner's just before it, so a feedback loop that
 reads velocity sees one run before its impact and the other after. Between the impacts the
 sampled velocities differ by about (1+E) times the impact speed. When the effective path from
@@ -144,10 +154,13 @@ gives a term that does not shrink with D, (B) with fixed constants then fails fo
 sufficiently small D, since the right-hand side of (B) tends to zero as D -> 0. A nonzero gain
 and a nonzero impact speed are not enough on their own: if the feedback projects the jump away,
 or the propagation cancels it, there is no such failure, and zero gain or zero impact speed
-also gives none. It has the corner form J_s 1{|s| <= L_s D} with s the time from the
-expert's impact to the nearest sampling instant, where J_s is an upper bound built from gain,
-(1+E), impact speed and propagation, so the average stays linear when s has a density (corner term
-of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the worst case from this term is at most of order J_s. It is O(1) only when the effective term actually attained is bounded below on straddling geometries. J_s alone gives no matching lower bound. The square-root worst case needs impacts away from sampling
+also gives none. It has the corner form J_s 1{|s| <= L_phase D} with s the time from the
+expert's impact to the nearest sampling instant, D the incoming deviation and L_phase the
+coefficient converting a state difference into an impact-time difference (not the corner-gap
+gradient bound L_s), where J_s is an upper bound built from gain,
+(1+E), impact speed and propagation, so the mean deviation is O(eps) as an upper bound, not
+exactly linear, when s has a density (corner term
+of theorem2_multi, under (A), (S), (I), the summed event bound, (AC) for each margin, a bounded phase density and rho^(tau-1)L <= 1/2), while the contribution of this term at a single event is at most J_s; no accumulated worst-case bound over many events follows without spacing or contraction control. It is O(1) only when the effective term actually attained is bounded below on straddling geometries. J_s alone gives no matching lower bound. The square-root worst case needs impacts away from sampling
 instants.
 
 Proposition 1b (fixed spacing does not suffice, under positivity; added in the tightening pass). Fix
@@ -161,10 +174,12 @@ K sqrt(min(c, c^2)/2) with c = rho^(tau-1) K, a level independent of eps. So in 
 with K > 0, 0 < rho < 1 and adversarial exact-graze margins at a fixed spacing, no bound vanishing
 with eps follows. Physical realization of those margins is separate. Check (tighten_checks.py, rho = 0.8, rhobar = 1.5,
 K = 1, tau = 12, 60 events): sup = 0.121, 0.113, 0.113, 0.113, 0.113 for eps = 1e-4 ... 1e-12, matching the
-predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau twice the threshold of Theorem 1,
+predicted post-event level rhobar D* + K sqrt(D*) = 0.113. With tau = floor(log(1/eps)/log(1/rho)) + 2 in tighten_checks.py (twice the logarithmic scale
+log(1/eps)/(2 log(1/rho)), rounded down, plus two steps; not twice the full spacing threshold of
+Theorem 1, which also carries constants),
 sup / sqrt(eps) = 2.54, 2.45, 2.45 for eps = 1e-4, 1e-8, 1e-12.
 
-## 5. Theorem 2 (expectation stays order eps under margin anti-concentration, at a fixed separation satisfying the threshold rho^(tau-1)(rhobar + K kappa) <= 1/2)
+## 5. Theorem 2 (mean deviation at most of order eps under margin anti-concentration, at a fixed separation satisfying the threshold rho^(tau-1)(rhobar + K kappa) <= 1/2)
 
 Assumption (AC). For each event j, conditional on D_j, the margin m_j has a density at most p on [-M, M].
 (Corrected in the tightening pass. The first draft conditioned on "everything up to step t_j"; that cannot
@@ -217,20 +232,26 @@ with Proposition 1b it gives a sharp contrast inside the abstract model: when
 K > 0 and 0 < rho < 1, at a fixed spacing with adversarial exact-graze margins
 the worst case reaches an eps-independent level after about
 log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive (with K = 0 there is no square-root term and no such
-conclusion), while under (AC) and the threshold above the average is O(eps). Check (tighten_checks.py, same constants, tau = 12,
+conclusion), while under (AC) and the threshold above the mean deviation is O(eps) as an upper bound. Check (tighten_checks.py, same constants, tau = 12,
 60 events, margins uniform on [-0.5, 0.5]): max_t E delta_t / eps = 37.7, 38.6, 38.8, 39.4 for
 eps = 1e-4 ... 1e-10, and the fraction of runs ending above sqrt(eps) falls roughly in proportion to eps (2.3e-2, 2.3e-4, 1e-5, 0).
 
-Corollary (imitation gap). For a cost that is L_c-Lipschitz in the state, with L_c >= 0 and C as
-defined in Theorem 2 above, E[J(pi^) - J(pi*)] <= L_c C T eps:
-the same linear rate as the smooth theory (Zhang et al., Block et al.), now through impacts.
+Corollary (imitation gap). If C, eps >= 0, L_c >= 0, the deviation process is measurable and
+nonnegative, every per-step mean deviation is at most C eps, and the cost difference satisfies
+|cL_t - cE_t| <= L_c delta_t pointwise at every step, then
+E|sum_{t<T} (cL_t - cE_t)| <= L_c C T eps as an upper bound. The pointwise cost bound is the
+hypothesis. It follows when the per-step cost is L_c-Lipschitz in the state and delta_t bounds the
+state distance, but Lipschitz cost alone, without that link to delta_t, is not the statement.
 
 Tail. Take margins with density at most p on [-M, M], with p >= 0 and M > 0, and take
 0 < D <= M. The ratio statements below need D > 0. For |m| > D the
 ratio G/D equals |m|^(-1/2), apart from the single point m = 0. For y with
 M^(-1/2) < y < D^(-1/2), the event G/D > y is the event |m| < y^-2, and y^-2 lies inside
-the margin support [-M, M], so P(G/D > y) <= 2p / y^2, with that bound attained in order
-when the density is comparable to p near zero. That is a Pareto tail with index 2 on that range of y. It is
+the margin support [-M, M], so P(G/D > y) <= 2p / y^2. The upper bound alone does not give attainment in order. Attainment in
+order needs the margin density to be comparable to p on the whole interval [-y^-2, y^-2] for the
+y in the range above, not merely bounded above by p or comparable at a point. With that
+comparability on that interval, the tail is comparable to y^-2 on that range of y, a Pareto tail
+with index 2 there. It is
 cut off at the worst case G/D = D^(-1/2), and for y at or below M^(-1/2) the probability is
 not given by the y^-2 formula, since y^-2 then reaches outside the support. The second
 moment carries a log on the same range: for D <= M, the integral over [-M, M] of
@@ -242,8 +263,9 @@ same file the mean Dx/eps at E = 0 and k = 1 stays at 0.40-0.42 from eps = 1e-2 
 
 ## 6. Proposition 3 (no compounding beyond the uniform bound across events separated enough for Theorem 1; conditional exponent loss only under the step inequalities)
 
-Separated events. Under Theorem 1's separation, each event's deviation decays to the off-contact level
-before the next event. Every post-event deviation is therefore bounded by the same uniform bound J1,
+Separated events. Under Theorem 1's separation condition, the incoming deviation before each
+event is brought back to at most the off-contact level in the bound, not exactly to that level.
+Every post-event deviation is therefore bounded by the same uniform bound J1,
 whatever the number of events. That bound is not domination by the largest actual jump. Simulation
 (e2, 4 taps): worst case of Dx/eps for 1 vs 4 grazing taps 9.8 vs 11.3 (E = 0; two taps already 11.3), 14.9 vs 17.2 (E = 0.5); final-state
 deviation summaries nearly unchanged: for N_g <= 3 within 1e-10 relative of N_g = 0, while at
@@ -256,8 +278,8 @@ x_{j+1} >= c sqrt(x_j) at every step with x_0 >= eps, then
 x_n >= c^(2 - 2^(1-n)) eps^(2^-n); if it satisfies x_{j+1} <= C sqrt(x_j) at
 every step with 0 <= x_0 <= eps, then x_n <= C^(2 - 2^(1-n)) eps^(2^-n). In either conditional case the Holder exponent
 in the bound halves per step. But (B) alone does not give either step inequality for close grazes:
-for margins bounded away from zero, G(m, D) is linear in D, and with K = 0 there is no square-root
-term at all. The adversarial trajectory of Proposition 1b does satisfy a lower step inequality along
+for |m| >= c > 0, G(m, D) equals D/sqrt|m| only when D <= |m| and equals sqrt(D) when D > |m|,
+with G(m, D) <= D/sqrt(c) in both cases, and with K = 0 there is no square-root term at all. The adversarial trajectory of Proposition 1b does satisfy a lower step inequality along
 its event subsequence, but its deviation is not asserted to equal the lower bound. Whether a physical
 task produces sequences satisfying such a step inequality is a separate modelling question. The
 one-step sign statement below does not settle it, because it does not compare the learner's kick with
@@ -283,8 +305,7 @@ every event, with remainder and spacing control, and no such control is proved o
 gamma_j > 0, the learner's next square root is
 sqrt((m_{j+1} + l_{j+1} + r_j + gamma_j sqrt(h^_j+))^+). At an exact graze
 (m_{j+1} + l_{j+1} + r_j = 0) it has the fourth-root form sqrt(gamma_j) (h^_j+)^(1/4) in
-the Lean statement. The same fourth-root order holds when m_{j+1} + l_{j+1} + r_j is of
-order sqrt(h^_j+) with a positive combined coefficient. For a fixed positive value of
+the Lean statement. As h_j -> 0+, if m_{j+1} + l_{j+1} + r_j = c sqrt(h_j^+) + o(sqrt(h_j^+)) with c + gamma > 0, the next square root is likewise of order (h_j^+)^(1/4). For a fixed positive value of
 m_{j+1} + l_{j+1} + r_j it instead tends to the square root of that value as h^_j -> 0. In the tested 1D setups, repeated contacts with the same wall
 under an overdamped controller give gamma < 0, while contacts on opposite walls give gamma > 0.
 Those tests use exact expert grazes and learner overshoots, so they do not test the expert-kick case.
@@ -293,7 +314,7 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
 - One wall, overdamped control: measured gamma/deviation = -0.23 (0.5 s spacing) and -0.03 (1.0 s), exactly
   linear over offsets 1e-10..1e-4. Exponent per tap 0.50, 0.50, 0.50, 0.52, 0.53 at 0.5 s spacing: no chaining.
 - Two opposite walls, alternating taps: exponent per tap 0.50, 0.28, 0.13, 0.06, 0.01 (1.0 s spacing, E = 0)
-  and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the conditional-iteration exponents 0.5, 0.25, 0.125, 0.0625, 0.031, until the
+  and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the conditional-iteration exponents 0.5, 0.25, 0.125, 0.0625, 0.03125, until the
   deviation saturates at an eps-independent level (max deviation / eps reaches 1.9e6 at eps = 1e-8). With E = 0.5
   the same pattern: 0.51, 0.27, 0.11, 0.01, 0.00. With 4 s spacing: 0.503 to 0.517 for every tap (separated, no chaining in this setup).
 - Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00 to 1.14 over the full saved table, and mean deviation / eps 0.317 to 5.105 over that full table; narrower ranges quoted earlier were subset or endpoint readings.
@@ -307,7 +328,10 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
 ## 7. Action chunks (open)
 
 Whether Theorems 1 and 2 carry over to open-loop chunks of length k by replacing eps with
-C_k eps, where C_k = sum_{i<k} lambda_ol^i collects the within-chunk growth lambda_ol per step, is
+C_k eps is open. In that proposed replacement lambda_ol >= 0 would be a per-step open-loop growth
+factor for the deviation inside a chunk, a modelling quantity not defined or bounded by Theorems 1
+and 2, and C_k = sum_{i<k} lambda_ol^i would collect its powers over the chunk. Whether that
+replacement is valid is
 open, and no such replacement is claimed here. The hand argument for it has three gaps. Decay:
 (A) is contraction under feedback between events, and inside an open-loop chunk there is no
 feedback, so the deviation at a chunk start need not be of order eps (after an event it can be of
@@ -319,8 +343,9 @@ advance changes that conditional law, so (AC) inside a chunk, and the threshold
 rho^(tau-1)(rhobar + K kappa) <= 1/2 at the new constant, would have to be rechecked. Until those
 points are settled the worst- and average-case theorems are not claimed for chunked policies, with
 or without the constant C_k. What remains is the simulation below and one elementary observation:
-restarting the chunk after an impact cannot change the jump itself, because the jump is set by
-D_j, which is fixed before the impact; it only shortens open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): at E = 0, mean deviation / eps is 2.01 (k = 1),
+restarting the chunk after an impact cannot change that impact, which has already happened. The
+jump itself depends on the two runs' margins and apex heights and on the impact geometry, not on
+the incoming deviation D_j alone. Restarting only shortens open-loop propagation afterwards. Simulation (e3, grazing window, eps = 1e-5): at E = 0, mean deviation / eps is 2.01 (k = 1),
 4.30 (k = 10 fixed) and 3.32 (k = 10 restart), and the worst robust velocity deviation divided
 by eps is unchanged by restarting, at 112.5 in both cases, so that velocity deviation is about
 1.12e-3 at eps = 1e-5. At E = 0.5, same window and eps, the k = 10 mean is 6.42 fixed and
@@ -330,7 +355,7 @@ restarting.
 ## 8. Known gaps and open points
 
 - Chatter. On a bouncy wall a pressed contact produces a Zeno sequence of bounces whose apex heights fall
-  geometrically, so margins pile up near zero and the density assumption fails. This plausibly explains the
+  geometrically, so margins pile up near zero, in which case the density assumption can fail; no claim is made that it must fail in every such system. This plausibly explains the
   heavier tail measured for E = 0.5 (fitted index about 1.0 instead of 2). Not proved; needs a separate result.
 - Lemma 1 is proved here for locally constant acceleration; the general smooth case is the classical
   discontinuity mapping, cited, not re-derived.

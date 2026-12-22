@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Version 1.0.0 was posted on Zenodo on December 19, 2026 and withdrawn the same day. Its DOI 10.5281/zenodo.25436185 (concept DOI 10.5281/zenodo.25436184) now resolves to a tombstone and should not be cited. This repository contains the corrected version 1.0.1 manuscript, which is not published."
-title: "Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain"
+title: "Behavior cloning under impacts: when contact drift scales like a square root, when its mean is at most linear, and when contacts chain"
 type: software
 authors:
   - family-names: Gunuganti
@@ -19,47 +19,51 @@ keywords:
   - compounding error
   - Lean 4
 abstract: >-
-  A study of how far a behavior-cloned policy with per-step action error eps
-  drifts from its expert when the task has rigid impacts. The proved rates
-  concern an abstract deviation recursion: (A) contraction off events, (B)
-  an event bound with a square-root term, (S) event spacing and (I) an
-  initial deviation at most of order eps. Under (A), (B), (S) and (I) the
-  worst case is O(sqrt(eps)) as an upper bound at an eps-dependent event
-  spacing, with that rate tight in the constant-acceleration graze; reading it
-  for a physical loop also needs impacts away from sampling straddles. In
-  the abstract recursion with K > 0 and 0 < rho < 1, adversarial exact-graze
-  margins keep the worst case from vanishing at a fixed spacing; with K = 0
-  there is no such term. The mean is O(eps) as an upper bound under (A),
-  (B), (S), (I), margin anti-concentration (AC) and the fixed-spacing
-  contraction threshold rho^(tau - 1) (rhobar + K kappa) <= 1/2. Proposition
-  3b is a one-step algebraic sign statement for the learner's own margin,
-  and no multi-event consequence, in either direction, is claimed from the
-  sign alone. Several contacts are covered only under (A), (S), (I) with a
-  summed event bound assumed in place of (B): the worst case has no corner
-  term, and the average case also needs per-margin anti-concentration,
-  bounded corner-gap densities and rho^(tau - 1) L <= 1/2 with the finitely
-  many hypothesised corner terms in L. Corners give an order-one worst
-  case in an explicit wedge; a sampling straddle gives one only when the
-  effective propagated term actually attained is bounded below, with no
-  projection or cancellation removing it. The product of feedback gain,
-  (1+E), impact speed and hold-period propagation bounds that term above,
-  not below. For orthogonal
-  same-step walls, Lean proves only that the velocity terms add, with
-  separate apex deviations. No composition into the summed state bound is
-  proved. The bound is also not proved for general non-positive coupling:
-  the claim that non-positive coupling suffices appeared in version 1.0.0,
-  was withdrawn with it, and remains unproved, with no counterexample
-  claimed here. With positive coupling the wall-2 term is
-  sqrt((H2 + gamma sqrt(H1^+) + beta H1^+)^+) with gamma > 0. At an exact
-  second graze (H2 = 0), as H1 decreases to 0 through positive values,
-  it is of order H1^(1/4). The same fourth-root
-  order holds when H2 is of order sqrt(H1^+) with a positive combined
-  coefficient. For fixed H2 > 0 the term instead tends to sqrt(H2^+) as
-  H1 -> 0. The halving statement is conditional on c, C, eps > 0
-  with x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper
-  bound, together with its step inequalities; it is not a consequence of
-  the recursion alone. Curved-wall event bounds are proved under explicit
-  conditions, with an error term depending on the second apex height,
-  without a Lean composition theorem into the abstract recursion. Action
-  chunking is open: no theorem replaces eps by a chunk constant.
-  Simulation only. Not peer reviewed.
+  A study of how far a behavior-cloned policy drifts from its expert when the
+  task has rigid impacts. The per-step action error is at most a small number
+  called eps. The proved rates concern an abstract deviation recursion with
+  four named assumptions: contraction away from contact events, an event
+  bound containing a square-root term, a minimum spacing between events, and
+  an initial deviation at most proportional to eps. Under those assumptions
+  the worst-case deviation is at most proportional to the square root of eps
+  when eps is at most 1 and the event spacing satisfies the stated condition;
+  that square-root rate is tight in the constant-acceleration grazing model.
+  Reading the bound for a physical sampled-data loop also needs impacts to
+  stay away from sampling instants, or a separate straddle term. In the
+  abstract recursion, when the square-root coefficient is positive and the
+  contraction factor is strictly between 0 and 1, adversarial exact-graze
+  margins at a fixed spacing keep the worst case from vanishing as eps goes
+  to zero; when that coefficient is zero there is no such term. The mean
+  deviation is at most proportional to eps, as an upper bound and not as an
+  exact rate, under the same recursion assumptions plus margin
+  anti-concentration and a fixed-spacing contraction threshold stated in the
+  manuscript. One proposition is only a one-step algebraic sign statement for
+  the learner's next margin, and no multi-event consequence in either
+  direction is claimed from that sign alone. Several contacts are covered
+  only under contraction, spacing and initial-deviation assumptions with a
+  summed event bound assumed in place of the single-event bound: the
+  worst-case statement has no corner term, and the average-case statement
+  also needs anti-concentration for each margin, bounded corner-gap
+  densities and its spacing threshold. Corners give a worst case bounded
+  below in an explicit wedge. A sampling straddle gives such a term only
+  when the effective propagated term actually attained is bounded below,
+  with no projection or cancellation removing it; the feedback gain,
+  restitution factor, impact speed and hold-period propagation give an upper
+  bound on that term, not a lower bound. For orthogonal same-step walls,
+  Lean proves only that the velocity terms add, with separate apex
+  deviations. No composition into the summed state bound is proved. The
+  summed bound is also not proved for general non-positive coupling: the
+  claim that non-positive coupling suffices appeared in version 1.0.0, was
+  withdrawn with it, and remains unproved, with no counterexample claimed
+  here. With positive coupling between two walls, the second wall's term can
+  scale like the fourth root of the first apex height at an exact second
+  graze. The halving statement is conditional on positive constants and on
+  its step inequalities; it is not a consequence of the recursion alone.
+  Curved-wall event bounds are proved under explicit conditions that differ
+  by case. Only the both-impact forms carry an error term depending on the
+  second apex height and a speed bound; the one-impact forms carry neither,
+  and one of them assumes no apex, curvature bound or no-impact condition
+  for the second run. No Lean theorem composes a curved-wall bound into the
+  abstract recursion, and no sampling-straddle condition is a Lean
+  hypothesis. Action chunking is open: no theorem replaces the per-step
+  error by a chunk constant. Simulation only. Not peer reviewed.

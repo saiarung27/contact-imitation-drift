@@ -8,21 +8,26 @@ import ContactDrift.SqrtBound
 the incoming distance `δ` and the square-root gap `|√H₁ - √H₂|` of the two apex heights. Assumption
 (B) of the abstract recursion asks instead for `G(m, D)`, with `m` the margin and `D` proportional to
 the incoming deviation. This file rewrites the square-root gap in that `G` shape. It does not by
-itself establish assumption (B) for a closed loop: the coefficients of the resulting bounds still
-carry the window, speed, curvature and `√H₂` dependence of the event bounds, and no theorem here
-composes them with the abstract recursion. Supplying (B) for a given system from these bounds
-remains a separate modelling step.
+itself establish assumption (B) for a closed loop. The both-impact bound still carries the
+window, speed, curvature and `e √H₂ / a_L` dependence. The one-impact bound carries no `e` term
+and no speed bound `M`, and `event_bound_one` assumes no apex, curvature bound or no-impact
+condition for the second run; `event_bound_one_B` adds a second apex with `H₂ ≤ 0` and curvature
+bounds along the second run, still with no `e` term and no `M`. No sampling-straddle condition is
+a hypothesis of any of these statements. No theorem here composes either bound with the abstract
+recursion, so supplying (B) for a given system remains a separate modelling step.
 
 * `Gap.le_apex_all`: with gap curvature `≥ a_L ≥ 0` the gap along a run is concave, so a point where
   its rate vanishes is its maximum over the whole interval.
 * `Setting.apex_height_compare`: if the gap `g` is `L_g`-Lipschitz on `U`, the apex heights of two
-  runs that start `δ` apart differ by at most `L_g δ'`, `δ' = δ e^{K (b - a)}`.
+  runs that start `δ` apart differ by at most `L_g δ'`, `δ' = δ e^{L_F (b - a)}`, where `L_F` is
+  the Lipschitz constant of the free dynamics. In Lean that constant is the field `Setting.K`; it
+  is not the event-bound constant `K` of assumption (B).
 * `Setting.apex_sqrt_compare`: hence, with the second run's apex height as the margin `m`,
   `|√(H₁⁺) - √(H₂⁺)| ≤ 2 G(m, L_g δ')` (`lemma2`). The positive parts matter in the
   hand reading, because an apex height can be negative for a run that misses; in Lean
   `√H` for negative `H` is `0`, which is `√(H⁺)`.
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
-  square-root gap replaced by `2 G(m, L_g δ')`, which gives the $G(m, L_g δ')$ term used in the manuscript. That is a $G$-shaped event bound, not yet assumption (B): composing it into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. The coefficients still carry the `e √H₂ / a_L` error dependence, so a uniform constant needs `H₂` bounded.
+  square-root gap replaced by `2 G(m, L_g δ')`, which gives the `G(m, L_g δ')` term used in the manuscript. Those are `G`-shaped event bounds, not yet assumption (B): composing either into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. Only the both-impact form `event_bound_B` carries the `e √H₂ / a_L` error dependence and the speed bound `M`, so a uniform constant for that form needs `H₂` bounded. The one-impact form `event_bound_one_B` has no `e` term and no `M`.
 
 The Lipschitz bound on `g` is a hypothesis of these theorems, not a field of `Setting`; the round
 obstacle satisfies that Lipschitz bound on its region (`Obstacle.setting_g_lip`), but applying the

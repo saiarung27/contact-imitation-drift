@@ -8,4 +8,12 @@ Setup (`mj1d.py`): one body under PD control taps toward a wall placed so that i
 - **Onset (`mj_onset.py`, `mj_onset.log`):** just above h* at k = 1e8, D/(h - h*)^1.5 ranges over 1.32e6 to 2.04e6 across the sampled offsets h = h*(1+0.001) to h*(1+0.1) (1.32, 1.55, 1.93, 2.04, 1.94, all x1e6), continuous; that is the same order as Drake's c k = 0.022 x 1e8 = 2.2e6 (`sim6/`), not a single shared constant.
 - **Large margins (`mj_graze.py`, `mj_graze.log`):** above a/k at stiff contact k = 1e8, D has an intermediate square-root range with local slope 0.50 to 0.55. At the largest margins tried the slope rises to 0.71, with and without damping (`mj_graze.log`: k1e8_b0 and k1e8_b2000 both end at 0.71). The value 0.74 occurs only at k = 1e6 (k1e6_b0 and k1e6_b200), where no intermediate square-root range is claimed, and neither range is claimed at k = 1e4. With MuJoCo's default contact settings there is no force below about 1 mm in this tap.
 
-Meaning for Theorem 1: a compliant engine caps the effect rather than removing it. The velocity jump at a graze is of order sqrt(a h). Propagated over a time tau, it gives a position deviation of order tau sqrt(a h). At the crossover h ~ a/k the deviation is of order tau a/sqrt(k). With eps of order h, the gain D/eps at that scale is of order tau sqrt(k), and a cancels. Below the crossover the gain falls off.
+Meaning for Theorem 1, in these MuJoCo taps: soft contact caps the measured deviation at the
+crossover rather than removing the intermediate square-root range. Local scaling reading only,
+with constants omitted: the rigid velocity jump is proportional to sqrt(a h). If that velocity
+difference persisted for a short local time tau_loc to where the deviation is read, with no
+restoring feedback in between, it would give D proportional to tau_loc sqrt(a h). Here tau_loc is
+that local propagation time, not the event spacing tau used elsewhere. At the crossover h ~ a/k
+that reading gives D proportional to tau_loc a/sqrt(k), and with eps comparable to h a gain D/eps
+proportional to tau_loc sqrt(k). This is a crossover scaling estimate in these runs, not a bound
+for a general loop or reading time. Below the crossover the measured gain falls off.

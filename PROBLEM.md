@@ -46,4 +46,4 @@ General Coulomb friction in 2D or more, Painleve paradoxes, tangential lift-off 
 ## Selection note (from search, 2026-12-18)
 
 - Scoop risk: high. The posing groups say they expect the extension.
-- Smallest result worth keeping: a clean lower-bound example showing the O(eps) worst case fails at grazing, plus the linear average under anti-concentration and its spacing threshold.
+- Smallest result worth keeping: a clean lower-bound example showing the O(eps) worst case fails at grazing, plus the mean upper bound of order eps under anti-concentration and its spacing threshold.

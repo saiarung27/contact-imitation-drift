@@ -27,6 +27,6 @@ for n_ev in range(1, 6):
     print(f"  after {n_ev} back-to-back grazes: deviation {dd:.3e}  ~ eps^{exponent:.3f} (predicted 2^-{n_ev} = {2**-n_ev:.3f})")
 
 # Quoted halving exponents are asserted so reproduce.sh fails if they change.
-for exponent, quoted in zip(exponents[1:], (0.25, 0.125, 0.0625, 0.031)):
+for exponent, quoted in zip(exponents[1:], (0.25, 0.125, 0.0625, 0.03125)):
     assert abs(exponent - quoted) < 0.0005, (exponent, quoted)
 print("recursion quoted exponents asserted")

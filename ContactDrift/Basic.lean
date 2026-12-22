@@ -7,9 +7,10 @@ import Mathlib
 `m ≠ 0`, and `√D` at `m = 0`. Here `m` is the
 expert's grazing margin at a contact event and `D` the incoming deviation.
 
-At `m = 0` the second argument is `D / √0`, which the hand proof reads as `+∞`, so `G 0 D = √D`.
-Lean's division gives `D / 0 = 0`, so the definition splits on `m = 0` to keep the hand proof's
-meaning.
+At `m = 0` the current hand proof simply defines `G(0, D) = √D`; the formula
+`min (√D, D / √|m|)` is undefined there and is not read with division by zero
+giving `0` or `+∞`. Lean's division gives `D / 0 = 0`, so the definition splits
+on `m = 0` to keep that convention.
 
 `Real.sqrt` is `0` on negative numbers, so `Real.sqrt h = Real.sqrt (max h 0)`: the Lean square root
 of a margin is the hand proof's `sqrt(h+)`.

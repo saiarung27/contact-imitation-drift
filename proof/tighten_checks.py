@@ -2,7 +2,7 @@
 (1) The kappa bound E[G|D] <= kappa D holds for every D, including D >= M (so 'M >= sup D' is not needed).
 (2) Worst case with a FIXED event separation tau: adversarial margins drive the deviation to an
     eps-independent level, so Theorem 1's log(1/eps) separation is needed, not an artifact.
-(3) The expectation (Theorem 2) at the same fixed tau stays linear in eps.
+(3) The mean deviation (Theorem 2) at the same fixed tau is at most of order eps as an upper bound under (AC) and the spacing threshold, not exactly linear in eps.
 """
 import numpy as np, sympy as sp
 

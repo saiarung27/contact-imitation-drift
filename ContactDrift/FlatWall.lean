@@ -15,9 +15,11 @@ wall at `tᵢ = t* - √(2aH)/a` with normal speed `√(2aH)`.
 
 Proved here:
 
-* the hybrid run is the solution: first contact at `tᵢ`, Newton's law there, correct derivatives,
-  and it stays on the admissible side afterwards;
-* exact outgoing state, valid for every `H` (for `H ≤ 0` there is no impact):
+* the free segment up to first contact at `tᵢ` and the explicitly defined post-impact segment
+  from the Newton reset are checked separately: Newton's law at the junction, correct derivatives,
+  and admissibility after impact. No single piecewise hybrid trajectory joining them is defined
+  or identified;
+* exact outgoing post-impact state formula, valid for every `H` (for `H ≤ 0` there is no impact):
   `v_out = v + s g - (1 + E) √(2aH⁺) ν`,
   `q_out = q + s v + (s²/2) g - (1 + E) (√(2aH⁺) (s - t*) + 2 H⁺) ν`;
 * velocity and position bounds for two different states, with their own apex times
@@ -111,7 +113,7 @@ lemma speed_eq (ha : 0 < a) (q v : W) :
   unfold speed
   rw [sqrt_max_zero, Real.sqrt_mul (by positivity)]
 
-/-! ### The hybrid run is the solution -/
+/-! ### Free segment and post-impact segment, checked separately -/
 
 /-- The free flight reaches the wall at `tᵢ`. -/
 theorem inner_qF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) {q v : W}
@@ -342,7 +344,8 @@ end Model
 
 /-! ### Two walls grazed in the same step
 
-`proof/PROOF_GENERAL.md` says two constraints grazed in the same step "add their terms". The
+An earlier draft of `proof/PROOF_GENERAL.md` said two constraints grazed in the same step "add
+their terms" without the orthogonality scope below; the current draft states that scope. The
 impact on wall 1 kicks the velocity by `c₁ ν₁` with `c₁ = (1 + E₁) √(2a₁H₁⁺)`, and that kick
 changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 `H₂' = H₂ + γ √(H₁⁺) + β H₁⁺`, with

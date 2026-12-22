@@ -17,13 +17,24 @@ region `U`:
 
 All of this is recorded in `Setting`. Proved here:
 
-* `drift`: two free trajectories separate at most like `δ e^{K (b - a)}` over an interval
+* `drift`: two free trajectories separate at most like `δ e^{L_F (b - a)}` over an interval, where
+  `L_F` is the Lipschitz constant of the free dynamics, stored in Lean as the field `Setting.K`
+  and not the event-bound constant `K` of assumption (B),
   `[a, b]`, with the elapsed duration `b - a` in the exponent, not the absolute time (Gronwall, mathlib's
   `dist_le_of_trajectories_ODE_of_mem`);
 * `gapOf`: along a free trajectory with curvature `-g₂ ∈ [a_L, a_U]`, the gap is a `Gap`;
 * `no_second_contact`: after the impact the run stays on the admissible side;
-* `event_bound`: if both runs graze and impact, their states after the impact differ by at most an
-  explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights), with `√H₂` coefficients. This is a curved-wall event bound under the stated conditions, not a Lean composition theorem into assumption (B) or the abstract recursion.
+* `event_bound`: if both runs graze and impact, with apex and impact-window bounds and curvature
+  bounds along both runs, post-impact free trajectories from the Newton resets, and a speed bound
+  `M` for the second free run and both post-impact runs, their states after the impact differ by
+  at most an explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights),
+  carrying the `e √H₂ / a_L` dependence. This is a curved-wall event bound under those conditions,
+  not a Lean composition theorem into assumption (B) or the abstract recursion;
+* `event_bound_one`: if only the first run is assumed to graze and impact, with its apex,
+  curvature window and post-impact free trajectory, the bound has no `e` term and no speed bound
+  `M`, and no apex, curvature bound or no-impact condition for the second run is assumed. There
+  `H₂ ≤ 0` is only a nonpositive parameter. No sampling-straddle condition is a hypothesis of
+  either statement.
 
 What stays an assumption here is the setting itself: smoothness and Lipschitz bounds on `U`, the
 curvature bounds along the runs (non-degenerate grazing), and that the runs stay in `U`. The case

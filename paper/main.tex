@@ -14,7 +14,7 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Behavior cloning under impacts: square-root worst case, linear average, and when contacts chain},pdfauthor={Sai Arun Gunuganti},pdfkeywords={imitation learning, behavior cloning, compounding error, contact dynamics, grazing impact, Lean 4}}
+\hypersetup{pdftitle={Behavior cloning under impacts: when contact drift scales like a square root, when its mean is at most linear, and when contacts chain},pdfauthor={Sai Arun Gunuganti},pdfkeywords={imitation learning, behavior cloning, compounding error, contact dynamics, grazing impact, Lean 4}}
 \usepackage{xcolor}
 \usepackage{graphicx}
 
@@ -41,11 +41,11 @@
 \newcommand{\status}[1]{\textsf{[#1]}}
 
 \title{Behavior cloning under impacts:\\
-square-root worst case, linear average, and when contacts chain}
+when contact drift scales like a square root, when its mean is at most linear, and when contacts chain}
 \author{Sai Arun Gunuganti\thanks{Code, Lean proofs
-and every saved output: \url{https://github.com/saiarung27/contact-imitation-drift} (code MIT).
+and the saved outputs quoted here: \url{https://github.com/saiarung27/contact-imitation-drift} (code MIT). Historical numbers with no saved output are labelled as such in the text.
 This text is licensed under CC BY 4.0.}}
-\date{Version 1.0.1, December 20, 2026}
+\date{Version 1.0.1, December 21, 2026}
 
 \begin{document}
 \maketitle
@@ -64,10 +64,10 @@ of order $\eps$. A grazing impact can turn an incoming deviation $D$ into
 one of size proportional to $\sqrt D$ in the classical graze calculation,
 which supplies the square-root term in the specific event models proved
 below; it does not by itself discharge (B) for a given robot or
-sampled-data loop. Under (A), (B), (S) and (I) the worst-case deviation is
+sampled-data loop. Under (A), (B), (S) and (I), with $\eps\le1$, the worst-case deviation is
 $O(\sqrt\eps)$ as an upper bound, and that rate is tight in the
 constant-acceleration graze,
-if impacts are spaced about $\log(1/\eps)/(2\log(1/\rho))$ steps apart (for $0<\rho<1$);
+if impacts satisfy the spacing condition of Theorem~\ref{thm:worst}, about $\log(1/\eps)/(2\log(1/\rho))$ steps apart when $0<\rho<1$ and $0<\eps\le1$;
 reading it for a physical loop also needs impacts away from the sampling
 instants of a loop that reads velocity. At any fixed spacing in the abstract
 recursion with $K>0$ and $0<\rho<1$, adversarial exact-graze margins keep
@@ -80,7 +80,7 @@ that conclusion. The recursion alone does not imply that close grazes halve
 an exponent: Lean proves only the conditional iteration bounds
 $x_{k+1}\ge c\sqrt{x_k}$ and $x_{k+1}\le C\sqrt{x_k}$ (with $c,C,\eps>0$,
 $x_0\ge\eps$ for the lower bound and $0\le x_0\le\eps$ for the upper), while
-margins bounded away from zero give a linear term and $K=0$ gives none. A
+for a margin with $|m|\ge c>0$ the term $G(m,D)$ equals $D/\sqrt{|m|}$ only when $D\le|m|$ and equals $\sqrt D$ when $D>|m|$ (in both cases $G(m,D)\le D/\sqrt c$), and $K=0$ gives no square-root term. A
 one-step algebraic sign statement describes how a learner's own impact term
 enters its next margin. It does not compare the learner's kick with the
 expert's, and no multi-event consequence, in either direction, is claimed
@@ -105,8 +105,7 @@ claimed here. With positive coupling the wall-2 term is
 $\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with $\gamma>0$. At an exact
 second graze ($H_2=0$), as $H_1$ decreases to 0 through positive values,
 it is of order $H_1^{1/4}$ and is not
-$O(\sqrt{H_1^+})$. The same fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1^+}$ with a positive combined coefficient. For fixed $H_2>0$ the
+$O(\sqrt{H_1^+})$. As $H_1\to0^+$, if $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$ with $c+\gamma>0$ and $\beta$ fixed, the term is likewise of order $H_1^{1/4}$. For fixed $H_2>0$ the
 term instead tends to $\sqrt{H_2^+}$ as $H_1\to0$. That
 one-wall calculation alone is not a construction showing that the summed
 event bound fails, and no such construction is claimed here.
@@ -157,9 +156,12 @@ role of smoothness open. As far as the clearance search described below found, n
 \centering
 \includegraphics[width=0.92\linewidth]{fig_graze.pdf}
 \caption{Left: free flight near a wall; an exact graze ($h=0$) just touches,
-$h>0$ impacts. Right: the velocity jump is of order $\sqrt h$, not $h$
-(Lemma~\ref{lem:jump}), so a deviation $D$ before contact can leave as
-$\sqrt D$ after it.}
+$h>0$ impacts. Right: in the constant-acceleration model the velocity jump
+is $(1+E)\sqrt{2ah}$ for apex height $h\ge0$ (Lemma~\ref{lem:jump}). Two runs
+whose apex heights differ by at most $D$ can therefore leave with velocities
+differing by a constant times $\sqrt D$ near an exact graze; away from a graze
+the difference can be much smaller, and the position difference also carries
+the term in Lemma~\ref{lem:jump}.}
 \label{fig:graze}
 \end{figure}
 
@@ -181,8 +183,11 @@ other assumptions are discharged for that system, which the event-map results
 do in specific models and not in general:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Worst case} (Theorem~\ref{thm:worst}). Under (A), (B), (S) and
-(I), the deviation is $O(\sqrt{\eps})$ when contact events are spaced at
-least about $\log(1/\eps)/(2\log(1/\rho))$ steps apart. For a sampled-data
+(I), with $\eps\le1$, the deviation is $O(\sqrt{\eps})$ as an upper bound when
+the spacing condition $\rho^{\tau-1}J_1\le A_0\eps$ holds. For $0<\rho<1$ and
+$0<\eps\le1$ that condition is implied by a spacing of about
+$\log(1/\eps)/(2\log(1/\rho))$ steps, with the constants in
+Section~\ref{sec:worst}; the logarithmic form is not used at $\rho=0$. For a sampled-data
 loop, discharging (B) also needs impacts to stay away from the sampling
 instants of a loop that reads velocity. A single graze in the
 constant-acceleration model shows that no bound $o(\sqrt\eps)$, in particular
@@ -206,11 +211,13 @@ threshold are part of the result.
 to satisfy the worst-case spacing condition do not compound beyond the uniform
 post-event bound $J_1$ of Theorem~\ref{thm:worst}. That is a uniform bound,
 not domination by the largest actual jump. Proposition~\ref{prop:halving}
-is only a conditional iteration statement: if a sequence satisfies
-$x_{k+1}\ge c\sqrt{x_k}$ throughout, or $x_{k+1}\le C\sqrt{x_k}$ throughout,
-then the corresponding exponent bound follows. The abstract recursion alone
-does not imply either step inequality for close grazes; margins bounded away
-from zero give a linear term instead, and $K=0$ gives no square-root term. Proposition~\ref{prop:3b} is a one-step algebraic
+is only a conditional iteration statement, for $c,C,\eps>0$: the lower bound
+needs $x_0\ge\eps$ and $x_{k+1}\ge c\sqrt{x_k}$ for every $k\ge0$, and the
+upper bound needs $0\le x_0\le\eps$ and $x_{k+1}\le C\sqrt{x_k}$ for every
+$k\ge0$. The abstract recursion alone does not imply either step inequality
+for close grazes. For $|m|\ge c_0>0$, $G(m,D)$ is $D/\sqrt{|m|}$ when
+$D\le|m|$ and $\sqrt D$ when $D>|m|$, with $G(m,D)\le D/\sqrt{c_0}$ in both
+cases; $K=0$ gives no square-root term. Proposition~\ref{prop:3b} is a one-step algebraic
 statement about the learner's own next margin. A non-positive coupling removes
 the learner's square-root term from that margin in that comparison, but the
 statement does not compare the learner's kick with the expert's, and the
@@ -222,8 +229,10 @@ contacts only under (A), (S) and (I) with the summed event bound assumed in
 place of (B), at the spacing conditions of Theorems~\ref{thm:worst} and
 \ref{thm:avg}; the worst-case statement has no corner term, while the
 average also needs (AC) for each margin, a bounded density for each corner
-gap, and $\rho^{\tau-1}L\le1/2$ with the finitely many hypothesised corner
-terms in $L$. For two orthogonal walls in one step, Lean proves the
+gap (and, for a sampling straddle read in corner form, a bounded density for
+the impact phase), and $\rho^{\tau-1}L\le1/2$ with the finitely many
+hypothesised corner or straddle terms in $L$. The worst-case statement has
+no corner or straddle term. For two orthogonal walls in one step, Lean proves the
 velocity terms add, each with its own apex deviation; composing them into
 the summed state bound is not proved. The summed bound is also not proved
 for general non-positive coupling: the claim that non-positive coupling
@@ -232,9 +241,7 @@ unproved, with no counterexample claimed here. With positive coupling
 the wall-2 term is $\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with
 $\gamma>0$. At an exact second graze ($H_2=0$), as $H_1$ decreases to 0
 through positive values, it is of order
-$H_1^{1/4}$ and is not $O(\sqrt{H_1^+})$. The same fourth-root order holds
-when $H_2$ is of order $\sqrt{H_1^+}$ with a positive combined
-coefficient. For fixed $H_2>0$ the term instead tends to $\sqrt{H_2^+}$ as
+$H_1^{1/4}$ and is not $O(\sqrt{H_1^+})$. As $H_1\to0^+$, if $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$ with $c+\gamma>0$ and $\beta$ fixed, the term is likewise of order $H_1^{1/4}$. For fixed $H_2>0$ the term instead tends to $\sqrt{H_2^+}$ as
 $H_1\to0$. No construction showing that the summed event bound itself
 fails is claimed from that term alone. A corner is order one
 in the explicit wedge of Proposition~\ref{prop:corner}; a straddle is
@@ -250,8 +257,13 @@ conditions, with no Lean composition into the recursion. Chunking is open
 statement marked \status{Lean} below is proved in Lean~4 under the
 hypotheses in its formal statement, including the positivity and window
 conditions stated in the text; Section~\ref{sec:lean} lists what is not
-checked (the open chunking replacement and the reduction of a sampling
-straddle to the corner term). The formalization and later review found
+checked. That list includes the open chunking replacement, any multi-event
+consequence of the one-step sign statement, whether close grazes satisfy the
+conditional halving step inequalities, the sampling-straddle reduction and
+any lower bound on its effective term, discharging the summed bound and its
+corner windows and jump sizes for a given system, a mass-metric swap formula,
+composing curved-wall bounds with the recursion, physical realization of the
+fixed-spacing adversarial margins, friction, and (AC) on real data. The formalization and later review found
 three wrong constants and one unproved claim: the claim that non-positive
 same-step coupling suffices for the summed bound appeared in version
 1.0.0, which was posted on December 19, 2026 and withdrawn the same day;
@@ -261,10 +273,12 @@ claimed here (Section~\ref{sec:corrections}).
 models, MuJoCo, Drake and robosuite, including effects outside the theory.
 \end{enumerate}
 
-\paragraph{Status of each result.} We mark every statement as \status{Lean}
-(checked in Lean under the hypotheses in the named formal statement),
-\status{classical} (prior work, credited), \status{hand} (a hand argument,
-not machine-checked, not reviewed) or \status{numerical} (simulation only).
+\paragraph{Status of each result.} The main results below carry a status
+mark: \status{Lean} (checked in Lean under the hypotheses in the named
+formal statement), \status{classical} (prior work, credited), \status{hand}
+(a hand argument, not machine-checked, not reviewed) or \status{numerical}
+(simulation only). Unmarked background and summary sentences are not separate
+claims; the marked statement and its hypotheses govern.
 Summaries in the abstract, introduction and repository record are not
 substitutes for those hypotheses. Nothing here is peer reviewed.
 
@@ -301,22 +315,28 @@ $\delta_{t+1}\le\rhob\,D_t+K\,G(m_t,D_t)$.
 Write $A_0=b/(1-\rho)+1$. Off events, (A) alone keeps the deviation at
 the level $(A_0-1)\eps$, so the incoming deviation $D_t=\delta_t+\eps$
 at an event is at most $A_0\eps$ before the first event. Write also
-$J_1=2\rhob A_0\eps+K\sqrt{2A_0\eps}$. In Lean the event set is a fixed predicate on steps and the
-margins are arbitrary reals; (B) remains a hypothesis. The flat-wall results prove ingredients for it in that model. For two orthogonal same-step walls Lean proves only that the velocity terms add, with a separate apex deviation for each wall, not the summed state bound. The curved-wall bounds are not composed with the recursion in Lean.
+$J_1=2\rhob A_0\eps+K\sqrt{2A_0\eps}$. In Lean the event set is a fixed predicate on steps. In the worst-case statements the margins are arbitrary reals; in the average-case statements their conditional law is constrained by (AC). In both cases (B), or the summed bound that replaces it, remains a hypothesis. The flat-wall results prove ingredients for it in that model. For two orthogonal same-step walls Lean proves only that the velocity terms add, with a separate apex deviation for each wall, not the summed state bound. The curved-wall bounds are not composed with the recursion in Lean.
 
 \section{The event map}\label{sec:event}
 
 \begin{lemma}[Square-root jump; classical \cite{nordmark1991,dibernardo2008}]\label{lem:jump}
 \status{Lean, constant-acceleration model.} Let the free flight be $x(t)=h-at^2/2$, $v(t)=-at$ with
-$a>0$, wall at $x=0$, admissible side $x\le0$, and let the hybrid run impact with Newton's law
-$v\mapsto -Ev$, with restitution $E\in[0,1]$. If $h\ge 0$ then for every time $s$ after the impact
+$a>0$, wall at $x=0$, admissible side $x\le0$, and restitution $E\in[0,1]$.
+Lean defines the post-impact segment explicitly from the Newton reset at the
+impact time. It does not define a single piecewise function that is the free
+flight before impact and that segment after impact, and no theorem identifies
+such a piecewise hybrid trajectory. If $h\ge 0$ then the post-impact segment
+satisfies, for every time $s$ at or after the impact,
 \[
 v_{\rm hit}(s)-v_{\rm free}(s)=-(1+E)\sqrt{2ah},\qquad
 x_{\rm hit}(s)-x_{\rm free}(s)=-(1+E)\bigl(\sqrt{2ah}\,s+2h\bigr).
 \]
-The hybrid run is checked to start at the wall, obey Newton's law, have the stated derivatives and stay
-admissible (\lean{Grazing.jump_v}, \lean{Grazing.jump_x}, \lean{Grazing.vHit_tImpact},
-\lean{Grazing.xHit_nonpos}). Consequently, for every $C$ there is $h>0$ with
+What is checked is the pieces: the free flight reaches the wall at the impact
+time and is admissible before it, the post-impact segment starts at the wall
+with the Newton-reset velocity, has the stated derivatives, and stays
+admissible at and after the impact (\lean{Grazing.xFree_tImpact},
+\lean{Grazing.xFree_neg_of_lt}, \lean{Grazing.jump_v}, \lean{Grazing.jump_x},
+\lean{Grazing.vHit_tImpact}, \lean{Grazing.xHit_nonpos}). Consequently, for every $C$ there is $h>0$ with
 $Ch<(1+E)\sqrt{2ah}$: an exact graze is not Lipschitz (\lean{Grazing.grazing_not_lipschitz}).
 \end{lemma}
 
@@ -325,16 +345,26 @@ $Ch<(1+E)\sqrt{2ah}$: an exact graze is not Lipschitz (\lean{Grazing.grazing_not
 $|\sqrt{h_1^+}-\sqrt{h_2^+}|\le 2G(m,D)$.
 \end{lemma}
 
-Combining the two lemmas, two runs whose apex heights are within $D$ of the margin leave the event with
-velocities within $2(1+E)\sqrt{2a}\,G(m,D)$ (\lean{Grazing.event_bound}). This is the square-root term
-of (B) with $K=2(1+E)\sqrt{2a}$.
+Combining the two lemmas, two runs whose apex heights are within $D$ of the margin have
+post-impact velocities within $2(1+E)\sqrt{2a}\,G(m,D)$ (\lean{Grazing.event_bound}).
+That is a velocity bound. It supplies the square-root term of (B) with
+$K=2(1+E)\sqrt{2a}$ only for a deviation measure and a reading time for which
+the remaining position and propagation terms have also been bounded; the
+position formula in Lemma~\ref{lem:jump} carries $2h$ as well as
+$\sqrt{2ah}\,s$, so no such $K$ for the full state at arbitrary apex heights
+is derived from the velocity bound alone.
 
 \paragraph{Flat walls in any dimension.} \status{Lean.} For a flat wall with unit normal $\nu$ and
 constant acceleration with $\langle\nu,g\rangle=-a<0$ in any real inner-product space, the apex height is
-$H(q,v)=\langle\nu,q\rangle+\langle\nu,v\rangle^2/(2a)$; the hybrid run is checked (first contact,
-Newton's law, derivatives, stays admissible), the outgoing state is exact, and the event bound holds for
-two different initial states in both velocity and position (\lean{FlatWall.event_bound_v},
-\lean{FlatWall.event_bound_q}, \lean{FlatWall.apexHeight_lipschitz}). The many-degree-of-freedom
+$H(q,v)=\langle\nu,q\rangle+\langle\nu,v\rangle^2/(2a)$. Lean checks the free
+segment up to first contact and the explicitly defined post-impact segment
+from the Newton reset (derivatives and admissibility after impact); it does
+not define or identify a single piecewise hybrid trajectory joining them.
+The outgoing post-impact state formula is exact, and velocity and position
+bounds hold for two different initial states (\lean{FlatWall.event_bound_v},
+\lean{FlatWall.event_bound_q}, \lean{FlatWall.apexHeight_lipschitz}). Those
+bounds are ingredients with separate apex deviations and, for position,
+further terms; they are not (B) itself. The many-degree-of-freedom
 grazing map in general is classical \cite{fredriksson1997}.
 
 \paragraph{Curved walls, state-dependent forces, mass matrices.}
@@ -350,39 +380,53 @@ and bounded on $U$, moves only the velocity in the sense that
 $g(z-cV(z))=g(z)$ for $z\in U$ and every $c$, and is normalized so that
 $g_1(z-cV(z))=g_1(z)-c$ there; hence
 $g_1(Rz)=-Eg_1(z)$ for $z\in U$
-(\texttt{Curved.Setting.g\textsubscript{1}\_reset}). Write $z_1,z_2$ for
-the two free runs on the window $[a,b]$, and $\delta\ge0$ for a bound on
-their initial distance, $\|z_1(a)-z_2(a)\|\le\delta$. The free runs must
-stay in $U$ on $[a,b]$ and obey $z'=F(z)$ there. They reach apexes
-$s_i\in[a,b]$ with $g_1(z_i(s_i))=0$, and their apex heights are
-$H_i=g(z_i(s_i))$. In the both-impact case they impact at times $s_i-u_i$
-with $u_i\in[0,W]$, $a\le s_i-W$ and gap zero there. Each post-impact run
-$w_i$ is then a free trajectory on $[s_i-u_i,b]$, obeying $w_i'=F(w_i)$ and
-staying in $U$, starting at the Newton reset of its own run at impact,
-$w_i(s_i-u_i)=R(z_i(s_i-u_i))$. Staying in $U$ alone is not the hypothesis.
-The comparison time $t$ must satisfy $t\ge s_i-u_i$ for each run that
-impacts, and $t\le b$. Along the free runs the gap curvature satisfies
-$-g_2\in[a_L,a_U]$ with $a_L>0$; the comparison also uses a speed bound
-$M\ge0$ for the second free run and for the post-impact runs. Under those
-conditions, when both runs impact, their later states differ by the
-explicit Lean bound \lean{Curved.Setting.event_bound}. That bound is not
-simply a constant times $\delta+|\sqrt{H_1^+}-\sqrt{H_2^+}|$ with a constant
-independent of the second run: the impact-time comparison carries the error
-term $e\sqrt{H_2^+}/a_L$, and the speed comparison carries the same term
-and $e\sqrt{2H_2^+/a_L}$. Here $e$ is the curvature mismatch term in the
-Lean bound, $e=L_2\delta'+L_2M(L_1\delta'/a_L)$ with
+(\texttt{Curved.Setting.g\textsubscript{1}\_reset}). Write $z_1,z_2$ for the two free runs on the window $[a,b]$, and $\delta\ge0$
+for a bound on their initial distance, $\|z_1(a)-z_2(a)\|\le\delta$. The
+hypotheses differ by theorem, so they are stated separately.
+
+Both runs impact (\lean{Curved.Setting.event_bound}). Each free run stays in
+$U$ on $[a,b]$ and obeys $z'=F(z)$ there. Each reaches an apex
+$s_i\in[a,b]$ with $g_1(z_i(s_i))=0$ and apex height $H_i=g(z_i(s_i))$, and
+impacts at $s_i-u_i$ with $u_i\in[0,W]$, $a\le s_i-W$ and gap zero there.
+Along each free run the gap curvature satisfies $-g_2\in[a_L,a_U]$ with
+$a_L>0$. Each post-impact run $w_i$ is a free trajectory on $[s_i-u_i,b]$,
+obeying $w_i'=F(w_i)$ and staying in $U$, starting at the Newton reset
+$w_i(s_i-u_i)=R(z_i(s_i-u_i))$. A speed bound $M\ge0$ is assumed for the
+second free run on $[a,b]$ and for both post-impact runs on their intervals;
+no such bound for the first free run is a hypothesis. The comparison time
+$t$ satisfies $t\ge s_i-u_i$ for both runs and $t\le b$. Under those
+conditions the later states differ by the explicit Lean bound
+\lean{Curved.Setting.event_bound}. That bound is not simply a constant times
+$\delta+|\sqrt{H_1^+}-\sqrt{H_2^+}|$ with a constant independent of the
+second run: the impact-time comparison carries an error term proportional to
+$e\sqrt{H_2^+}$ (with coefficient $\sqrt{2a_U}/a_L^2$ in the Lean bound),
+and the speed comparison carries a term of the same form, with an extra
+$a_U$ factor, together with $e\sqrt{2H_2^+/a_L}$. Here $e=L_2\delta'+L_2M(L_1\delta'/a_L)$ with
 $\delta'=\delta e^{L_F(b-a)}$ and $L_1,L_2$ the Lipschitz constants of
 $g_1,g_2$ on $U$. Any constant $C$ in a clean reading
 $C(\delta+|\sqrt{H_1^+}-\sqrt{H_2^+}|)$ therefore depends on $H_2$, unless
-$H_2$ is bounded above as an extra hypothesis. When only the first run
-impacts, the Lean bound is \lean{Curved.Setting.event_bound_one}. In that
-statement $H_2\le0$ is only a parameter in the displayed bound. It does
-not by itself assume an apex or a no-impact condition for the second run.
-The $G$ form of that case, \lean{Curved.Setting.event_bound_one_B}, does
-read $H_2=g(z_2(s_2))\le0$ at a second apex. The proof uses Gronwall's
-inequality and curvature bounds, so it does not need smooth dependence of ODE
-solutions on initial conditions. For a given robot, every condition above has
-to be checked; the theorem does not check them.
+$H_2$ is bounded above as an extra hypothesis.
+
+Only the first run impacts (\lean{Curved.Setting.event_bound_one}). The two
+free runs stay in $U$ and obey the free dynamics on $[a,b]$. Only the first
+run is assumed to reach an apex $s_1$, to satisfy the curvature bounds
+$-g_2\in[a_L,a_U]$ with $a_L>0$ along it, and to impact at $s_1-u_1$ in the
+window above. Its post-impact run $w_1$ is a free trajectory on
+$[s_1-u_1,b]$ from the Newton reset, staying in $U$. No apex, curvature
+bound, speed bound $M$, or no-impact condition for the second run is assumed
+in this statement, and there is no $e\sqrt{H_2^+}/a_L$ error term in its
+bound. The symbol $H_2\le0$ there is only a nonpositive parameter in the
+displayed bound, so $\sqrt{H_2}=0$ in Lean's convention. The $G$ form of
+that case, \lean{Curved.Setting.event_bound_one_B}, does add a second apex
+$s_2$ with $H_2=g(z_2(s_2))\le0$ and curvature bounds along the second run;
+it still has no $e$ term and no speed bound $M$. The $G$ form of the
+both-impact case, \lean{Curved.Setting.event_bound_B}, does carry the $e$
+terms through the both-impact bound.
+
+The proofs use Gronwall's inequality and curvature bounds, so they do not
+need smooth dependence of ODE solutions on initial conditions. For a given
+robot, the conditions of the theorem being used have to be checked; the
+theorems do not check them.
 
 The apex-height form can be rewritten with $G(m,D)$ only after an extra
 comparison step. If $g$ is $L_g$-Lipschitz on $U$ and the curvature condition
@@ -392,12 +436,14 @@ $\delta'=\delta e^{L_F(b-a)}$, and Lemma~\ref{lem:2} gives
 $|\sqrt{H_1^+}-\sqrt{H_2^+}|\le 2G(m,L_g\delta')$ for $m=H_2$
 (\lean{Curved.Setting.apex_height_compare},
 \lean{Curved.Setting.event_bound_B},
-\lean{Curved.Setting.event_bound_one_B}). This is a $G$-shaped event bound,
-not yet assumption (B) for a closed loop: the coefficients still carry the
-window, speed, curvature and $\sqrt{H_2^+}$ dependence above, and no Lean
-theorem composes the curved event bound with Theorems~\ref{thm:worst} or
-\ref{thm:avg}. The round-obstacle instance satisfies the structural setting and the extra
-Lipschitz-gap condition on $R/2\le\|q\|\le Q$, $\|v\|\le V_m$
+\lean{Curved.Setting.event_bound_one_B}). These are $G$-shaped event bounds,
+not yet assumption (B) for a closed loop. The both-impact form still carries
+the window, speed, curvature and $e\sqrt{H_2^+}/a_L$ dependence above. The
+one-impact form has no $e$ term and no speed bound $M$, but its coefficients
+still carry the window and curvature dependence and the apex hypotheses of
+that statement. No Lean theorem composes either form with
+Theorems~\ref{thm:worst} or \ref{thm:avg}. The round-obstacle instance satisfies the structural setting and the extra
+Lipschitz-gap condition on $R/2\le\|q\|\le Q_m$, $\|v\|\le V_m$, a region that is empty unless $R/2\le Q_m$
 (\lean{Curved.Obstacle.setting}, \lean{Curved.Obstacle.setting_g_lip}). It
 does not by itself satisfy all the hypotheses of the event bounds: applying
 them there still needs runs staying in that region $U$, apexes and impacts in
@@ -456,8 +502,11 @@ zero as $D\to0$, then (B), with fixed constants, fails for all sufficiently smal
 straddle. If the feedback projects the jump away, if the impact speed is zero, or if the
 propagation over the hold period cancels the term, this argument gives no failure of (B). The
 physical reading of Theorem~\ref{thm:worst} needs impacts to stay at a time distance of more than
-$L_sD$ from every sampling instant of a loop that reads velocity, where $L_s$ converts a state
-difference into an impact-time difference (about one over the normal impact speed). Section~\ref{sec:general}
+$L_{\rm phase}D$ from every sampling instant of a loop that reads velocity, where
+$L_{\rm phase}$ converts a state difference $D$ into an impact-time difference
+(about one over the normal impact speed). This $L_{\rm phase}$ is the straddle
+window coefficient below; it is not the corner-gap gradient bound $L_s$ used
+in the correction list. Section~\ref{sec:general}
 treats such sampling straddles as corners, and Section~\ref{sec:experiments} shows them in simulation.
 The mechanism itself is known in tracking control of systems with impacts: trajectories compared at equal
 times show a ``peaking'' error of about the size of the velocity jump at times between their
@@ -497,8 +546,9 @@ hypothesis in both cases.
 
 This proposition is conditional. It does not say that close grazes in the
 abstract recursion satisfy either step inequality: (B) is an upper bound with
-$G(m,D)$, and for margins bounded away from zero that term is linear in $D$,
-while $K=0$ removes it altogether. If, in a particular model, the deviation
+$G(m,D)$. For $|m|\ge c>0$, $G(m,D)$ equals $D/\sqrt{|m|}$ only when
+$D\le|m|$; when $D>|m|$ it equals $\sqrt D$, although $G(m,D)\le D/\sqrt c$
+in both cases. With $K=0$ the square-root term is removed altogether. If, in a particular model, the deviation
 sequence does satisfy $x_{k+1}\ge c\sqrt{x_k}$ at every step, then the lower
 bound gives the halving exponents $1/2,1/4,1/8,\dots$; if it satisfies
 $x_{k+1}\le C\sqrt{x_k}$ at every step, the upper bound gives the matching
@@ -506,7 +556,7 @@ upper exponents. The adversarial trajectory of Proposition~\ref{prop:1b}
 satisfies a lower step inequality of this form along its event subsequence,
 but its deviation is not asserted to equal the bound. A direct numerical
 iteration of that conditional recursion gives the exponents 0.25, 0.125,
-0.0625 and 0.031 (\file{proof/recursion_check.py}).
+0.0625 and 0.03125 (\file{proof/recursion_check.py}).
 
 \begin{proposition}[One-step sign statement]\label{prop:3b}
 \status{Lean, one-step statement, \lean{prop3b_nonpos}, \lean{prop3b_pos}.} Write the learner's next
@@ -518,9 +568,7 @@ $\gamma\le0$,
 \]
 so the learner's square-root term from event $j$ does not enter the learner's next square root in this algebraic comparison. If $\gamma>0$, the learner's next square root is
 $\sqrt{(m+l+r+\gamma\sqrt{h_j^+})^+}$. At an exact graze ($m+l+r=0$) it
-equals $\sqrt\gamma\,(h_j^+)^{1/4}$. The same fourth-root order holds
-when $m+l+r$ is of order $\sqrt{h_j^+}$ with a positive combined
-coefficient. For a fixed positive value of $m+l+r$ it instead tends to
+equals $\sqrt\gamma\,(h_j^+)^{1/4}$. As $h_j\to0^+$, if $m+l+r=c\sqrt{h_j^+}+o(\sqrt{h_j^+})$ with $c+\gamma>0$, the next square root is likewise of order $(h_j^+)^{1/4}$; this asymptotic reading is a hand calculation, not part of the Lean statement. For a fixed positive value of $m+l+r$ it instead tends to
 the square root of that value as $h_j\to0$.
 \end{proposition}
 
@@ -575,7 +623,7 @@ use of anti-concentration to tame discontinuities in learning is due to Block, S
 \cite{block2023smoothed}.
 
 \begin{lemma}[Key bound]\label{lem:key}
-\status{Lean, \lean{integral_G_le}, \lean{lintegral_G_le_kappa}.} For
+\status{Lean: the integral bound is \lean{integral_G_le}; the conditional bound follows from the fixed-$D$ kernel bound \lean{lintegral_G_le_kappa} through \lean{lintegral_comp_kernel_le} and \lean{event_mean_single}.} For
 $D\ge0$ and $M>0$,
 $\int_{-M}^{M}G(m,D)\,dm\le 4D\sqrt{M}$, and under (AC), if in addition
 $D_t\ge0$ almost surely, then
@@ -589,7 +637,7 @@ Integrating $\sqrt D$ over a window of width $O(D)$ and $D/\sqrt{|m|}$ over the 
 in $D$: the square-root singularity is integrable against a bounded density.
 
 \begin{theorem}[Average case]\label{thm:avg}
-\status{Lean, \lean{theorem2}.} Assume (A), (B), (S), (I) almost surely, (AC) with $p\ge0$ and $M>0$, measurability and non-negativity of the deviation process as in the formal statement, and the fixed spacing
+\status{Lean, \lean{theorem2}.} Assume (A), (B), (S), (I) almost surely, (AC) with $p\ge0$ and $M>0$, measurability and non-negativity of the deviation process and measurability of the margin process, as in the formal statement, and the fixed spacing
 $\rho^{\tau-1}(\rhob+K\kappa)\le 1/2$, which does not depend on $\eps$. Then for every $t$,
 \[
 \E\,\delta_t\;\le\;\max\bigl(2(\rhob+K\kappa),\,1\bigr)\,A_0\,\eps .
@@ -609,9 +657,10 @@ $L_c$-Lipschitz in the state and $\delta_t$ bounds the state distance, but Lipsc
 alone, without that link to $\delta_t$, is not the statement.
 \end{corollary}
 
-The linear-in-$\eps$, linear-in-$T$ imitation-gap rate of the smooth case
-survives impacts on average at a fixed spacing that satisfies the threshold
-above. At a fixed spacing that does not satisfy it, Theorem~\ref{thm:avg}
+The imitation-gap upper bound is at most linear in $\eps$ and at most linear
+in $T$, as in the smooth case, on average at a fixed spacing that satisfies
+the threshold above and the other hypotheses of Theorem~\ref{thm:avg} and
+Corollary~\ref{cor:gap}. No matching lower bound is claimed. At a fixed spacing that does not satisfy it, Theorem~\ref{thm:avg}
 gives no conclusion. Separately, when $K>0$ and $0<\rho<1$,
 Proposition~\ref{prop:1b} shows that the abstract worst case at a fixed
 spacing need not vanish with $\eps$; with $K=0$ there is no square-root term
@@ -634,9 +683,7 @@ coupling suffices appeared in version 1.0.0, posted on December 19, 2026
 and withdrawn the same day, and it remains unproved; no counterexample to
 it is claimed. With positive coupling, the two-wall calculation below
 shows that the wall-2 term is not $O(\sqrt{H_1^+})$ at an exact second
-graze as $H_1$ decreases to 0 through positive values, and the same
-fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1^+}$ with a positive combined coefficient. That calculation
+graze as $H_1$ decreases to 0 through positive values, and as $H_1\to0^+$ with $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$, $c+\gamma>0$ and $\beta$ fixed, the same fourth-root order holds. That calculation
 does not by itself construct a failure of the summed event bound, and
 no such construction is claimed here.
 
@@ -707,15 +754,16 @@ period have acted on the velocity jump, with no projection or cancellation
 removing it. A lower bound on the separate factors is not the condition,
 and an upper bound $J_s$ by itself gives no lower bound. Neither the wedge
 nor the upper bound $J_c\le2\|v\|$ supplies such a lower bound in
-general. The average stays linear only
+general. The mean deviation is $O(\eps)$ as an upper bound only
 under (A), (S) and (I), the summed event bound, (AC) for each margin, the
 corner-gap densities and the spacing threshold $\rho^{\tau-1}L\le1/2$ in
-\lean{theorem2_multi} above.
+\lean{theorem2_multi} above. That is not a claim that the mean is exactly
+linear in $\eps$.
 
 \paragraph{Sampling straddles.} \status{hand reduction; numerical evidence.} Let $s$ be the time from the
 expert's impact to the nearest sampling instant of a loop that reads velocity: the policy's zero-order
 hold, or a low-level loop that holds its output between samples. A straddle can occur only if
-$|s|\le L_sD$, and it adds to the event bound a term $J_s\mathbf 1\{|s|\le L_sD\}$. Here
+$|s|\le L_{\rm phase}D$, and it adds to the event bound a term $J_s\mathbf 1\{|s|\le L_{\rm phase}D\}$. Here
 $J_s$ is an upper bound on the straddle term, built from the size of the feedback map applied
 to a velocity jump of about $(1+E)$ times the impact speed, propagated over one hold period
 (Section~\ref{sec:worst}). It is not a claim that a term of that size is attained. If the
@@ -724,18 +772,20 @@ smaller, or zero, with the same upper bound $J_s$. This is the corner term of \l
 needs all of that theorem's conditions: (A), (S) and (I), the summed event
 bound with this term included, (AC) for each margin, a density for $s$ given
 $D$ of at most $p_s\ge0$ on $[-S,S]$ with $S>0$, and the spacing threshold
-$\rho^{\tau-1}L\le1/2$ with $(2p_s+1/S)L_sJ_s$ included in $L$. Under those
-conditions the mean deviation stays $O(\eps)$. A sufficient condition
+$\rho^{\tau-1}L\le1/2$ with $(2p_s+1/S)L_{\rm phase}J_s$ included in $L$. Under those
+conditions the mean deviation is $O(\eps)$ as an upper bound, not exactly linear in $\eps$. A sufficient condition
 for that density is the same fresh-offset form as for (AC): the phase
 $s$ is a base phase plus a fresh offset, the offset independent of
 the base phase, the incoming deviation and the past, with a bounded
 density. Merely unobserved
 geometry spreading the impact phase over the sampling grid is heuristic
-motivation only, for the same reason as in (AC). Without such a density
-the worst case is at most of order $J_s$ from this term. That upper bound
-is not a matching lower bound. A worst case of order $J_s$, and in
+motivation only, for the same reason as in (AC). Without such a density,
+the contribution of this term at a single event is at most $J_s$. That
+per-event bound is not a matching lower bound, and it does not by itself
+bound the accumulated worst case over many events: without spacing or
+contraction control, repeated straddle terms can accumulate. A worst case of order $J_s$, and in
 particular an order-one worst case, needs more: geometries that put the
-expert's impact within $L_s\eps$ of a sampling instant for arbitrarily
+expert's impact within $L_{\rm phase}\eps$ of a sampling instant for arbitrarily
 small $\eps$, and an effective propagated term that is bounded below on
 those geometries, with no projection or cancellation removing it. No
 single factor in the product behind $J_s$ need be bounded below
@@ -786,10 +836,7 @@ $\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$. At an exact second graze
 ($H_2=0$), as $H_1$ decreases to 0 through positive values, for every $C$
 there is $h>0$ with
 $C\sqrt h<\sqrt{(\gamma\sqrt h+\beta h)^+}$, so the term is of order
-$H_1^{1/4}$ and no bound $C\sqrt{H_1^+}$ holds. The same fourth-root
-order holds when $H_2$ is of order $\sqrt{H_1^+}$ with a positive combined
-coefficient, because the expression inside the square root is then of
-order $\sqrt{H_1^+}$. For fixed $H_2>0$ the same expression instead tends
+$H_1^{1/4}$ and no bound $C\sqrt{H_1^+}$ holds. As $H_1\to0^+$, if $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$ with $c+\gamma>0$ and $\beta$ fixed, the same fourth-root order holds, because the expression inside the square root is then of order $\sqrt{H_1^+}$. For fixed $H_2>0$ the same expression instead tends
 to $\sqrt{H_2^+}$ as $H_1\to0$. The exact graze is therefore one case of
 the fourth-root regime, not the only one. That wall-2
 calculation alone does not construct two runs, an incoming deviation
@@ -806,22 +853,29 @@ proved, and the non-positive-coupling claim is withdrawn and unproved.
 
 \paragraph{Curved walls.} \status{Lean event bounds, under stated conditions.}
 Section~\ref{sec:event} proves curved-wall event bounds and their
-$G(m,L_g\delta')$ form under the conditions stated there---$g$ and $g_1$
-differentiable on $U$, $g_1$ and $g_2$ Lipschitz there, curvature, speed
-and apex/impact-window bounds, free runs obeying the free dynamics and staying in $U$ on $[a,b]$, and
-post-impact runs that are free trajectories from the Newton reset at
-their impact times to $b$, staying in $U$, away from sampling straddles. It
-does not prove a composition theorem into (B) with constants independent of
-those conditions, so curved-wall use of Theorems~\ref{thm:worst} and
-\ref{thm:avg} still requires that modelling step to be supplied and checked
-for the system at hand.
+$G(m,L_g\delta')$ forms under the per-theorem conditions stated there. The
+both-impact forms carry the $e\sqrt{H_2^+}/a_L$ dependence and a speed bound
+$M$ for the second free run and the post-impact runs. The one-impact forms
+carry no $e$ term and no such speed bound, and
+\lean{Curved.Setting.event_bound_one} assumes no apex, curvature bound or
+no-impact condition for the second run. No sampling-straddle condition is a
+hypothesis of any of these Lean statements. Keeping impacts away from
+sampling instants, or adding a straddle term, is part of the separate
+modelling step that would read a curved bound as (B) in a sampled-data loop.
+Lean does not prove that composition, so curved-wall use of
+Theorems~\ref{thm:worst} and \ref{thm:avg} still requires it to be supplied
+and checked for the system at hand.
 
 \section{Action chunks}\label{sec:chunks}
 
 \status{open; numerical observation only.} Carrying
 Theorems~\ref{thm:worst} and~\ref{thm:avg} over to open-loop chunks of
-length $k$ by replacing $\eps$ with $C_k\eps$,
-$C_k=\sum_{i<k}\lambda_{\rm ol}^i$, is not proved here; the argument has
+length $k$ by replacing $\eps$ with $C_k\eps$ is not proved here. In that
+proposed replacement $\lambda_{\rm ol}\ge0$ would be a per-step open-loop
+growth factor for the deviation inside a chunk, a modelling quantity that is
+not defined or bounded by the theorems above, and
+$C_k=\sum_{i<k}\lambda_{\rm ol}^i$ would collect its powers over the chunk.
+The argument has
 three gaps. Decay: (A) is contraction under feedback, and inside a chunk
 there is none, so a chunk start need not satisfy (I)---after an event the
 deviation can be of order $\sqrt\eps$---and nothing shows chunk starts
@@ -833,8 +887,10 @@ fixing a chunk of actions in advance changes the conditional law in (AC), so
 $\rho^{\tau-1}(\rhob+K\kappa)\le1/2$ at the new constant, need rechecking.
 Until then the theorems are not claimed for chunked policies, with or without
 $C_k$. Claimed here are only the simulation below and one observation:
-restarting a chunk after an impact cannot change that impact's jump, fixed by
-$D_t$ before it; it only shortens open-loop propagation afterwards. In
+restarting a chunk after an impact cannot change that impact, which has
+already happened. The jump itself depends on the two runs' margins and apex
+heights and on the impact geometry, not on the incoming deviation $D_t$
+alone. Restarting only shortens open-loop propagation afterwards. In
 the 1D model (\file{sim2/e3.json}, grazing window, $\eps=10^{-5}$), at
 $E=0$ the mean of $\sup_t|x_{\rm l}-x_{\rm e}|/\eps$ is 2.01 for $k=1$,
 4.30 for fixed chunks of $k=10$ and 3.32 when the $k=10$ chunk restarts
@@ -862,9 +918,19 @@ adversarial exact grazes and uniform margins; the 1D friction map uses
 uniform action error in $[-\eps,\eps]$; and the robosuite and slot runs
 apply a single one-step perturbation of size $\eps$ in a fixed seeded
 direction (the learned robosuite policy itself is named where it is used).
-Deviation is
-$\sup_t|x_{\rm learner}-x_{\rm expert}|$ (position) unless stated;
-at a time between the two impacts, when one run has bounced and the other
+The word deviation does not mean one quantity across this section. In the
+1D exact-event runs $D_x=\sup_t|x_{\rm learner}-x_{\rm expert}|$ is a position
+deviation, and the robust velocity statistic is defined where it is used. In
+the 2D peg runs it is the largest position deviation in the saved table; in
+the rigid-peg runs it is $\sqrt{|\Delta p|^2+(B\Delta\theta)^2}$ with $B$ the
+peg half-length. In the compliant-engine runs $D(h)$ is the largest position
+change caused by the wall in that tap. In robosuite $D$ is the largest change
+over 40 steps among end-effector position, nut position and scaled nut yaw,
+so it mixes position components with a scaled yaw component and is not a
+pure length. In the slot runs the deviation is the change in insertion depth
+and related saved summaries. Each subsection states its own quantity; no
+number below should be read with another subsection's definition.
+At a time between the two impacts, when one run has bounced and the other
 has not, the equal-time velocity difference is about $(1+E)$ times the
 impact speed. That size is approximate, and after both runs have impacted
 the term is gone. It is order one only when that speed is bounded below,
@@ -893,15 +959,23 @@ Regenerated from a clean copy on Dec.~18--19, 2026 and matched as stated
 the text and are not listed here)\\
 \midrule
 \file{proof/tighten_checks.log}; printed numbers of \file{symbolic_checks.py},
-\file{recursion_check.py}, \file{sim2/lemma1_check.py}; \file{sim/*.json}
-except \file{sim/grazing_exact.json}, an older three-case run that is not
+\file{recursion_check.py}, \file{sim2/lemma1_check.py}; the listed
+\file{sim/} JSON outputs regenerated then (\file{grazing.json},
+\file{grazing_exact_e0.0.json}, \file{grazing_exact_e0.5.json},
+\file{grazing_tap_e0.0.json}, \file{grazing_tap_e0.5.json},
+\file{run1.json} with three seeds, and \file{bc_tap.json}), not
+\file{sim/grazing_exact.json}, an older three-case run that is not
 reproduced;
 \file{sim2/}\{\file{e1},\file{e2},\file{e3},\file{margin_map},\file{friction_map}\}\file{.json};
 \file{sim2/close_*}, \file{two_walls}, \file{coupling_crosscheck} logs and json (1D close contacts);
-\file{sim2/diag_band.log}; all \file{sim3/} outputs
-(\file{sim3/peg2d_close.log} matched except the printed run times);
+\file{sim2/diag_band.log}; the listed \file{sim3/} outputs
+(\file{peg2d_selftest.log}, \file{peg2d_coupling.json} and \file{.log},
+\file{peg2d_close.json}, and \file{peg2d_close.log} except the printed run
+times);
 \file{sim4/expA_close_{both,one}.json}
-(logs differ only in printed run times); all \file{sim5/} (MuJoCo 4.2.0) and \file{sim6/} (Drake 1.60) outputs;
+(logs differ only in printed run times); the listed \file{sim5/} (MuJoCo
+4.2.0) threshold, onset and graze outputs and the five listed \file{sim6/}
+(Drake 1.60) graze sweeps, as itemized in \file{CLAIMS.md};
 \file{sim8/drift8_mu1.0_th8.0_T80} (MuJoCo 3.3.2; arrays identical, two fitted slopes equal to a relative
 $2\times10^{-16}$)
 &
@@ -912,7 +986,8 @@ checks of \file{sim8/} (MuJoCo 3.3.2)\\
 \bottomrule
 \end{tabular}
 \caption{Historical reproducibility status (December 18--19, 2026) of the
-saved outputs quoted in this section. Current reproduce-script tolerances and
+listed saved outputs quoted in this section. This table does not list every
+file in those folders. Current reproduce-script tolerances and
 the latest full-run evidence are recorded in \protect\file{README.md} and
 \protect\file{LOG.md}.}\label{tab:repro}
 \end{table}
@@ -940,7 +1015,7 @@ near one half.}
 A unit mass under PD control taps towards a rigid wall; impacts are resolved exactly (closed-form
 parabola per substep, quadratic for the crossing time, Newton restitution $E$). A first version of this
 simulator missed impacts shallower than about $10^{-5}$ because it checked only substep end points; it
-was fixed, kept as \file{sim2/exact_sim_v1_buggy.py}, and every number below is from the fixed version.
+was fixed and kept as \file{sim2/exact_sim_v1_buggy.py}. The 1D numbers in this subsection are from the fixed version; superseded v1 numbers kept in the repository record are labelled there and are not used here.
 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item \textbf{Square-root law.} The velocity jump one step after impact,
@@ -957,9 +1032,16 @@ historical evidence, not a claim about the current reproduce script.
 $\max D_x/\eps$ over the margins near grazing ($|m|\le 3.2\times10^{-4}$) is 1.27, 3.47 and 10.18
 for $E=0$ and 2.18, 5.46 and 15.52 for $E=0.5$ at $\eps=10^{-3},10^{-4},10^{-5}$: a factor of 2.5 to
 2.9 per decade, close to $\sqrt{10}\approx3.16$, i.e.\ $D\sim\sqrt\eps$ (\file{sim2/margin_map.json}).
-The same map has a second band, at $m=5.6\times10^{-4}$ and $10^{-3}$, where the peak is larger and
-grows faster: at $m=10^{-3}$ it is 1.56, 13.91 and 137.04 for $E=0$ and 2.23, 20.75 and 205.40 for
-$E=0.5$, about a factor of 10 per decade in $D_x/\eps$, so the absolute worst of 200 runs there is roughly constant over these three $\eps$ values, shrinking only slightly, from $1.56\times10^{-3}$ to $1.37\times10^{-3}$ at $E=0$. It is not exactly constant, and no claim is made outside the measured $\eps$ values.
+The same map has a second band at $m=5.623\times10^{-4}$ and $10^{-3}$. The
+roughly constant absolute worst is only at $m=10^{-3}$: there
+$\max D_x/\eps$ is 1.56, 13.91 and 137.04 for $E=0$ and 2.23, 20.75 and
+205.40 for $E=0.5$ at $\eps=10^{-3},10^{-4},10^{-5}$, about a factor of 10
+per decade in $D_x/\eps$, so the absolute worst of 200 runs shrinks only
+slightly, from $1.56\times10^{-3}$ to $1.37\times10^{-3}$ at $E=0$. At
+$m=5.623\times10^{-4}$ it is not roughly constant: at $E=0$ the absolute
+worst of 200 runs is $1.322\times10^{-3}$, $1.027\times10^{-4}$ and
+$7.835\times10^{-5}$ at the same three $\eps$ values, a drop by a factor of
+about 17. No claim is made outside the measured $\eps$ values.
 \item \textbf{Sampling straddles.} The band is the sampled-data effect of Section~\ref{sec:worst}, not a
 chained graze (\file{sim2/diag_band.py}, \file{sim2/diag_band.log}; that diagnosis is at $E=0$). At $m=10^{-3}$ the expert's impact
 falls just after a control-sampling instant ($\Delta t=0.05$\,s). The runs whose first impacts fall
@@ -975,9 +1057,14 @@ control step but in adjacent 5\,ms physics substeps, where the simulator holds t
 run is at the wall with zero velocity at the substep boundary, the other still moving at 0.037. Shifting
 the task by 1\,ms relative to the sampling grid removes both bands: the largest $D_x/\eps$ outside the
 grazing window drops to 1.54 ($\eps=10^{-4}$) and 1.14 ($\eps=10^{-5}$). The band moves with the
-sampling phase, not with the margin. Its size is set by the gains, the factor $(1+E)$ and the
-impact speed, not by $\eps$ (at the diagnosed $E=0$ that factor is 1), which is why the worst of
-200 runs does not shrink there. The substep effect comes from how the simulator holds the PD
+sampling phase, not with the margin. At $m=10^{-3}$ the size of the worst
+straddling runs over the measured $\eps$ values is set mainly by the gains,
+the factor $(1+E)$ and the impact speed, not by $\eps$ (at the diagnosed
+$E=0$ that factor is 1), which is why the absolute worst of 200 runs there
+shrinks only slightly. That reading does not extend to
+$m=5.623\times10^{-4}$, where the absolute worst drops by about a factor of
+17 over the same $\eps$ values, as stated above. The substep effect at
+$\eps=10^{-5}$ comes from how the simulator holds the PD
 acceleration. The control-step effect needs a zero-order hold loop whose held input depends on
 the velocity reading through a nonzero velocity-feedback path that is not projected away; a zero
 velocity gain, or a projection that removes that path, gives no such term.
@@ -1012,7 +1099,7 @@ one-step statement about the learner's own margin and predicts nothing
 about chaining here, in either direction. Two opposite walls with taps
 1.0\,s apart and $E=0$: the worst-case exponents per tap are 0.50, 0.28,
 0.13, 0.06, 0.01 against the halving prediction 0.5, 0.25, 0.125, 0.0625,
-0.031; at 0.5\,s they are 0.50, 0.26, 0.14, 0.09, 0.05, and with $E=0.5$
+0.03125; at 0.5\,s they are 0.50, 0.26, 0.14, 0.09, 0.05, and with $E=0.5$
 at 1.0\,s 0.51, 0.27, 0.11, 0.01, 0.00. At 4.0\,s every tap stays at 0.503
 to 0.517 (\file{sim2/two_walls.log}). A single wall under a lightly damped
 controller is unresolved.
@@ -1021,7 +1108,11 @@ controller is unresolved.
 \paragraph{The abstract recursion.} With $\rho=0.8$, $\rhob=1.5$, $b=K=1$, fixed spacing $\tau=12$ and
 60 adversarial exact grazes, the supremum of the deviation is 0.1133 at $\eps=10^{-6}$ and 0.1132 at
 $\eps=10^{-8},10^{-10},10^{-12}$: it does not shrink with $\eps$ (Proposition~\ref{prop:1b}). At a
-spacing twice $\log(1/\eps)/(2\log(1/\rho))$ the ratio $\sup/\sqrt\eps$ is 2.54 at $\eps=10^{-4}$ and 2.45
+spacing $\tau=\lfloor\log(1/\eps)/\log(1/\rho)\rfloor+2$ used in
+\file{proof/tighten_checks.py} (twice the logarithmic scale
+$\log(1/\eps)/(2\log(1/\rho))$, rounded down, plus two steps; not twice the
+full spacing threshold of Theorem~\ref{thm:worst}, which also carries
+constants) the ratio $\sup/\sqrt\eps$ is 2.54 at $\eps=10^{-4}$ and 2.45
 at $10^{-8}$ and $10^{-12}$ (Theorem~\ref{thm:worst}). At the fixed spacing $\tau=12$ with margins uniform
 on $[-0.5,0.5]$, $\max_t\E\delta_t/\eps$ is 37.69, 38.63, 38.82 and 39.41 at
 $\eps=10^{-4},10^{-6},10^{-8},10^{-10}$ (Theorem~\ref{thm:avg}). In the tighten check, over random $(M,D)$ pairs with margins uniform on
@@ -1097,16 +1188,15 @@ appears at intermediate margins, and the local slope rises to 0.71 at the
 largest margins tried, with and without damping. Here too 0.74 occurs only
 at $k=10^6$, where the intermediate range is not claimed (\file{sim5/}).
 
-Compliant contact therefore caps the square-root effect rather than removing
-it. As a local scaling reading only, the rigid velocity jump at a graze is
+In these compliant-contact taps, soft contact caps the measured deviation at the crossover rather than removing the intermediate square-root range. As a local scaling reading only, the rigid velocity jump at a graze is
 proportional to $\sqrt{a h}$, with constants omitted. If that velocity
-difference persisted for a short local time $\tau$ to the point where the
+difference persisted for a short local time $\tau_{\rm loc}$ to the point where the
 deviation is read, with no restoring feedback acting in between, it would
-give a position deviation proportional to $\tau\sqrt{a h}$. Here $\tau$ is
+give a position deviation proportional to $\tau_{\rm loc}\sqrt{a h}$. Here $\tau_{\rm loc}$ is
 that local propagation time, not the event spacing $\tau$ used elsewhere.
 At the crossover $h\sim a/k$ that reading gives a deviation proportional to
-$\tau a/\sqrt{k}$, and with $\eps$ comparable to $h$ a gain $D/\eps$
-proportional to $\tau\sqrt{k}$. This is a scaling estimate at the crossover,
+$\tau_{\rm loc} a/\sqrt{k}$, and with $\eps$ comparable to $h$ a gain $D/\eps$
+proportional to $\tau_{\rm loc}\sqrt{k}$. This is a scaling estimate at the crossover,
 not a bound for a general loop or a general reading time. Below the
 crossover the $h^{1.5}$ law makes the gain fall off in these runs.
 
@@ -1147,7 +1237,9 @@ not claimed as new.
 
 With tight solver settings there were 20 held-out seeds. Eleven reached the
 peg, giving 88 windows with $\eps$ from $10^{-6}$ to $10^{-2}$. The slope of
-$D$ against $\eps$ is 1.01 for the median, which is linear. It is 0.52 for
+$D$ against $\eps$ is 1.01 for the median over the measured $\eps$ range in
+those 88 windows. That fitted median slope is close to 1; it is not a claim
+that every window, or the mean, is linear. It is 0.52 for
 the mean and 0.46 for the maximum. Separately, 18\% of windows have
 $D/\eps>1$ at $\eps=10^{-6}$. That share rises to 40\% at $3\times10^{-5}$
 and falls to 0\% at $10^{-2}$. As a different statistic, the saved tight
@@ -1155,9 +1247,10 @@ summary is consistent with jumps whose size depends only weakly on $\eps$;
 a historical diagnostic run, with no saved output in this repository and no
 rerun, described them as about 10 to 100 micrometres, reported one examined
 jump as a $10^{-5}$\,m slip of the nut in the grasp within one control step
-that MuJoCo's multi-CCD flag did not remove, and reported a window linear
-with gain 0.0185 at small $\eps$ before jumping. None of those diagnostic
-numbers is verified here. Some jumps occur in windows where the nut--peg
+that MuJoCo's multi-CCD flag did not remove, and reported a window with
+fitted gain 0.0185 at small $\eps$ before jumping. Each of those diagnostic
+numbers is historical, has no saved output, was not rerun, and is not
+verified here. Some jumps occur in windows where the nut--peg
 contact does not change. These statistics should not be read as one claim
 about the same windows. The pattern fits closely spaced, chained contacts,
 where the spacing assumption of Theorems~\ref{thm:worst} and~\ref{thm:avg}
@@ -1210,13 +1303,13 @@ converged (\file{sim8/RESULTS.md}).
 
 The formalization uses Lean 4.19.0 \cite{moura2021lean4} with mathlib \cite{mathlib2020} \texttt{v4.19.0}
 (commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources for
-\texttt{sorry}, \texttt{admit}, \texttt{axiom} and \texttt{native\_decide}, compiles from a
-clean build with warnings as errors, and checks 104 printed axiom reports (all within
+\texttt{sorry}, \texttt{admit}, \texttt{axiom} and \texttt{native\_decide}, compiles each
+module in a temporary directory with warnings as errors (not a Lake clean build), and checks 104 printed axiom reports (all within
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) before replaying 432
 declarations in the kernel. The counts 104 and 432 are hard assertions
 in the audit, so a run that reaches a different count fails.
 \file{audit/verified.txt} is a saved run log from before the later
-review rounds, not the latest run. CI reruns the audit. Table~\ref{tab:lean} maps each result to its Lean statement; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names: Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.
+review rounds, not the latest run. CI reruns the audit. Table~\ref{tab:lean} maps selected main results to their Lean statements; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names: Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.
 
 \begin{table}[h]
 \centering\small
@@ -1236,12 +1329,18 @@ Curved walls & \lean{Curved.ApexRun.impact_speed_compare}, \lean{Curved.Gap.impa
 Curved walls, $G$ term & \lean{Curved.Setting.apex_height_compare}, \lean{Curved.Setting.event_bound_B}, \lean{Curved.Setting.event_bound_one_B}, \lean{Curved.Obstacle.setting_g_lip} (\file{CurvedB.lean})\\
 \bottomrule
 \end{tabular}
-\caption{Results and their Lean statements.}\label{tab:lean}
+\caption{Selected main results and their Lean statements. This table is not
+a list of every declaration; supporting lemmas and some checked pieces named
+in the text are omitted.}\label{tab:lean}
 \end{table}
 
 \paragraph{What the formal statements assume, and what is not checked.} Theorems~\ref{thm:worst}
 and~\ref{thm:avg} and Propositions~\ref{prop:1b}--\ref{prop:3b} are stated for the abstract recursion
-(A), (B), (S), (I), with a fixed set of event steps and arbitrary margins; (B) is a hypothesis of those theorems. Event-map results prove ingredients in specific models, but they do not discharge (B) for general several-contact coupling, sampling straddles, or curved walls composed with the recursion. Lemma~\ref{lem:jump} is proved for
+(A), (B), (S), (I), with a fixed set of event steps. Margins are arbitrary
+reals in the worst-case statements. In Theorem~\ref{thm:avg} they are not
+arbitrary: their conditional law given the incoming deviation must satisfy
+(AC) through the Markov kernel in the formal statement. (B) is a hypothesis
+of those theorems. Event-map results prove ingredients in specific models, but they do not discharge (B) for general several-contact coupling, sampling straddles, or curved walls composed with the recursion. Lemma~\ref{lem:jump} is proved for
 constant acceleration near the apex; the general smooth case is the cited discontinuity mapping
 \cite{dibernardo2008}, except where the curved-wall results apply, under their stated conditions. The
 several-contact and corner theorems take the summed event bound as a hypothesis; its ingredients are
@@ -1266,15 +1365,14 @@ tombstone and it should not be cited. We list the errors because copies
 may exist. In particular, the non-positive-coupling claim below appeared
 in version 1.0.0; it was withdrawn with that version and remains unproved,
 and no counterexample to it is claimed here. This corrected manuscript,
-dated December 20, 2026, is not published. Later review rounds also
+dated December 21, 2026, is not published. Later review rounds also
 narrowed several summaries to match the formal statements: the
 fixed-spacing result needs $K>0$ and $0<\rho<1$; the halving statement is
 conditional, with $c,C,\eps>0$, $x_0\ge\eps$ for the lower bound and
 $0\le x_0\le\eps$ for the upper bound, together with its step inequalities
 at every step, rather than a consequence of the recursion alone; and the
 fourth-root wall term was stated only for an exact second graze. With
-positive coupling it also has fourth-root order when $H_2$ is of order
-$\sqrt{H_1^+}$ with a positive combined coefficient, while for fixed
+positive coupling as $H_1\to0^+$ with $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$, $c+\gamma>0$ and $\beta$ fixed, it also has fourth-root order, while for fixed
 $H_2>0$ it tends to $\sqrt{H_2^+}$.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Theorem~\ref{thm:worst}: the draft bound $J_1$ ignored the level before the first event, which can
@@ -1299,8 +1397,7 @@ positive coupling the wall-2 term is
 $\sqrt{(H_2+\gamma\sqrt{H_1^+}+\beta H_1^+)^+}$ with $\gamma>0$. At an exact
 second graze ($H_2=0$), as $H_1$ decreases to 0 through positive values,
 it is of order $H_1^{1/4}$ and is not
-$O(\sqrt{H_1^+})$. The same fourth-root order holds when $H_2$ is of order
-$\sqrt{H_1^+}$ with a positive combined coefficient. For fixed $H_2>0$ it
+$O(\sqrt{H_1^+})$. As $H_1\to0^+$, if $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$ with $c+\gamma>0$ and $\beta$ fixed, the term is likewise of order $H_1^{1/4}$. For fixed $H_2>0$ it
 instead tends to $\sqrt{H_2^+}$ as $H_1\to0$
 (Section~\ref{sec:general}). No construction
 showing that the summed event bound itself fails under positive
@@ -1391,17 +1488,21 @@ rigid Coulomb model (non-unique) is not treated.
 \item Action chunking is open: replacing $\eps$ by a chunk constant would need the decay, spacing and anti-concentration conditions rechecked inside a chunk (Section~\ref{sec:chunks}). The sampling-straddle reduction is a hand argument. No multi-event consequence of the one-step sign statement is claimed, in either direction.
 \item In sampled-data control the square-root worst case holds only away from sampling straddles; the
 reduction of a straddle to the corner term is a hand argument, shown in simulation only in the 1D model.
-\item Not covered: Zeno chatter on a bouncy pressed contact (margins pile up at zero and (AC) fails),
+\item Not covered: Zeno chatter on a bouncy pressed contact (margins can pile up at zero, in which case (AC) can fail; no claim is made that it must fail in every such system),
 lift-off from persistent contact, a single wall under a lightly damped controller (sign of the coupling
 unresolved), rattling (no bound on the number of bounces or the growth per bounce), and the cause of
 the robosuite jumps.
-\item The curved-wall conditions ($g$ and $g_1$ differentiable on $U$,
-$g_1$ and $g_2$ Lipschitz there with $g_2$ not assumed differentiable,
-curvature bounds with $a_L>0$ along the runs, speed bounds, apex and
-impact windows, free runs obeying the free dynamics and staying in $U$
-on $[a,b]$, and post-impact runs that are free trajectories from the
-Newton reset at their impact times to $b$, staying in $U$) must be checked
-for each system, and
+\item The curved-wall conditions must be checked for each system, per
+form: the shared setting has $g$ and $g_1$ differentiable on $U$ and $g_1$
+and $g_2$ Lipschitz there, with $g_2$ not assumed differentiable. The
+both-impact forms additionally assume curvature bounds with $a_L>0$ along
+both runs, a speed bound, and apex and impact windows for both runs. The
+one-impact forms carry no error term and no speed bound, and
+\lean{Curved.Setting.event_bound_one} assumes no apex, curvature bound or
+no-impact condition for the second run. In all forms the free runs obey
+the free dynamics and stay in $U$ on $[a,b]$, and the post-impact runs are
+free trajectories from the Newton resets at their impact times to $b$,
+staying in $U$, and
 composing the curved event bound with the abstract recursion is not proved in
 Lean.
 \end{itemize}

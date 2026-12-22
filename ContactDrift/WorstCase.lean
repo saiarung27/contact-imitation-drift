@@ -21,8 +21,9 @@ Proposition 1b and `c, C, ε > 0` in the conditional iteration bounds).
 
 ## Correction to the hand statement
 
-The hand proof of Theorem 1 states `sup δ ≤ J = 2 ρ̄ A₀ ε + K √(2 A₀ ε)`, and its proof notes
-that between events `δ ≤ max (J, A₀ ε)`. The Lean statement keeps the `max`: before the first
+An earlier hand draft of Theorem 1 stated `sup δ ≤ J = 2 ρ̄ A₀ ε + K √(2 A₀ ε)`, while its proof
+noted that between events `δ ≤ max (J, A₀ ε)`. The current hand proof states the `max` form. The
+Lean statement keeps the `max`: before the first
 event the deviation can reach `(A₀ - 1) ε`, which exceeds `J` when `ρ̄` and `K` are small. The
 order `√ε` is unchanged (`theorem1_sqrt`).
 -/
@@ -34,7 +35,8 @@ open Real
 /-- `A₀ = b / (1 - ρ) + 1`: the off-contact steady deviation plus one step of error, per unit `ε`. -/
 noncomputable def A0 (ρ b : ℝ) : ℝ := b / (1 - ρ) + 1
 
-/-- `J = 2 ρ̄ A₀ ε + K √(2 A₀ ε)`, the post-event bound of Theorem 1. -/
+/-- `J1 = 2 ρ̄ A₀ ε + K √(2 A₀ ε)`, the post-event bound of Theorem 1. The full
+bound over all steps is `max (J1, A₀ ε)`, not `J1` alone. -/
 noncomputable def J1 (ρ b ρbar K ε : ℝ) : ℝ := 2 * ρbar * A0 ρ b * ε + K * √(2 * A0 ρ b * ε)
 
 lemma A0_mul (ρ b ε : ℝ) : A0 ρ b * ε = b / (1 - ρ) * ε + ε := by

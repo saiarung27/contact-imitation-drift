@@ -45,9 +45,12 @@ not proved for general non-positive coupling either: the claim that
 non-positive coupling suffices appeared in version 1.0.0, was withdrawn
 with it, and remains unproved, with no counterexample claimed here
 (manuscript, Section 6). In the theorems below the summed bound is a
-hypothesis; the corner jump bound `J_k ≤ 2 ‖v‖` (unit normals, restitution in `[0, 1]`) for a given impact
-sequence is `FlatWall.corner_jump_le`, which does not by itself supply
-the window or jump-size hypotheses. The curved-wall event bounds are
+hypothesis. The corner hypotheses are exactly the finitely many window and jump-size pairs
+`|s_k| ≤ L_k D` and `J_k` in `theorem2_multi`, together with a bounded density for each corner
+gap and the spacing threshold with those terms in `L`; they are modelling hypotheses, not
+derived from corner geometry here. The corner jump bound `J_k ≤ 2 ‖v‖` (unit normals, restitution
+in `[0, 1]`) for a given impact sequence is `FlatWall.corner_jump_le`, which does not by itself
+supply those window, jump-size or density hypotheses. The curved-wall event bounds are
 `Curved.Setting.event_bound` and `event_bound_one`, under their own
 explicit conditions and with no composition into the recursion proved
 here.

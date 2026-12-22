@@ -4,8 +4,11 @@ import ContactDrift.CurvedApex
 # Curved walls, part 2: from a trajectory's gap function to the impact
 
 Along a free (wall-removed) trajectory on `[t₀, t₁]`, the gap to the wall `y(t)` (admissible side
-`y ≤ 0`) has `y' = dy`, `dy' = -A`, with curvature `A ∈ [a_L, a_U]`, `a_L > 0` (`Gap`). This is
-the non-degenerate grazing condition assumed here; smoothness alone does not supply these bounds.
+`y ≤ 0`) has `y' = dy`, `dy' = -A`, with curvature `A ∈ [a_L, a_U]` (`Gap`). The structure itself
+does not assume `a_L > 0`: that strict bound is a hypothesis of the impact and comparison lemmas
+that need it, while apex-maximum results such as `le_apex_all` allow `a_L ≥ 0`. A window `W` and
+an apex height `H` appear only in the lemmas that state them. Smoothness alone does not supply
+these bounds.
 
 Proved here:
 

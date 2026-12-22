@@ -29,7 +29,7 @@ no project axioms).
 | Proposition 3b (one-step algebraic sign statement for the learner's own next margin; no multi-event consequence, in either direction, is claimed from the sign alone) | `prop3b_nonpos`, `prop3b_pos` |
 | Theorem 2, key bound | `lintegral_G_le_kappa` |
 | Theorem 2 | `theorem2` |
-| Corollary (imitation gap) | `imitation_gap` |
+| Corollary (imitation gap: pointwise cost bound `|cL - cE| ≤ Lc * δ`, measurability and non-negativity of `δ`, per-step mean bound for a single `Cε`; reading `Cε` as `C * ε` needs `C, ε ≥ 0`; Lipschitz cost alone is not the hypothesis) | `imitation_gap` |
 | Theorem 1G (worst case, several frictionless contacts per step, no corner term; under (A), (S), (I), the summed event bound assumed in place of (B) and the worst-case spacing condition; the summed bound is not proved for general non-positive coupling, whose version 1.0.0 claim is withdrawn and unproved with no counterexample claimed here), PROOF_GENERAL.md | `theorem1_multi` |
 | Theorem 2G with corners (Proposition 4, average case; under (A), (S), (I), the summed event bound with finitely many hypothesised corner terms, (AC) for each margin, bounded corner-gap densities and `ρ^(τ-1)L ≤ 1/2` with the corner terms in `L`), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le`, `lintegral_cornerJump_le` |
 | n-D grazing map, flat wall, constant acceleration: velocity/position bound ingredients, not (B) itself and not composed into it | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
@@ -37,9 +37,9 @@ no project axioms).
 | Corner jump bound `J_c ≤ 2 ‖v‖` for unit normals with `E_i ∈ [0, 1]`; exact swap formula for Euclidean Newton impacts (algebraic, no unit-normal hypothesis), vanishing for normals orthogonal in the Euclidean inner product (sufficient, not necessary; no mass-metric swap formula claimed) | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
 | Proposition 4, worst case `O(1)` (explicit 135° wedge; runs `2η` apart, velocities `(-1/2, 1/2)` apart at every time `t > 1 + η`, for every `η ∈ (0, 1)`) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
-| Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
-| Curved walls with a G term: apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
-| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
+| Curved walls: step-map event bounds. Both runs impact, with apex, curvature and window bounds for both runs, post-impact free trajectories, speed bound `M` for the second free run and post-impact runs, and `e √H₂ / a_L` dependence: `event_bound`. Only the first run impacts, with no `e` term, no `M`, and no apex, curvature or no-impact hypothesis for the second run: `event_bound_one`. No sampling-straddle condition is a hypothesis of either | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
+| Curved walls with a G term: apex heights within `L_g δ'` and square-root gap `≤ 2 G(m, L_g δ')` under the apex and curvature hypotheses of those lemmas, with `δ' = δ e^{L_F (b-a)}` and `L_F` stored as `Setting.K`. The both-impact G form carries the `e` dependence and speed bound `M`; the one-impact G form adds a second apex with `H₂ ≤ 0` and curvature bounds along the second run, with no `e` term and no `M` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
+| A curved structural instance: round obstacle setting and Lipschitz gap on `R/2 ≤ ‖q‖ ≤ Qm`, `‖v‖ ≤ Vm`, in any dimension. The region is empty unless `R/2 ≤ Qm`, and the structural setting alone does not supply a bouncing instance or the event-bound hypotheses | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
 -/
 
 open ContactDrift

@@ -8,10 +8,12 @@ Constant-acceleration model near the apex. The wall is at `x = 0` and the admiss
 `x(t) = h - a t² / 2`, `v(t) = -a t`, with `a > 0`.
 
 If `h > 0` the free flight crosses the wall at time `t₀ = -√(2ah)/a` with speed `√(2ah)`. Newton's
-law with restitution `E ∈ [0, 1]` resets the velocity to `-E √(2ah)`, and the run continues with
-the same acceleration. This file defines that hybrid run explicitly, checks that it is the
-solution (it starts at the wall, has the right derivatives, obeys Newton's law, and stays on the
-admissible side), and proves the jump formulas
+law with restitution `E ∈ [0, 1]` resets the velocity to `-E √(2ah)`. This file defines the free
+segment before impact and, separately, the explicitly defined post-impact segment from that Newton
+reset. It checks the free segment up to first contact and the post-impact segment (it starts at
+the wall, has the right derivatives, obeys Newton's law at the junction, and stays on the
+admissible side after impact). It does not define or identify a single piecewise hybrid
+trajectory joining the two segments. It proves the jump formulas for the post-impact segment
 
 * `v_hit(s) - v_free(s) = -(1 + E) √(2ah)`,
 * `x_hit(s) - x_free(s) = -(1 + E) (√(2ah) s + 2h)`.
@@ -87,7 +89,7 @@ lemma tImpact_nonpos (ha : 0 < a) : tImpact a h ≤ 0 := by
   unfold tImpact
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 speed_nonneg) ha.le
 
-/-! ### The hybrid run is the solution -/
+/-! ### Free segment and post-impact segment, checked separately -/
 
 /-- The free flight reaches the wall at `t₀`. -/
 theorem xFree_tImpact (ha : 0 < a) (hh : 0 ≤ h) : xFree a h (tImpact a h) = 0 := by

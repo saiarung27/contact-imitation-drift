@@ -12,7 +12,9 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
    Fixed by switching off box-box contacts and using corner spheres (radius 2e-4) on the peg and on the slot's corners.
 3. Outcome map (x0 in +-4 mm): jam below about -2 mm, insert above about -1 mm, and a transition zone about 1 mm wide with
    interleaved jam and insert bands. The bands move when the time step is halved, the contact is softened or noslip is
-   turned on, so band positions are not converged; the coarse boundary is (dtcheck.py).
+   turned on, so band positions are not converged. No converged quantitative boundary is claimed
+   here; `dtcheck.py` is the named check behind the coarse reading, and it was not rerun in the
+   historical Dec 19, 2026 rerun.
 4. Drift (drift8.py, 1000 starts, one-step action perturbation of size eps before contact, eps 1e-10 to 1e-2):
    - Outcome flips (jam vs insert): 0 of 1000 for eps <= 1e-6, then 0.4%, 3.2%, 10.2%, 35.3% at 1e-5, 1e-4, 1e-3, 1e-2.
      Each flip changes the depth by about 0.78 (the whole insertion), and the largest deviation is already
@@ -23,9 +25,9 @@ Solver: Newton, elliptic cones, tolerance 1e-14, 1000 iterations, line-search to
      Their mean contribution still scales roughly like eps^0.63 to eps^0.65, so it is worse than linear.
    - Median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data (0.134 at each eps from 1e-10 to 1e-5); the fitted median slope over the measured eps from 1e-10 to 1e-2 is 1.1.
    - Rattling: historical runs with no saved output in this repository, not rerun, reported about 2% of inserted starts leaving the mouth tilted about 3.7 degrees
-     and bouncing between the slot walls about 20 times, with gain growing about 3x per bounce to 1e8 to 1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance,
+     and bouncing between the slot walls about 20 times, with gain growing about 3x per bounce to 1e8 to 1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance per side,
      for eps above about 1e-13. Those rattling numbers are not verified here.
-   - Slopes over the measured eps from 1e-10 to 1e-2: mean 0.64, median 1.10, max 0.33. Mean D/eps in the saved data rises from 28 at 1e-2 to 8e4 at 1e-10. No claim that the mean is linear below about 1e-13 with a constant near 1e9 is verified here; that reading came from the historical rattling runs above.
+   - Slopes over the measured eps from 1e-10 to 1e-2: mean 0.64, median 1.11, max 0.33. Mean D/eps in the saved data rises from 28 at 1e-2 to 8e4 at 1e-10. No claim that the mean is linear below about 1e-13 with a constant near 1e9 is verified here; that reading came from the historical rattling runs above.
 5. Reading: jamming adds outcome flips with an O(1) jump over the measured eps range 1e-5 to 1e-2 (worst case exponent 0 over that range). Over the measured range the flip percentages grow sublinearly in eps, with a fitted exponent of 0.634 and an endpoint exponent of 0.649. Because each flip has size about 0.78, the mean contribution is worse than linear, and no linear-in-eps mean contribution is claimed from these runs. The historical rattling reports, not verified here, described repeated full impacts multiplying sensitivity exponentially in the number of bounces; that would not contradict the averaged theorem as stated, whose constant max(2L, 1) A0 eps is event-independent, but would mean its hypotheses fail for those runs or that L is enormous for this system. No real robot; one geometry, one compliance setting, one friction value that jams.
 
 Files: boundary.py, divergence.py, jumpstep.py and slivers.py (with boundary_mu1.0_th8.0_T80.json, divergence.npy,

@@ -69,7 +69,7 @@ Raw arXiv outputs were in the removed working notes (see the note at the top).
 
 **Verdict: UNCLEARED.** CLEAN at Semantic Scholar + arXiv + web level for the
 narrowed imitation claim; no prior work found proving worst-case sqrt(eps),
-average O(eps) under anti-concentration, spacing conditions, or chunking effects
+mean O(eps) as an upper bound under anti-concentration, spacing conditions, or chunking effects
 under contact/impact/grazing. Not CLEAN overall until (a) Google Scholar
 cited-by/keyword queries run from a non-blocked network, and (b) the
 OpenAlex-vs-Semantic-Scholar citer-count gap (32 vs 28; 22 vs 14) is inspected.
@@ -91,7 +91,7 @@ Title/snippet-level, plus one full-text follow-up below.
 
 **Verdict: CLEAN at Google Scholar + Semantic Scholar + arXiv + web level**
 (2026-12-18) for the narrowed imitation claim: no prior work found proving
-worst-case sqrt(eps), average O(eps) under anti-concentration, spacing
+worst-case sqrt(eps), mean O(eps) as an upper bound under anti-concentration, spacing
 conditions, or chunking effects under contact/impact/grazing. This supersedes
 the UNCLEARED verdict in Check 5. Remaining caveats: OpenAlex citer counts
 (32 for 2507.09061, 22 for 2301.11187) exceed Semantic Scholar (28/14) and
@@ -156,7 +156,7 @@ available at the time.
 
 **Verdict: CLEAN** at Semantic Scholar + OpenAlex + arXiv + web level, rerun on
 2026-12-18. No paper found that proves or measures the main claims (worst-case
-sqrt(eps), average O(eps) under anti-concentration, spacing conditions, the
+sqrt(eps), mean O(eps) as an upper bound under anti-concentration, spacing conditions, the
 close-event sign condition, corner and curved-wall results, or the simulator
 scaling). At that stage Check 6 (Google Scholar) had not been repeated; it was later rerun in Check 11 on 2026-12-19, together with a last look at
 new arXiv listings, because indexes lag by weeks and scoop risk stays high.

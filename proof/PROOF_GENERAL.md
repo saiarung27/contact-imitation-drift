@@ -1,6 +1,6 @@
 # General dimension and several contacts (draft, Dec 18, 2026)
 
-> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit conditions, an error term e sqrt(H2^+)/a_L so any clean constant depends on H2 unless H2 is bounded, and no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also when H2 is of order sqrt(H1^+) with a positive combined coefficient, while for fixed H2 > 0 it tends to sqrt(H2^+).
+> Version 1.0.1 correction note (Dec 19, 2026, updated Dec 20, 2026): this is a hand-proof draft, not the governing statement. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published. Where it differs from paper/main.tex or the Lean statements, those govern. In particular: the average case needs the spacing threshold; the fixed-spacing worst case is an abstract-recursion result; separated means the eps-dependent spacing condition; Proposition 3b is a one-step algebraic statement about the learner's own margin, with no multi-event consequence claimed from the sign alone; several contacts need the summed event-bound hypothesis (for orthogonal same-step walls Lean proves only that the velocity terms add, with separate apex deviations; no composition into the summed state bound, and the summed bound is not proved for general non-positive coupling either: the version 1.0.0 claim that non-positive coupling suffices is withdrawn and unproved, with no counterexample claimed here, manuscript Section 6); curved-wall event bounds have explicit per-case conditions; only the both-impact forms carry an error term e sqrt(H2^+)/a_L and a speed bound M, so any clean constant for those forms depends on H2 unless H2 is bounded, while the one-impact forms carry no e term and no M and event_bound_one assumes no apex, curvature bound or no-impact condition for the second run; no sampling-straddle condition is a Lean hypothesis, and there is no Lean composition theorem into the recursion; the fixed-spacing result needs K > 0 and 0 < rho < 1; the halving statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps for the upper bound, together with its step inequalities; with positive coupling the fourth-root term has order H1^(1/4) at an exact second graze and also as H1 -> 0+ when H2 = c sqrt(H1^+) + o(sqrt(H1^+)) with c + gamma > 0 and beta fixed, while for fixed H2 > 0 it tends to sqrt(H2^+).
 
 Builds on PROOF_1D.md. The abstract recursion (A), (B), (S), (I) and Theorems 1-2 never used dimension; what
 changes is the local event bound (B), which in n dimensions comes from the classical many-degree-of-freedom
@@ -28,23 +28,33 @@ a term speed_2 |t*_1 - t*_2| with the second run's impact speed unbounded in the
 Lean (CurvedApex, CurvedGap, CurvedStep): for curved walls, state-dependent forces and a mass matrix,
 step-map event bounds are proved directly, comparing two runs with Gronwall and bounds on the gap
 curvature (no differentiation of the flow): Curved.Setting.event_bound (both runs impact),
-event_bound_one (one run impacts). Conditions: Lipschitz dynamics on a region U, g and g1 differentiable
-on U, g1 and g2 Lipschitz there (g2 not assumed differentiable), curvature of the gap in
-[a_L, a_U] with a_L > 0 along the runs, speed and apex/impact-window bounds, free runs obeying
-the free dynamics and staying in U on [a, b], and post-impact runs that are free trajectories
-from the Newton reset at their impact times to b, staying in U. Staying in U alone is not the
-hypothesis. Here delta >= 0 bounds the initial distance between the two free runs, H_i is the
-apex height g(z_i(s_i)) of run i, and e is the curvature mismatch term
-L_2 delta' + L_2 M (L_1 delta' / a_L), with delta' = delta e^{L_F (b-a)}. Their error term e sqrt(H2^+)/a_L means any constant in a clean linear reading depends on
-H2 unless H2 is bounded. The round obstacle satisfies the structural setting and the Lipschitz gap
-(L_g = 2Q, Curved.Obstacle.setting_g_lip) on its region, but applying the bounds there still needs
-runs staying in that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
+event_bound_one (one run impacts). The shared setting has Lipschitz dynamics on a region U, g and g1 differentiable
+on U, and g1 and g2 Lipschitz there (g2 not assumed differentiable). The remaining conditions
+differ by case. Both runs impact: curvature of the gap in [a_L, a_U] with a_L > 0 along both runs,
+apex and impact-window bounds for both runs, free runs obeying the free dynamics and staying in U
+on [a, b], post-impact runs that are free trajectories from the Newton resets to b staying in U,
+and a speed bound M for the second free run and both post-impact runs. Only that form carries the
+error term e sqrt(H2^+)/a_L, with e = L_2 delta' + L_2 M (L_1 delta' / a_L) and
+delta' = delta e^{L_F (b-a)}, so any constant in a clean linear reading of it depends on H2 unless
+H2 is bounded. Only the first run impacts: event_bound_one assumes the apex, curvature window and
+post-impact free trajectory for the first run only. It assumes no apex, curvature bound, speed
+bound M or no-impact condition for the second run, H2 <= 0 is only a nonpositive parameter there,
+and its bound has no e term. event_bound_one_B adds a second apex with H2 <= 0 and curvature
+bounds along the second run, still with no e term and no M. Staying in U alone is not the
+hypothesis in any case, and no sampling-straddle condition is a hypothesis of any of these Lean
+statements. Here delta >= 0 bounds the initial distance between the two free runs and H_i is the
+apex height g(z_i(s_i)) of run i where an apex is assumed. The round obstacle satisfies the
+structural setting and the Lipschitz gap (L_g = 2 Q_m, Curved.Obstacle.setting_g_lip) on its region,
+which can be empty unless R/2 <= Qm, but applying the bounds there still needs runs staying in
+that region, apex and impact windows, and a positive lower speed bound so a_L > 0.
 Lean (CurvedB, Dec 19): with the gap g L_g-Lipschitz on the region the apex heights differ by at most
 L_g delta', where delta' = delta e^{L_F (b-a)} with L_F the Lipschitz constant of the free dynamics (not the event-bound constant K of (B)), so |sqrt(H1^+) - sqrt(H2^+)| <= 2 G(m, L_g delta'), with the positive parts kept because an apex height can be negative for a run that misses and both curved event bounds hold with that
-G term in place of the square-root gap (Curved.Setting.event_bound_B, event_bound_one_B). Composing
-those bounds into the abstract recursion is a separate modelling step. In a sampled-data loop, reading
-any of these bounds as (B) also needs no sampling instant of a loop that reads velocity falling
-between the two runs' impacts (sampling straddle, see PROOF_1D.md).]
+G term in place of the square-root gap (Curved.Setting.event_bound_B, event_bound_one_B), with the
+e dependence and speed bound M only in the both-impact form. Composing
+either bound into the abstract recursion is a separate modelling step. In a sampled-data loop,
+reading any of these bounds as (B) also needs impacts kept away from sampling instants of a loop
+that reads velocity, or a straddle term; that is part of the modelling step, not a Lean hypothesis
+(sampling straddle, see PROOF_1D.md).]
 Near a non-degenerate grazing of constraint i, the classical discontinuity mapping gives, to leading
 order,
     Phi(z) = Phi_free(z) + sqrt(h_i(z)+) w_i(z) + O(h_i+),
@@ -68,7 +78,7 @@ hypothesis of its own, so it is an ingredient only together with `two_walls_add`
 Composing those terms into the summed state bound is not proved, so even the orthogonal case leaves
 the summed bound as a hypothesis. Where (A), (S) and (I) hold with the summed bound in place of (B), the worst case is still order
 sqrt(eps) under the spacing condition of Theorem 1 with K summed (theorem1_multi, which has no
-corner term), and the expectation is order eps under the further summed bound with finitely many
+corner term), and the mean deviation is O(eps) as an upper bound, not exactly linear, under the further summed bound with finitely many
 corner terms (theorem2_multi), provided each margin satisfies (AC), each corner gap has a bounded
 density given the incoming deviation, and rho^(tau-1)L <= 1/2 with the corner terms included in L.
 The corner windows |s_k| <= L_k D and jump sizes J_k in that bound are modelling hypotheses, as is
@@ -112,10 +122,12 @@ modelling setting, not a discharge of the summed bound.
        constant-acceleration graze. In the abstract recursion with K > 0 and 0 < rho < 1, at a fixed spacing, adversarial exact-graze margins reach an eps-independent level after about log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive (PROOF_1D.md, Proposition 1b); with K = 0 there is no such term, and physical realization is separate.
   (2G) if each event margin satisfies (AC) (density <= p near zero given the incoming deviation) and
        each corner gap has a bounded density given the incoming deviation, then at a fixed spacing
-       tau satisfying rho^(tau-1)L <= 1/2 with the corner terms in L, E delta_t <= C eps for
-       all t, and the expected imitation gap of a Lipschitz cost is O(T eps). Fixed spacing alone,
+       tau satisfying rho^(tau-1)L <= 1/2, where L = rhobar + sum_i K_i kappa(p_i, M_i) + sum_k J_k (2 p_k + 1/S_k) L_k collects the margin and corner terms (p_k, L_k, J_k >= 0, S_k > 0), E delta_t <= C eps as an upper bound for
+       all t with C = max(2L, 1) A0, not exactly linear in eps. The imitation gap bound additionally needs the pointwise
+       cost bound |cL_t - cE_t| <= L_c delta_t, measurability and nonnegativity of delta, and
+       C, eps >= 0; Lipschitz cost alone is not that hypothesis. Fixed spacing alone,
        without (AC), the corner densities and the threshold, gives no such bound.
-  (3G) conditional iteration only: with c, C, eps > 0, if a deviation sequence satisfies x_0 >= eps and x_{k+1} >= c sqrt(x_k) throughout, or 0 <= x_0 <= eps and x_{k+1} <= C sqrt(x_k) throughout, then the corresponding Holder-exponent bound halves per step. The abstract recursion alone does not imply either step inequality for close events; margins bounded away from zero give a linear term and K = 0 gives none.
+  (3G) conditional iteration only: with c, C, eps > 0, if a deviation sequence satisfies x_0 >= eps and x_{k+1} >= c sqrt(x_k) throughout, or 0 <= x_0 <= eps and x_{k+1} <= C sqrt(x_k) throughout, then the corresponding Holder-exponent bound halves per step. The abstract recursion alone does not imply either step inequality for close events; for |m| >= c > 0, G(m, D) equals D/sqrt|m| only when D <= |m| and equals sqrt(D) when D > |m|, with G(m, D) <= D/sqrt(c) in both cases; with K = 0 there is no square-root term.
        Proposition 3b is only a one-step algebraic statement about the learner's own margin. It does
        not compare the learner's kick with the expert's, so a non-positive coupling alone does not
        rule out a larger deviation when the expert takes the larger kick. No multi-event consequence
@@ -196,15 +208,15 @@ Self-tests pass (sim3/peg2d_selftest.log): free step exact, impulse correct, squ
   (sim5/mj_onset.log), the same order as Drake's c k = 2.2e6 rather than a single shared
   constant, and at k = 1e8 the local slope likewise rises to 0.71 at the largest margins, with
   0.74 only at k = 1e6. So MuJoCo ~ Drake shifted by a/k, at that order-of-magnitude level.
-  Local scaling reading only: the rigid velocity jump is proportional to sqrt(a h), constants omitted. If that velocity difference persisted for a short local time tau to where the deviation is read, with no restoring feedback in between, the position deviation would be proportional to tau sqrt(a h). Here tau is that local propagation time, not an event spacing. At the crossover h ~ a/k that gives D proportional to tau a/sqrt(k), and with eps comparable to h a gain D/eps proportional to tau sqrt(k). That is a crossover scaling estimate, not a bound for a general loop. Below the crossover the gain falls off in these runs. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
+  Local scaling reading only: the rigid velocity jump is proportional to sqrt(a h), constants omitted. If that velocity difference persisted for a short local time tau_loc to where the deviation is read, with no restoring feedback in between, the position deviation would be proportional to tau_loc sqrt(a h). Here tau_loc is that local propagation time, not an event spacing. At the crossover h ~ a/k that gives D proportional to tau_loc a/sqrt(k), and with eps comparable to h a gain D/eps proportional to tau_loc sqrt(k). That is a crossover scaling estimate, not a bound for a general loop. Below the crossover the gain falls off in these runs. The square-root range is therefore an intermediate stiff-contact reading rather than a large-margin limit.
 - Learned chunked policy in robosuite NutAssemblySquare (MuJoCo 3.3.2, CPU; sim7): one-step action perturbations of
   size eps near nut-peg contact, saved outputs not rerun from a clean copy. Robosuite's default solver settings (tolerance 1e-8, line-search 1e-2) add a floor
   from the solver stopping early. In the saved subset sim7/drift_mlp_2000.json (40 windows, the subset the default summary is over, not every drift_mlp_*.json file) the largest D/eps at eps 1e-6 is 560, with mean 55.4 and median 0.046, so 560 is a maximum, not typical; including drift_mlp_2010.json gives 48 windows and mean 67.0. A historical floor check with no saved output and no rerun reported D of about 5e-4 m nearly independent of eps in one window, and tight-settings D/eps 0.02 to 0.45 in the same window; those numbers are not verified here. The MLP's reported 15-of-30 success count is likewise historical, with no saved output, not rerun and not verified here. With tight
   settings there were 20 held-out seeds, 11 reaching the peg, giving 88 windows with eps from 1e-6 to 1e-2.
-  The slope of D against eps is 1.01 for the median (linear), 0.52 for the mean and 0.46 for the maximum.
+  Over the measured eps range in 88 windows, the fitted slope of D against eps is 1.01 for the median, close to 1, 0.52 for the mean and 0.46 for the maximum. Those are fitted slopes over those windows, not exact rates.
   Separately, the share of windows with D/eps > 1 is 18% at eps 1e-6, 40% at 3e-5 and 0% at 1e-2. A historical diagnostic run with no saved output and no rerun described jumps of
   about 10 to 100 micrometres appearing nearly independently of eps, also in windows where the nut-peg contact
-  does not change, one 1e-5 m grasp slip not removed by multiccd, and a window linear with gain 0.0185 before jumping; those diagnostic numbers are not verified here, and they are different statistics, not one claim about the same windows. The worst case
+  does not change, one 1e-5 m grasp slip not removed by multiccd, and a window with fitted gain 0.0185 before jumping; each of those diagnostic numbers is historical, has no saved output, was not rerun, and is not verified here, and they are different statistics, not one claim about the same windows. The worst case
   is worse than sqrt and the mean is not linear, which fits chained, densely spaced events where the
   spacing conditions of Theorems 1G/2G fail, but the cause of the jumps is not explained and the mechanism
   of each jump was not isolated.
@@ -224,7 +236,7 @@ Over 1000 starts and a one-step action perturbation eps in [1e-10, 1e-2]:
   therefore scales roughly like eps^0.63 to eps^0.65 over the measured range, which is worse than linear. No
   O(eps) mean contribution is claimed from these runs. The median deviation divided by eps is about 0.13 only for eps <= 1e-5 in the saved data.
 - Rattling: historical runs with no saved output in this repository and no rerun reported about 2% of inserted starts bouncing between the walls about 20 times after a near-jam, with linear gain growing about 3x per
-  bounce to 1e8..1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance, for eps above about 1e-13; those numbers are not verified here. Such behaviour would not contradict Theorem 2G as stated, but not because its constant grows with the number of events: the constant max(2L, 1) A0 eps is event-independent. It would instead mean the hypotheses fail for those runs (for example the spacing threshold rho^(tau-1)L <= 1/2, the summed bound, or the densities), or that L itself is enormous for that system.
+  bounce to 1e8..1e11, so the deviation would saturate near 1e-3, below the 5 mm clearance per side, for eps above about 1e-13; those numbers are not verified here. Such behaviour would not contradict Theorem 2G as stated, but not because its constant grows with the number of events: the constant max(2L, 1) A0 eps is event-independent. It would instead mean the hypotheses fail for those runs (for example the spacing threshold rho^(tau-1)L <= 1/2, the summed bound, or the densities), or that L itself is enormous for that system.
 - The interleaved jam/insert bands near the boundary move with time step and contact softness: not converged
   (sim8/RESULTS.md item 3, with the same provenance as item 1 above: it rests on the boundary and floor checks
   that were not rerun in the historical Dec 19, 2026 rerun, with no saved output in this repository mapping

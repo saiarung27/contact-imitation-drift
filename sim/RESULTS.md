@@ -5,9 +5,9 @@ Status: exploratory. Toy 1D system, numpy only, 3-5 seeds. Nothing here is a the
 Files: contact_bc.py (systems, expert, smooth learner, BC with chunk length k), grazing_exact.py
 (exact-event hard wall), grazing_tap.py (grazing sensitivity on a tap motion), bc_tap.py (BC on the
 tap task). Raw outputs: run1.json, grazing_exact_e*.json, grazing_tap_e*.json, bc_tap.json. `grazing_exact.json` is an older three-case run kept as a record. It is not reproduced by `scripts/reproduce.sh`, and no number here depends on it.
-Run: `python3 grazing_tap.py 0.5`, `python3 bc_tap.py 5` (about 30 s on 4 cores).
+Run: `python3 grazing_tap.py 0.5`, `python3 bc_tap.py 5` (timing depends on the machine; about 30 s on 4 cores in the original run).
 
-## 1. The stability assumption breaks exactly at grazing contact (open loop)
+## 1. In this toy open-loop tap, the measured gain grows at grazing contact
 Perturb one action by delta three steps before the hand reaches the wall; record the largest
 velocity change after contact, divided by delta.
 
@@ -18,15 +18,19 @@ velocity change after contact, divided by delta.
 | clear miss | 0.37 | 0.37 | 0.37 | 0.37 |
 | clear hit, margin 1e-4 (0.5) | 1.0 | 3.9 | 3.2 | 3.1 |
 
-Grazing ratio grows about sqrt(10) per decade: velocity change ~ delta^(1/2), so the open-loop
-map is not Lipschitz there. Incremental stability (EISS), which Zhang et al. (arXiv 2507.09061)
-Theorem 1 needs, fails at grazing. This reproduces the classical grazing-impact singularity
-(Nordmark 1991; di Bernardo et al. 2008). It is a sanity check, not new math. Below 1e-6 the ratio
+Over delta = 1e-2 to 1e-5 in this table, the grazing ratio grows by roughly sqrt(10) per decade,
+consistent with a velocity change proportional to delta^(1/2) in this toy model, so that model map
+is not Lipschitz at the exact graze. That is the classical grazing-impact singularity (Nordmark
+1991; di Bernardo et al. 2008) seen in this setup. It is a sanity check, not new math, and not a
+claim that incremental stability fails in every grazing system. Below 1e-6 the ratio
 drops back to 0.37 because the tuned amplitude leaves a tiny margin.
 
-Other open-loop facts: firm pressing with a plastic wall absorbs perturbations completely (gain 0,
-matching Zhu & Zhang arXiv 2612.05635, "contact constraints can damp deviations"). Firm pressing
-with restitution 0.5 chatters, and velocity changes of 0.07-0.09 appear for any delta down to 1e-8.
+Other open-loop observations in the saved exact-event runs: in the clear-hit case the
+velocity change per unit delta is 1.5815 with a plastic wall (restitution 0) at every tested
+delta from 1e-3 to 1e-8, and with restitution 0.5 the velocity changes range over
+0.065-0.088 over the same deltas (`grazing_exact_e0.0.json`, `grazing_exact_e0.5.json`).
+An earlier pressing/chatter reading was not saved with a defined measure and is not
+reported here.
 
 ## 2. Behavior cloning with chunking under contact (closed loop, smooth learner)
 Mean over 200 starts of the worst position deviation from the expert, 5 seeds, 20 demos.
@@ -35,10 +39,10 @@ Mean over 200 starts of the worst position deviation from the expert, 5 seeds, 2
 |---|---|---|---|---|---|
 | tap, no wall (amp 1.1x graze) mean | 0.373 | 0.251 | 0.033 | 0.022 | 0.046 |
 | tap, hard wall (same amp) mean | 0.406 | 0.183 | 0.040 | 0.043 | 0.055 |
-| tap, no wall 95th pct | 0.374 | 0.256 | 0.045 | 0.034 | 0.069 |
-| tap, hard wall 95th pct | 0.409 | 0.200 | 0.098 | 0.122 | 0.109 |
+| tap, no wall 95th pct | 0.374 | 0.256 | 0.045 | 0.033 | 0.069 |
+| tap, hard wall 95th pct | 0.409 | 0.200 | 0.098 | 0.122 | 0.108 |
 
-Read: chunking still helps a lot with contact (k=1 is unstable for this smooth learner with or
+Read: in this toy BC setup, the chunked rows have much lower mean deviation than k=1, with or without contact (k=1 is unstable for this smooth learner with or
 without a wall, the known Pitfalls effect). With a hard wall the worst 5% of chunked rollouts are
 about 2.2x worse than without it at k = 5 and about 3.6x worse at k = 10, but 0.78x at k = 2 and
 1.58x at k = 20, so a 2-4x reading holds only for k = 5 and k = 10. The mean does not barely
@@ -55,10 +59,10 @@ At the time this suggested replacing EISS by an incremental bound that is linear
 and Hölder-1/2 within a window around each near-grazing contact onset, with compounding per
 near-grazing contact event. That conjecture is superseded as stated: the proved statements are about
 the abstract recursion under (A), (B), (S) and (I), with (AC) and the spacing threshold for the
-average, no compounding is claimed only across events separated enough for Theorem 1, the halving
+mean upper bound, no compounding beyond the uniform bound is claimed only across events separated enough for Theorem 1, the halving
 statement is conditional, with c, C, eps > 0, x_0 >= eps for the lower bound and 0 <= x_0 <= eps
 for the upper bound, together with its step inequalities at every step (the recursion alone does
-not imply them; margins bounded away from zero give a linear term and K = 0 gives none), and
+not imply them; for |m| >= c > 0, G(m, D) equals D/sqrt|m| only when D <= |m| and equals sqrt(D) when D > |m|, with G(m, D) <= D/sqrt(c) in both cases, and K = 0 gives no square-root term), and
 action chunking is open. See CLAIMS.md.
 
 ## Next steps

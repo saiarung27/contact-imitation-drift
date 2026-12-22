@@ -8,11 +8,15 @@ reaches a maximum `H` at the apex time `t*`. Going backwards from the apex by `w
 
 * `h(w) = H - y(t* - w)`: the height below the apex,
 * `β(w) = y'(t* - w)`: the normal speed towards the wall,
-* `B(w) = -y''(t* - w)`: the curvature of the gap, assumed to lie in `[a_L, a_U]` with `a_L > 0`.
+* `B(w) = -y''(t* - w)`: the curvature of the gap, recorded as lying in `[a_L, a_U]`. The
+  structure does not itself assume `a_L > 0`; the comparison lemmas that divide by `a_L` state
+  that hypothesis, and apex-maximum results allow `a_L ≥ 0`.
 
-So `h(0) = 0`, `β(0) = 0`, `h' = β`, `β' = B`. This is all the structure `ApexRun` records. It
-records only the gap structure above, under the stated curvature bounds; it does not by itself prove a physical curved-wall composition theorem. If `H > 0` the impact happens at the backward time `u` with `h(u) = H`, with normal speed
-`S = β(u)`.
+So `h(0) = 0`, `β(0) = 0`, `h' = β`, `β' = B` on the window recorded by the structure. This is
+all `ApexRun` records. It does not by itself prove a physical curved-wall composition theorem, and
+an apex height `H`, an impact time `u` and a window length appear only in the lemmas that state
+them. Where such a lemma assumes `H > 0` and a long enough window, the impact happens at the
+backward time `u` with `h(u) = H`, with normal speed `S = β(u)`.
 
 Proved here:
 

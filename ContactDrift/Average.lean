@@ -9,7 +9,7 @@ surely, together with the positivity, measurability and non-negativity
 hypotheses in the statement (`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`,
 `0 ≤ ε`, `0 ≤ p`, `0 < M`), at a fixed event spacing `τ` that does not
 depend on `ε` and satisfies the contraction threshold
-`ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation stays of order `ε`, provided
+`ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation is at most of order `ε` as an upper bound, not exactly linear in `ε`, provided
 each event margin, given the incoming deviation, has a density at most `p`
 on `[-M, M]` (assumption (AC)). Fixed spacing alone is not enough: (AC) and
 the threshold are part of the result.
@@ -32,7 +32,10 @@ integrability side conditions.
   event the mean can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean
   statement uses `max (2 (ρ̄ + K κ), 1) A₀ ε`, and the hand draft now uses that same
   corrected constant; the two agree with the old draft value when `ρ̄ + K κ ≥ 1/2`.
-* The key bound `E[G(m, D) | D] ≤ κ D` is proved for every `D > 0` by the single estimate
+* The key bound `E[G(m, D) | D] ≤ κ D` is conditional, not unconditional: in the
+  formal statement it needs assumption (AC) through the Markov kernel, `D ≥ 0`
+  almost surely, measurability and non-negativity of the deviation, `p ≥ 0` and
+  `M > 0`. Inside that statement it is proved for every `D > 0` by the single estimate
   `G m D ≤ D / √|m|`, which holds only for `m ≠ 0` (`G_le_div`; at `m = 0`,
   `G 0 D = √D` by convention and `D / √|m|` is not the bound) and hence for almost
   every `m`, which is all the integral uses. So the hand proof's case split
@@ -336,10 +339,15 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
   haveI := hκM
   exact event_mean_single P hρbar hK hε hp hM (hδmeas t) (hmmeas t) (hδnn t) (hB t h) κ hκd hlaw
 
-/-- **Corollary (imitation gap).** If every per-step mean deviation is at most `C ε` (Theorem 2
-gives `C = max (2 (ρ̄ + K κ), 1) A₀`) and the per-step cost is `L_c`-Lipschitz in the state, the
-mean absolute difference of the total costs over `T` steps is at most `L_c T C ε`: linear in `ε`
-and in the horizon. -/
+/-- **Corollary (imitation gap).** The formal hypotheses are `0 ≤ Lc`,
+measurability and non-negativity of the deviation `δ`, a per-step mean bound
+`∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal Cε` for a single parameter
+`Cε`, and the pointwise cost bound `|cL t ω - cE t ω| ≤ Lc * δ t ω`. The
+conclusion is the upper bound `Lc * T * Cε`. Reading `Cε` as `C * ε` needs
+`C ≥ 0` and `ε ≥ 0` as well; Theorem 2 then gives
+`C = max (2 (ρ̄ + K κ), 1) A₀`. Lipschitz cost alone is not the hypothesis: it
+gives the pointwise bound only when `δ t ω` bounds the state distance. The
+bound is at most linear in `ε` and in the horizon, not an exact rate. -/
 theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (δ cE cL : ℕ → Ω → ℝ) {Lc Cε : ℝ} (hLc : 0 ≤ Lc)
     (hδmeas : ∀ t, Measurable (δ t)) (hδnn : ∀ t ω, 0 ≤ δ t ω)

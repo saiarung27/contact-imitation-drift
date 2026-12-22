@@ -42,30 +42,38 @@ Reported metrics: Dx = sup_t |x_l - x_e|, and dv_robust = sup_t |v_l - v_e| skip
 step of an impact in either run. All numbers below are D/eps.
 
 ## 1. Mean vs worst case as eps shrinks (e1, margin_map)
-- Away from grazing (clear miss, or margin >> eps) D/eps is constant: Dx ~0.4, dv ~4.6 (k=1). Linear, light-tailed.
+- Away from grazing in these runs (clear miss, or margin much larger than eps), D/eps is roughly constant over the measured eps range: Dx about 0.4, dv about 4.6 (k=1). That is a measured-range reading, not an exact constant.
 - Margin map (one tap, margin m = relative amplitude above grazing, 200 seeds per m):
-  amplification sits in a window of width ~0.1*eps around m=0 (eps=1e-3: |m|<~1e-4; 1e-4: <~3e-5; 1e-5: <~5e-6).
+  amplification sits in a measured window around m=0 whose width is not uniformly about 0.1*eps: the stated windows are about |m| < 1e-4 at eps=1e-3, |m| < 3e-5 at eps=1e-4 and |m| < 5e-6 at eps=1e-5. Only those measured windows are claimed.
   Peak max Dx/eps inside the window: E=0: 1.3, 3.6, 11.1; E=0.5: 2.2, 5.6, 16.9 for eps=1e-3,1e-4,1e-5
   [pre-fix v1 numbers, superseded].
   **Correction, Dec 18 ~18:30 UTC (from the full margin_map.json, all 50 margins).** Peak max Dx/eps near grazing
   (|m| <= 3.2e-4): E=0: 1.27, 3.47, 10.18; E=0.5: 2.18, 5.46, 15.52 for eps=1e-3,1e-4,1e-5. That is x2.5-2.9 per
   decade, close to sqrt(10), i.e. worst-case D ~ sqrt(eps) (Holder-1/2), as the grazing square-root law predicts.
   The figures 1.3, 3.3, 9.7 / 1.9, 5.2, 14.9 quoted in the note above came from the printed rows only
-  (margin_map.py prints every other margin). The full map also has a second band at m = 5.6e-4 and 1e-3 where
-  the absolute worst of 200 runs is roughly constant over the measured eps values, shrinking only slightly (at m = 1e-3 and E = 0, from 1.56e-3 to 1.37e-3): at m = 1e-3, max Dx/eps 1.56, 13.91, 137.04 (E=0) and
-  2.23, 20.75, 205.40 (E=0.5), mean 3.14 at E=0, eps=1e-5. Diagnosed Dec 19 (`diag_band.py`, `diag_band.log`):
+  (margin_map.py prints every other margin). The full map also has a second band at m = 5.623e-4 and 1e-3. Only at m = 1e-3 is the absolute
+  worst of 200 runs roughly constant over eps = 1e-3, 1e-4, 1e-5, shrinking only slightly (at
+  E = 0, from 1.565e-3 to 1.370e-3; max Dx/eps 1.56, 13.91, 137.04 for E=0 and 2.23, 20.75,
+  205.40 for E=0.5, mean 3.14 at E=0, eps=1e-5). At m = 5.623e-4 and E=0 the absolute worst is
+  1.322e-3, 1.027e-4 and 7.835e-5 at the same eps values, a drop by a factor of about 17, so it is
+  not roughly constant there. The control step is 0.05 s and the physics substep is 5 ms; 1e-3 and
+  5.623e-4 are margins, not steps. Diagnosed Dec 19 (`diag_band.py`, `diag_band.log`):
   a sampling straddle, not a later graze. At m = 1e-3 the expert's impact falls just after a control-sampling
   instant (step 62); the learner's falls just before it in every run above 1.6 eps (104, 92, 4 of 200 at
   eps = 1e-3, 1e-4, 1e-5), so the policy reads one run before its impact and the other after (impact speed
   0.0516) and the held actions differ by FB_V x 0.0516; that alone predicts 1.24e-3 against 1.37e-3 observed.
-  At m = 5.6e-4, eps = 1e-5, both runs impact in step 62 but in adjacent 5 ms physics substeps, where exact_sim
+  At m = 5.623e-4, eps = 1e-5, both runs impact in step 62 but in adjacent 5 ms physics substeps, where exact_sim
   holds the PD acceleration (velocity enters through KD). Shifting the task by 1 ms relative to the sampling
-  grid removes both bands (largest Dx/eps outside the grazing window 1.54 at eps=1e-4, 1.14 at eps=1e-5).
-- With margins spread uniformly over +-2% (20000 episodes): medians and means stay at their linear values
+  grid removes the diagnosed peaks at the diagnosed points (largest Dx/eps outside the grazing window 1.54 at eps=1e-4, 1.14 at eps=1e-5).
+- With margins spread uniformly over +-2% (20000 episodes): medians and means stay near their measured values proportional to eps over this range
   (mean Dx/eps 0.40-0.42 for E=0 k=1 across eps=1e-2..1e-5; 0.40-0.58 for E=0.5), while p999 and max grow
   as eps shrinks (max Dx stays ~1.4e-3 for E=0, ~3.2e-3 for E=0.5, set by the episode closest to grazing).
-- Reading: expectation over margins with bounded density stays O(eps) (window width O(eps) x amplification
-  O(eps^-1/2) adds only O(eps^1.5)); worst case is O(sqrt(eps)) and is not O(eps).
+- Reading: in this 1D model, the mean over margins with bounded density is O(eps) as an upper
+  bound over the measured range, consistent with Theorem 2 under (A), (B), (S), (I), (AC) and the
+  spacing threshold. The abstract worst case is O(sqrt(eps)) as an upper bound for eps <= 1 under
+  Theorem 1's spacing condition, and the constant-acceleration graze shows that rate is tight
+  there, so no O(eps) worst-case bound holds for that event map. Those are the scoped statements;
+  the simulation alone does not prove them.
 
 ## 2. Number of grazing touches (e2: 4 taps, N_g inside the grazing window, eps=1e-5)
 

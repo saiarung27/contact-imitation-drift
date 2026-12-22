@@ -16,7 +16,7 @@ Free step exact (error 0); impulse gives normal velocity -1.0 and tangential 0.7
 
 ## Bug found and fixed before any result was used
 
-v1 (kept as `peg2d_v1_buggy.py`) could, from rounding of the normal velocity after an impact (-1e-17 instead of 0), report a false hit at the end of a substep and snap the run back onto the wall. That made the average deviation independent of the noise level. v2 handles a run sitting on the wall by the sign of its slope. No v1 numbers are used anywhere.
+v1 (kept as `peg2d_v1_buggy.py`) could, from rounding of the normal velocity after an impact (-1e-17 instead of 0), report a false hit at the end of a substep and snap the run back onto the wall. That made the average deviation independent of the noise level. v2 handles a run sitting on the wall by the sign of its slope. No v1 numbers are used for the manuscript or CLAIMS results. Historical mentions of the v1 bug and its qualitative effect remain in the repository record, labelled as superseded.
 
 ## Coupling from impact to the next margin (`peg2d_coupling.py`)
 
