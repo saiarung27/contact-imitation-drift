@@ -34,7 +34,7 @@ differ by case. Both runs impact: curvature of the gap in [a_L, a_U] with a_L > 
 apex and impact-window bounds for both runs, free runs obeying the free dynamics and staying in U
 on [a, b], post-impact runs that are free trajectories from the Newton resets to b staying in U,
 and a speed bound M for the second free run and both post-impact runs. Only that form carries the
-error term e sqrt(H2^+)/a_L, with e = L_2 delta' + L_2 M (L_1 delta' / a_L) and
+error terms proportional to e sqrt(H2^+): the impact-time term has coefficient sqrt(2 a_U)/a_L^2 in the Lean bound, and the speed term has an extra a_U factor together with e sqrt(2 H2^+/a_L). Here e = L_2 delta' + L_2 M (L_1 delta' / a_L) and
 delta' = delta e^{L_F (b-a)}, so any constant in a clean linear reading of it depends on H2 unless
 H2 is bounded. Only the first run impacts: event_bound_one assumes the apex, curvature window and
 post-impact free trajectory for the first run only. It assumes no apex, curvature bound, speed
@@ -95,8 +95,8 @@ the wall-2 term is sqrt((H2 + gamma sqrt(H_1^+) + beta H_1^+)^+). At an
 exact second graze (H2 = 0), as H_1 decreases to 0 through positive
 values, it is of order H_1^(1/4) and is not
 O(sqrt(H_1^+)) (FlatWall.wall2_not_sqrt). The same fourth-root order
-holds when H2 is of order sqrt(H_1^+) with a positive combined
-coefficient. For fixed H2 > 0 it instead tends to sqrt(H2^+) as
+holds in the regime H_1 -> 0+ with H2 = c sqrt(H_1^+) + o(sqrt(H_1^+)),
+c + gamma > 0, and beta and gamma fixed. For fixed H2 > 0 it instead tends to sqrt(H2^+) as
 H1 -> 0. That term alone does not
 construct a failure of the summed bound, and none is claimed here. That calculation is separate
 from Proposition 3b. Non-positive coupling does not by itself prove the
@@ -117,11 +117,16 @@ A physical reading additionally needs that summed bound, and (A), discharged for
 question, which is not done in general here: frictionless unilateral constraints with Newton
 restitution, non-degenerate grazing and incremental exponential stability off impacts are the
 modelling setting, not a discharge of the summed bound.
-  (1G) if events are separated by at least about log(1/eps) / (2 log(1/rho)) steps, for 0 < rho < 1 (the spacing
-       condition of Theorem 1, with K summed), sup_t delta_t = O(sqrt(eps)), and this is tight in the
+  (1G) if the event spacing tau satisfies the exact spacing condition rho^(tau-1) J_1 <= A0 eps of
+       Theorem 1, with K summed over finitely many contacts (for 0 < rho < 1 and 0 < eps <= 1 that
+       condition has the asymptotic scale tau of order log(1/eps) / (2 log(1/rho)) steps, but the
+       logarithmic scale alone is not the hypothesis), sup_t delta_t = O(sqrt(eps)), and this is tight in the
        constant-acceleration graze. In the abstract recursion with K > 0 and 0 < rho < 1, at a fixed spacing, adversarial exact-graze margins reach an eps-independent level after about log2 log2(1/eps) events, for eps small enough that log2 log2(1/eps) is positive (PROOF_1D.md, Proposition 1b); with K = 0 there is no such term, and physical realization is separate.
-  (2G) if each event margin satisfies (AC) (density <= p near zero given the incoming deviation) and
-       each corner gap has a bounded density given the incoming deviation, then at a fixed spacing
+  (2G) on a probability space with a fixed set of event steps, measurable nonnegative deviation and
+       measurable margins and corner gaps, over finitely many contacts and corner terms, if each event
+       margin satisfies (AC) in kernel form (conditional law given the incoming deviation, density
+       at most p on [-M, M]) and each corner gap has a bounded conditional density given the incoming
+       deviation, then at a fixed spacing
        tau satisfying rho^(tau-1)L <= 1/2, where L = rhobar + sum_i K_i kappa(p_i, M_i) + sum_k J_k (2 p_k + 1/S_k) L_k collects the margin and corner terms (p_k, L_k, J_k >= 0, S_k > 0), E delta_t <= C eps as an upper bound for
        all t with C = max(2L, 1) A0, not exactly linear in eps. The imitation gap bound additionally needs the pointwise
        cost bound |cL_t - cE_t| <= L_c delta_t, measurability and nonnegativity of delta, and

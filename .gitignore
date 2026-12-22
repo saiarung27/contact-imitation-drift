@@ -9,3 +9,7 @@ paper/*.aux
 paper/*.bbl
 paper/*.blg
 paper/*.out
+paper/*.log
+paper/*.synctex.gz
+paper/*.toc
+paper/*.fls

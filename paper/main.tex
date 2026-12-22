@@ -45,7 +45,7 @@ when contact drift scales like a square root, when its mean is at most linear, a
 \author{Sai Arun Gunuganti\thanks{Code, Lean proofs
 and the saved outputs quoted here: \url{https://github.com/saiarung27/contact-imitation-drift} (code MIT). Historical numbers with no saved output are labelled as such in the text.
 This text is licensed under CC BY 4.0.}}
-\date{Version 1.0.1, December 21, 2026}
+\date{Version 1.0.1, December 22, 2026}
 
 \begin{document}
 \maketitle
@@ -60,7 +60,12 @@ study a learner whose per-step action error is at most $\eps$ on the states it
 visits. The proved rates concern an abstract deviation recursion, not a
 general physical system: (A) contraction off events, (B) an event bound with
 a square-root term, (S) event spacing, and (I) an initial deviation at most
-of order $\eps$. A grazing impact can turn an incoming deviation $D$ into
+of order $\eps$. Here $\rho$ is the off-event contraction factor, $\tau$ the
+event spacing in steps, $\rhob$ the linear event coefficient, $K$ the
+square-root event coefficient, $\kappa$ and $L$ the average-case constants
+built from the margin density bound and the event coefficients, $G(m,D)$ the
+graze term for margin $m$ and incoming deviation $D$, and $H_1,H_2$ the two
+walls' apex heights with coupling coefficients $\gamma,\beta$. A grazing impact can turn an incoming deviation $D$ into
 one of size proportional to $\sqrt D$ in the classical graze calculation,
 which supplies the square-root term in the specific event models proved
 below; it does not by itself discharge (B) for a given robot or
@@ -90,7 +95,7 @@ attained is bounded below: the effective path from the velocity jump,
 through the feedback map and one hold period, must not be projected away
 or cancelled. The usual product of gain, $(1+E)$, impact speed and
 propagation gives an upper bound on that term, not a lower bound. Several contacts are covered only as
-follows: the worst case needs (A), (S) and (I) with the summed event bound
+follows, for a finite index set of contacts in both cases: the worst case needs (A), (S) and (I) with the summed event bound
 assumed in place of (B) and the worst-case spacing condition, with no corner
 term; the average needs (A), (S) and (I) with the summed event bound
 (including finitely many hypothesised corner or straddle terms) in place of
@@ -670,7 +675,10 @@ and no such conclusion.
 
 \paragraph{Several frictionless contacts.} \status{Lean, \lean{theorem1_multi}.}
 Assume (A), (S) and (I), and assume in place of (B) that each event step
-satisfies $\delta_{t+1}\le\rhob D_t+\sum_iK_iG(m_{t,i},D_t)$ with $K_i\ge0$.
+satisfies $\delta_{t+1}\le\rhob D_t+\sum_iK_iG(m_{t,i},D_t)$ with $K_i\ge0$,
+where the sum runs over a finite index set of contacts, so that
+$K=\sum_iK_i$ is a finite constant. The average-case statement below is
+likewise over finitely many contacts and finitely many corner terms.
 This worst-case statement has no corner term. Under the spacing condition
 $\rho^{\tau-1}J_1\le A_0\eps$ of Theorem~\ref{thm:worst}, with
 $K=\sum_iK_i$ in $J_1$, the conclusion of that theorem then holds. The
@@ -1367,7 +1375,7 @@ tombstone and it should not be cited. We list the errors because copies
 may exist. In particular, the non-positive-coupling claim below appeared
 in version 1.0.0; it was withdrawn with that version and remains unproved,
 and no counterexample to it is claimed here. This corrected manuscript,
-dated December 21, 2026, is not published. Later review rounds also
+dated December 22, 2026, is not published. Later review rounds also
 narrowed several summaries to match the formal statements: the
 fixed-spacing result needs $K>0$ and $0<\rho<1$; the halving statement is
 conditional, with $c,C,\eps>0$, $x_0\ge\eps$ for the lower bound and
@@ -1485,7 +1493,7 @@ the sufficient condition stated in Section~\ref{sec:avg} needs a fresh
 additive offset at each event, the offset independent of the base
 margin, the incoming deviation and the past, with a bounded density. It can fail when the policy's
 error correlates with the contact geometry.
-\item Friction has no theorem: one 1D stick-slip simulation and the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry) only; general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
+\item Friction has no theorem: the friction evidence is one 1D stick-slip simulation, the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry), and the MuJoCo slot runs, which jammed only at friction $1.0$ among the values tried ($0.3$, $0.6$, $1.0$); general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
 rigid Coulomb model (non-unique) is not treated.
 \item Action chunking is open: replacing $\eps$ by a chunk constant would need the decay, spacing and anti-concentration conditions rechecked inside a chunk (Section~\ref{sec:chunks}). The sampling-straddle reduction is a hand argument. No multi-event consequence of the one-step sign statement is claimed, in either direction.
 \item In sampled-data control the square-root worst case holds only away from sampling straddles; the

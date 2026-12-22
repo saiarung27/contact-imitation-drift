@@ -197,8 +197,7 @@ the policy's error before contact is correlated with the contact geometry, for e
 policy whose error depends on where the object is. The action errors
 e_t may otherwise be adversarial. No assumption M >= sup D is needed (see the key bound below).
 
-Statement. If (A), (B), (S), (I) and (AC) hold and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2,
-with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
+Statement. Work on a probability space with a fixed set of event steps. If (A), (B), (S), (I) and (AC) hold, the deviation delta_t is measurable and nonnegative, the margins m_t are measurable, and tau is large enough that rho^(tau-1) (rhobar + K kappa) <= 1/2, with kappa = 4 p sqrt(M) + 1/sqrt(M), then for all t
 
     E delta_t <= C eps,   where C := max(2 (rhobar + K kappa), 1) A0.
 
@@ -317,7 +316,7 @@ the expert grazes exactly; Gaussian action noise; exponent of the max over 300 s
   and 0.50, 0.26, 0.14, 0.09, 0.05 (0.5 s), against the conditional-iteration exponents 0.5, 0.25, 0.125, 0.0625, 0.03125, until the
   deviation saturates at an eps-independent level (max deviation / eps reaches 1.9e6 at eps = 1e-8). With E = 0.5
   the same pattern: 0.51, 0.27, 0.11, 0.01, 0.00. With 4 s spacing: 0.503 to 0.517 for every tap (separated, no chaining in this setup).
-- Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00 to 1.14 over the full saved table, and mean deviation / eps 0.317 to 5.105 over that full table; narrower ranges quoted earlier were subset or endpoint readings.
+- Same setups with margins spread +-2% (the average case): exponent of the mean deviation 1.00 to 1.13 over the full saved table (`sim2/two_walls.json` spread rows), and mean deviation / eps 0.317 to 5.105 over that table; narrower ranges quoted earlier were subset or endpoint readings.
 - Prior work (quick check, Dec 18): how the square-root term propagates through later iterates of an impact map
   is studied in dynamics; Simpson & Ghosh (arXiv 2602.22797, Feb 2026) treat resonant cases where it vanishes in
   some iterate. That is related and gets credit. No learning or imitation result using this one-step sign statement turned up (two web searches; no Google Scholar).
