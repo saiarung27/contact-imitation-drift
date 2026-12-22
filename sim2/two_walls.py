@@ -1,8 +1,8 @@
 """Close contacts on OPPOSITE walls (a mass rattling in a channel), the case where an impact pushes the learner
-TOWARD the next contact. close_coupling.py showed that with one wall an overshoot always makes the next tap a miss
-(the next margin shifts by a fixed NEGATIVE multiple of the deviation), so square-root jumps do not chain.
-Here walls sit at x = +W and x = -W and taps alternate direction, so an overshoot on one wall throws the learner
-harder at the other. Same exact event integrator: each control step uses S.physics on whichever half the mass is
+TOWARD the next contact. close_coupling.py measured, in its one-wall setup, that an overshoot made the next tap a miss
+(the next margin shifted by a negative multiple of the deviation there).
+Here walls sit at x = +W and x = -W and taps alternate direction, so an overshoot on one wall may
+throw the learner harder at the other in this setup; that is measured, not assumed. Same exact event integrator: each control step uses S.physics on whichever half the mass is
 in, mirrored for the left wall (valid because the mass cannot cross the channel within one 0.05 s step).
 """
 import numpy as np, json, sys

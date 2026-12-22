@@ -4,7 +4,10 @@ import ContactDrift.Basic
 # Lemma 2 of `proof/PROOF_1D.md`
 
 If two apex heights `h₁, h₂` are both within `D` of the expert margin `m`, then
-`|√(h₁⁺) - √(h₂⁺)| ≤ 2 G(m, D)` with `G(m, D) = min (√D, D / √|m|)`.
+`|√(h₁⁺) - √(h₂⁺)| ≤ 2 G(m, D)`, where `G(0, D) = √D` by convention and
+`G(m, D) = min (√D, D / √|m|)` for `m ≠ 0` (the `min` formula alone is undefined
+at `m = 0`; in particular `G m D ≤ D / √|m|` holds only for `m ≠ 0`, hence
+for almost every `m`).
 
 The hand proof splits into four cases (`m ≥ 2D`, `m ≤ -D`, `-D < m < 2D`, and the
 `1/2`-Hölder bound). The Lean proof follows the same cases. The constant `2` is the one stated
@@ -19,7 +22,7 @@ open Real
 lemma abs_sqrt_sub_sqrt_le_sqrt_abs {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |√a - √b| ≤ √|a - b| := by
   wlog hba : b ≤ a generalizing a b
-  · have := this hb ha (le_of_not_le hba)
+  · have := this hb ha (le_of_not_ge hba)
     rwa [abs_sub_comm, abs_sub_comm b a] at this
   have hsq : √b ≤ √a := Real.sqrt_le_sqrt hba
   rw [abs_of_nonneg (sub_nonneg.2 hsq), abs_of_nonneg (sub_nonneg.2 hba)]
@@ -69,13 +72,13 @@ theorem lemma2 (h₁ h₂ m D : ℝ) (h₁m : |h₁ - m| ≤ D) (h₂m : |h₂ -
     nlinarith [Real.sq_sqrt hD]
   have bound1 : |√a - √b| ≤ 2 * √D := hholder.trans h2D
   by_cases hm : m = 0
-  · simp only [G, hm, if_true]
+  · simp only [G, hm, ite_true]
     exact bound1
   -- for `m ≠ 0` we also need `|√a - √b| ≤ 2 D / √|m|`
   have bound2 : |√a - √b| ≤ 2 * (D / √|m|) := by
     have hm' : 0 < |m| := abs_pos.2 hm
     have hsm : 0 < √|m| := Real.sqrt_pos.2 hm'
-    rcases le_or_lt (2 * D) m with hbig | hsmall
+    rcases le_or_gt (2 * D) m with hbig | hsmall
     · -- case (ii): `m ≥ 2D`, both heights are at least `m / 2 ≥ m / 4 > 0`
       have hmpos : 0 < m := lt_of_le_of_ne (by linarith) (Ne.symm hm)
       have h1 : m / 4 ≤ a := by
@@ -95,7 +98,7 @@ theorem lemma2 (h₁ h₂ m D : ℝ) (h₁m : |h₁ - m| ≤ D) (h₂m : |h₂ -
         _ = |a - b| / √|m| := by rw [hq, abs_of_pos hmpos]
         _ ≤ (2 * D) / √|m| := div_le_div_of_nonneg_right hab hsm.le
         _ = 2 * (D / √|m|) := by ring
-    · rcases le_or_lt m (-D) with hneg | hmid
+    · rcases le_or_gt m (-D) with hneg | hmid
       · -- case (iii): `m ≤ -D`, both heights are `≤ 0`, so no impact for either
         have h1 : h₁ ≤ 0 := by linarith [le_abs_self (h₁ - m)]
         have h2 : h₂ ≤ 0 := by linarith [le_abs_self (h₂ - m)]
@@ -112,7 +115,7 @@ theorem lemma2 (h₁ h₂ m D : ℝ) (h₁m : |h₁ - m| ≤ D) (h₂m : |h₂ -
           ← Real.sqrt_mul (by positivity)]
         rw [Real.sqrt_le_left (by positivity)]
         nlinarith [abs_nonneg m]
-  simp only [G, hm, if_false]
+  simp only [G, hm, ite_false]
   rw [mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
   exact le_min bound1 bound2
 

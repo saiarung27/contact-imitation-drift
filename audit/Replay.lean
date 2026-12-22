@@ -1,7 +1,8 @@
 import Lean
 import Lean.Replay
 
-/-! Resubmit every project declaration to the Lean kernel, starting from the third-party
+/-! Resubmit every non-partial, non-unsafe project declaration to the Lean kernel (partial and
+unsafe declarations are skipped below), starting from the third-party
 imports of the first module. No project theorem is in the initial environment. Adapted from
 oeis-a403066 `audit/Replay.lean`. -/
 open Lean
@@ -43,4 +44,6 @@ def main : IO Unit := do
       `ContactDrift.Curved.Setting.event_bound_one_B, `ContactDrift.Curved.Obstacle.setting_g_lip] do
     unless env.contains name do
       throw (IO.userError s!"missing after replay: {name}")
+  unless total == 489 do
+    throw (IO.userError s!"expected exactly 489 declarations replayed, got {total}")
   IO.println s!"Kernel replay complete: {total} declarations."

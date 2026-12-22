@@ -8,10 +8,12 @@ Constant-acceleration model near the apex. The wall is at `x = 0` and the admiss
 `x(t) = h - a t² / 2`, `v(t) = -a t`, with `a > 0`.
 
 If `h > 0` the free flight crosses the wall at time `t₀ = -√(2ah)/a` with speed `√(2ah)`. Newton's
-law with restitution `E ∈ [0, 1]` resets the velocity to `-E √(2ah)`, and the run continues with
-the same acceleration. This file defines that hybrid run explicitly, checks that it is the
-solution (it starts at the wall, has the right derivatives, obeys Newton's law, and stays on the
-admissible side), and proves the jump formulas
+law with restitution `E ∈ [0, 1]` resets the velocity to `-E √(2ah)`. This file defines the free
+segment before impact and, separately, the explicitly defined post-impact segment from that Newton
+reset. It checks the free segment up to first contact and the post-impact segment (it starts at
+the wall, has the right derivatives, obeys Newton's law at the junction, and stays on the
+admissible side after impact). It does not define or identify a single piecewise hybrid
+trajectory joining the two segments. It proves the jump formulas for the post-impact segment
 
 * `v_hit(s) - v_free(s) = -(1 + E) √(2ah)`,
 * `x_hit(s) - x_free(s) = -(1 + E) (√(2ah) s + 2h)`.
@@ -66,7 +68,6 @@ lemma speed_sq (ha : 0 < a) (hh : 0 ≤ h) : speed a h ^ 2 = 2 * a * h := by
 lemma a_mul_tImpact (ha : 0 < a) : a * tImpact a h = -speed a h := by
   unfold tImpact
   field_simp
-  ring
 
 lemma speed_mul_tImpact (ha : 0 < a) (hh : 0 ≤ h) : speed a h * tImpact a h = -(2 * h) := by
   unfold tImpact
@@ -87,7 +88,7 @@ lemma tImpact_nonpos (ha : 0 < a) : tImpact a h ≤ 0 := by
   unfold tImpact
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 speed_nonneg) ha.le
 
-/-! ### The hybrid run is the solution -/
+/-! ### Free segment and post-impact segment, checked separately -/
 
 /-- The free flight reaches the wall at `t₀`. -/
 theorem xFree_tImpact (ha : 0 < a) (hh : 0 ≤ h) : xFree a h (tImpact a h) = 0 := by
@@ -125,26 +126,28 @@ theorem vHit_tImpact (ha : 0 < a) : vHit a h E (tImpact a h) = -E * vFree a (tIm
 theorem hasDerivAt_xFree (t : ℝ) : HasDerivAt (xFree a h) (vFree a t) t := by
   have h1 := ((hasDerivAt_id t).pow 2).const_mul a |>.div_const 2 |>.const_sub h
   convert h1 using 1
-  simp [vFree]
-  ring
+  · funext x; simp [xFree]
+  · simp [vFree]; ring
 
 theorem hasDerivAt_vFree (t : ℝ) : HasDerivAt (vFree a) (-a) t := by
   have h1 := ((hasDerivAt_id t).const_mul a).neg
   convert h1 using 1
-  simp
+  · funext x; simp [vFree]
+  · simp
 
 theorem hasDerivAt_xHit (t : ℝ) : HasDerivAt (xHit a h E) (vHit a h E t) t := by
   have h1 : HasDerivAt (fun s => s - tImpact a h) 1 t := (hasDerivAt_id t).sub_const _
   have h2 := (h1.const_mul (-(E * speed a h))).sub (((h1.pow 2).const_mul a).div_const 2)
   convert h2 using 1
-  simp only [vHit, Nat.cast_ofNat]
-  ring
+  · funext x; simp only [xHit, Pi.sub_apply, Pi.pow_apply]
+  · simp only [vHit, Nat.cast_ofNat]; ring
 
 theorem hasDerivAt_vHit (t : ℝ) : HasDerivAt (vHit a h E) (-a) t := by
   have h1 : HasDerivAt (fun s => s - tImpact a h) 1 t := (hasDerivAt_id t).sub_const _
   have h2 := (h1.const_mul a).const_sub (-(E * speed a h))
   convert h2 using 1
-  ring
+  · funext x; simp only [vHit]
+  · ring
 
 /-- After the impact the run stays on the admissible side (no second impact). -/
 theorem xHit_nonpos (ha : 0 < a) (hE : 0 ≤ E) {t : ℝ} (ht : tImpact a h ≤ t) :
@@ -187,15 +190,20 @@ theorem incoming_difference (t : ℝ) :
   · simp [xFree]
   · ring
 
-/-- After the learner's impact its velocity differs from the grazing expert's (free flight) by
-`(1 + E) √(2ah)`. -/
+/-- For `a > 0` and `E ≥ 0`, at every time `s` the learner's post-impact velocity
+formula `vHit a h E s` differs in absolute value from the grazing expert's free-flight
+velocity `vFree a s` by exactly `(1 + E) √(2ah)` (`speed a h`, which is `0` when
+`h ≤ 0`). The identity is stated for every `s`, not only after the impact time. -/
 theorem outgoing_difference (ha : 0 < a) (hE : 0 ≤ E) (s : ℝ) :
     |vHit a h E s - vFree a s| = (1 + E) * speed a h := by
   rw [jump_v ha, neg_mul, abs_neg, abs_of_nonneg (mul_nonneg (by linarith) speed_nonneg)]
 
-/-- **Tightness (Theorem 1, lower bound).** For any constant `C` there is an incoming deviation
-`h > 0` whose outgoing velocity deviation `(1 + E) √(2ah)` exceeds `C h`. So no bound linear in
-the incoming deviation holds at a graze, whatever the chunk length. -/
+/-- **Tightness (Theorem 1, lower bound).** For any constant `C` there is
+an incoming deviation `h > 0` whose outgoing velocity deviation
+`(1 + E) √(2ah)` exceeds `C h`. So no bound linear in the incoming
+deviation holds at a graze in this constant-acceleration event map. The
+statement contains no action chunks, and no claim is made here for
+chunked policies. -/
 theorem grazing_not_lipschitz (ha : 0 < a) (hE : 0 ≤ E) (C : ℝ) :
     ∃ h > 0, C * h < (1 + E) * speed a h := by
   set h₀ := a / (C ^ 2 + 1) with hh₀
@@ -213,8 +221,11 @@ theorem grazing_not_lipschitz (ha : 0 < a) (hE : 0 ≤ E) (C : ℝ) :
     nlinarith [speed_nonneg (a := a) (h := h₀)]
   linarith [le_abs_self (C * h₀)]
 
-/-- Quantitative form: if the learner's apex height is at least `c ε`, the outgoing velocity
-deviation is at least `(1 + E) √(2 a c ε)`, which is order `√ε`. -/
+/-- Quantitative form: for `a > 0`, `E ≥ 0` and `c * ε ≤ h`, the quantity
+`(1 + E) * speed a h` -- the outgoing velocity deviation of `outgoing_difference` --
+is at least `(1 + E) √(2 a (c ε))`. The order-`√ε` reading needs `c ε ≥ 0` with
+`c` a fixed positive constant; no such hypothesis is in the statement, and for
+`c ε < 0` the square root on the left is `0` in Lean's convention. -/
 theorem outgoing_ge (ha : 0 < a) (hE : 0 ≤ E) {c ε : ℝ} (hcε : c * ε ≤ h) :
     (1 + E) * √(2 * a * (c * ε)) ≤ (1 + E) * speed a h := by
   unfold speed

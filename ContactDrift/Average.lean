@@ -3,9 +3,16 @@ import ContactDrift.WorstCase
 /-!
 # Average case: Theorem 2 and its corollary
 
-Theorem 2 of `proof/PROOF_1D.md`. At a fixed event spacing `τ` that does not depend on `ε`, the
-mean deviation stays of order `ε`, provided each event margin, given the incoming deviation, has
-a density at most `p` on `[-M, M]` (assumption (AC)).
+Theorem 2 of `proof/PROOF_1D.md`. Under (A) off events, (B) at events, (S)
+event spacing and (I) the initial bound `δ 0 ≤ b / (1 - ρ) * ε` almost
+surely, together with the positivity, measurability and non-negativity
+hypotheses in the statement (`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`,
+`0 ≤ ε`, `0 ≤ p`, `0 < M`), at a fixed event spacing `τ` that does not
+depend on `ε` and satisfies the contraction threshold
+`ρ^(τ-1)(ρ̄ + Kκ) ≤ 1/2`, the mean deviation is at most of order `ε` as an upper bound, not exactly linear in `ε`, provided
+each event margin, given the incoming deviation, has a density at most `p`
+on `[-M, M]` (assumption (AC)). Fixed spacing alone is not enough: (AC) and
+the threshold are part of the result.
 
 ## How (AC) is stated
 
@@ -21,11 +28,18 @@ integrability side conditions.
 
 ## Corrections to the hand statement
 
-* The hand proof states `E δ_t ≤ 2 (ρ̄ + K κ) A₀ ε` for all `t`. Before the first event the mean
-  can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean statement uses
-  `max (2 (ρ̄ + K κ), 1) A₀ ε`; the two agree when `ρ̄ + K κ ≥ 1/2`.
-* The key bound `E[G(m, D) | D] ≤ κ D` is proved for every `D > 0` by the single estimate
-  `G ≤ D / √|m|`, so the hand proof's case split `D ≤ M` / `D > M` is not needed.
+* An earlier hand draft stated `E δ_t ≤ 2 (ρ̄ + K κ) A₀ ε` for all `t`. Before the first
+  event the mean can reach `(A₀ - 1) ε`, which is larger when `ρ̄ + K κ < 1/2`. The Lean
+  statement uses `max (2 (ρ̄ + K κ), 1) A₀ ε`, and the hand draft now uses that same
+  corrected constant; the two agree with the old draft value when `ρ̄ + K κ ≥ 1/2`.
+* The key bound `E[G(m, D) | D] ≤ κ D` is conditional, not unconditional: in the
+  formal statement it needs assumption (AC) through the Markov kernel, `D ≥ 0`
+  almost surely, measurability and non-negativity of the deviation, `p ≥ 0` and
+  `M > 0`. Inside that statement it is proved for every `D > 0` by the single estimate
+  `G m D ≤ D / √|m|`, which holds only for `m ≠ 0` (`G_le_div`; at `m = 0`,
+  `G 0 D = √D` by convention and `D / √|m|` is not the bound) and hence for almost
+  every `m`, which is all the integral uses. So the hand proof's case split
+  `D ≤ M` / `D > M` is not needed.
 -/
 
 namespace ContactDrift
@@ -98,7 +112,7 @@ theorem lintegral_G_le_kappa {μ : Measure ℝ} [IsProbabilityMeasure μ] {p M :
     (hM : 0 < M)
     (hμ : μ.restrict (Icc (-M) M) ≤ ENNReal.ofReal p • volume.restrict (Icc (-M) M)) (D : ℝ) :
     ∫⁻ m, ENNReal.ofReal (G m D) ∂μ ≤ ENNReal.ofReal (kappa p M * D) := by
-  rcases lt_or_le D 0 with hD | hD
+  rcases lt_or_ge D 0 with hD | hD
   · have h0 : ∀ m, ENNReal.ofReal (G m D) = 0 := fun m =>
       ENNReal.ofReal_eq_zero.2 ((G_le_sqrt m D).trans (Real.sqrt_eq_zero'.2 hD.le).le)
     simp [h0]
@@ -169,9 +183,11 @@ lemma lintegral_comp_kernel_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
         simp_rw [ENNReal.ofReal_mul hc]
         exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
-/-- **Mean-level envelope.** If the mean deviation obeys (A) off events, each event step
-multiplies the mean incoming deviation by at most `L`, events are spaced by `τ`, and
-`ρ^(τ-1) L ≤ 1/2`, then `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. Theorem 2 and its
+/-- **Mean-level envelope.** If the deviation is non-negative and obeys (A)
+off events and (I) `δ 0 ≤ b / (1 - ρ) * ε` almost surely, each event step
+multiplies the mean incoming deviation by at most `L`, events are spaced by
+`τ` as in (S), `ρ^(τ-1) L ≤ 1/2`, and `0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ε`,
+`0 ≤ L`, then `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. Theorem 2 and its
 several-contact version both reduce to this. -/
 theorem mean_envelope {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ}
@@ -292,10 +308,13 @@ lemma event_mean_single {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPr
         rw [← mul_assoc, ← ENNReal.ofReal_mul hK, ← add_mul,
           ← ENNReal.ofReal_add hρbar (mul_nonneg hK hκ0)]
 
-/-- **Theorem 2 (average case).** Under (A), (B), (S) and (AC), at a fixed spacing with
-`ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean deviation satisfies
-`E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The constant does not depend on `ε`, on the
-horizon, or on the number of events. -/
+/-- **Theorem 2 (average case).** Under (A), (B), (S), (I) and (AC), with
+`0 ≤ ρ < 1`, `0 ≤ b`, `0 ≤ ρ̄`, `0 ≤ K`, `0 ≤ ε`, `0 ≤ p`, `0 < M`,
+measurability and non-negativity of the deviation process, at a fixed
+spacing with `ρ^(τ-1) (ρ̄ + K κ) ≤ 1/2` (no dependence on `ε`), the mean
+deviation satisfies `E δ_t ≤ max (2 (ρ̄ + K κ), 1) A₀ ε` for every `t`. The
+constant does not depend on `ε`, on the horizon, or on the number of
+events. -/
 theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε)
@@ -317,13 +336,18 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
   refine mean_envelope P ev δ hρ0 hρ1 hb hε (by positivity) hδnn hδ0 hA ?_ hS hτ
   intro t h
   obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h
-  haveI := hκM
+  have := hκM
   exact event_mean_single P hρbar hK hε hp hM (hδmeas t) (hmmeas t) (hδnn t) (hB t h) κ hκd hlaw
 
-/-- **Corollary (imitation gap).** If every per-step mean deviation is at most `C ε` (Theorem 2
-gives `C = max (2 (ρ̄ + K κ), 1) A₀`) and the per-step cost is `L_c`-Lipschitz in the state, the
-mean absolute difference of the total costs over `T` steps is at most `L_c T C ε`: linear in `ε`
-and in the horizon. -/
+/-- **Corollary (imitation gap).** The formal hypotheses are `0 ≤ Lc`,
+measurability and non-negativity of the deviation `δ`, a per-step mean bound
+`∫⁻ ω, ENNReal.ofReal (δ t ω) ∂P ≤ ENNReal.ofReal Cε` for a single parameter
+`Cε`, and the pointwise cost bound `|cL t ω - cE t ω| ≤ Lc * δ t ω`. The
+conclusion is the upper bound `Lc * T * Cε`. Reading `Cε` as `C * ε` needs
+`C ≥ 0` and `ε ≥ 0` as well; Theorem 2 then gives
+`C = max (2 (ρ̄ + K κ), 1) A₀`. Lipschitz cost alone is not the hypothesis: it
+gives the pointwise bound only when `δ t ω` bounds the state distance. The
+bound is at most linear in `ε` and in the horizon, not an exact rate. -/
 theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (δ cE cL : ℕ → Ω → ℝ) {Lc Cε : ℝ} (hLc : 0 ≤ Lc)
     (hδmeas : ∀ t, Measurable (δ t)) (hδnn : ∀ t ω, 0 ≤ δ t ω)
@@ -340,7 +364,7 @@ theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         apply ENNReal.ofReal_le_ofReal
         exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun t _ => hc t ω)
     _ = ∑ t ∈ Finset.range T, ∫⁻ ω, ENNReal.ofReal (Lc * δ t ω) ∂P :=
-        lintegral_finset_sum _ (fun t _ => ENNReal.measurable_ofReal.comp ((hδmeas t).const_mul Lc))
+        lintegral_finsetSum _ (fun t _ => ENNReal.measurable_ofReal.comp ((hδmeas t).const_mul Lc))
     _ ≤ ∑ _t ∈ Finset.range T, ENNReal.ofReal Lc * ENNReal.ofReal Cε := by
         apply Finset.sum_le_sum
         intro t _
@@ -350,7 +374,7 @@ theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         exact hmean t
     _ = ENNReal.ofReal (Lc * T * Cε) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        rcases le_or_lt 0 Cε with hC | hC
+        rcases le_or_gt 0 Cε with hC | hC
         · rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul hLc,
             ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
           congr 1; ring

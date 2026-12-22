@@ -36,4 +36,4 @@ for o in offs:
     hs.append(hv); jumps.append(np.abs(Pw - Pn).max())
 hs = np.array(hs); jumps = np.array(jumps)
 for o, hv, jv in zip(offs, hs, jumps): print(f"3. offset {o:.0e}: overshoot h {hv:.2e}  max position change vs free {jv:.2e}  ratio/sqrt(h) {jv/np.sqrt(hv):.3f}")
-print("3. fitted exponent:", np.polyfit(np.log(hs), np.log(jumps), 1)[0])
+print("3. fitted exponent: %.6f" % np.polyfit(np.log(hs), np.log(jumps), 1)[0])  # rounded: last digits vary across BLAS builds

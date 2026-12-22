@@ -1,12 +1,12 @@
-"""Closely spaced contacts: does a physical task reproduce the exponent loss of Proposition 3 / 1b?
+"""Closely spaced contacts: does a physical task show exponent loss at fixed spacing? (Proposition 3 is conditional on its step inequalities and Proposition 1b needs K > 0 and 0 < rho < 1; neither by itself predicts this setup.)
 Sequence of N taps, each tuned so the EXPERT grazes the wall exactly (the worst-case geometry). The tap
 duration TAP_D sets the spacing between contacts. Closed-loop decay rate is about 5 per second (KP=40, KD=10),
 so with TAP_D = 4 s the error from one graze is gone (factor ~e^-20) before the next, while with TAP_D = 0.5 s
 only a factor ~e^-2.5 decays between grazes.
 Learner: same policy plus Gaussian action noise eps per step (k = 1). For each tap we record the sup of
 |x_l - x_e| over that tap's window, then fit the exponent alpha in max_dev ~ eps^alpha across eps.
-Prediction: separated taps -> alpha ~ 1/2 for every tap; close taps -> alpha falls with the tap index
-(1/2, 1/4, 1/8, ... in the idealised recursion) until it saturates.
+Question: separated taps -> alpha ~ 1/2 for every tap; close taps -> does alpha fall with the tap
+index, as the conditional iteration would give if its step inequalities held?
 Second part: the same spacings with margins spread uniformly +-2% (the average case) -> mean dev/eps should
 stay flat in eps for every tap.
 """

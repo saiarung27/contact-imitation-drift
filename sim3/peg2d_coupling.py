@@ -1,6 +1,6 @@
-"""Sign of the coupling gamma in 2D (Proposition 3b): push tap 1 just past grazing (overshoot h1), let it hit its wall,
+"""Sign of the coupling gamma in 2D, the one-step quantity in Proposition 3b: push tap 1 just past grazing (overshoot h1), let it hit its wall,
 then remove both walls at the end of tap 1's window and measure how far tap 2 now reaches past ITS target wall (h2,
-exact vertex tracking). gamma > 0 (tap 2 pushed toward its wall) is the chaining case. dev1 = max |p - p_expert| in tap 1."""
+exact vertex tracking). gamma > 0 means tap 2 is pushed toward its wall in this measurement; no multi-event consequence is claimed from the sign alone. dev1 = max |p - p_expert| in tap 1."""
 import numpy as np, json, peg2d as G
 def run(amps, E, wot, walls_until_step, NT):
     N, d = G.walls(); h = G.DT/G.SUB; n = amps.shape[0]

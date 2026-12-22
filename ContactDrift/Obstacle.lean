@@ -13,9 +13,15 @@ is outside, `g(q, v) = R² - ‖q‖² ≤ 0`. Then
 * the Newton impact direction is `V(q, v) = (0, -q / (2 ‖q‖²))`, the normal direction in velocity
   space scaled so that `g₁(z - c V z) = g₁(z) - c`.
 
-`setting` builds the `Setting` on the region `R/2 ≤ ‖q‖ ≤ Q`, `‖v‖ ≤ V_m`, with explicit Lipschitz
-constants. So `Setting.event_bound` and `Setting.event_bound_one` apply to a point bouncing off a
-round obstacle in any dimension.
+`setting` builds the structural `Setting` on the region `R/2 ≤ ‖q‖ ≤ Qm`, `‖v‖ ≤ Vm`, with
+explicit Lipschitz constants, and `setting_g_lip` gives the Lipschitz gap there. The parameters
+need care: the formal construction assumes `0 < R`, `0 ≤ Qm` and `0 ≤ Vm`, but the region is empty
+unless `R/2 ≤ Qm`, and a nonempty region still does not give a physical bouncing instance or the
+event-bound hypotheses. Applying `Setting.event_bound` or `Setting.event_bound_one` still needs
+runs staying in that region and obeying the free dynamics, the apex, curvature and impact-window
+hypotheses of the theorem being used, post-impact free trajectories from the resets, and, for the
+both-impact form, its speed bound. A positive lower speed bound along the relevant runs is still
+needed, since the curvature `-g₂ = 2 ‖v‖²` must stay at least `a_L > 0` there.
 -/
 
 namespace ContactDrift.Curved.Obstacle
@@ -61,7 +67,7 @@ theorem DgObs_F (z : W × W) : DgObs z (FObs z) = g₁Obs z := by
   simp [DgObs, FObs, g₁Obs]
 
 theorem Dg₁Obs_F (z : W × W) : Dg₁Obs z (FObs z) = g₂Obs z := by
-  simp [Dg₁Obs, FObs, g₂Obs, fderivInnerCLM_apply, real_inner_self_eq_norm_sq]
+  simp [Dg₁Obs, FObs, g₂Obs, fderivInnerCLM_apply]
 
 omit [InnerProductSpace ℝ W] in
 /-- The gap curvature is `2 ‖v‖²`. -/
@@ -125,7 +131,7 @@ noncomputable def setting (R Qm Vm : ℝ) (hR : 0 < R) (hQm : 0 ≤ Qm) (hVm : 0
       _ ≤ 2 * (‖z - z'‖ * Vm + Qm * ‖z - z'‖) := by
           rw [hsplit]
           gcongr
-          exact (abs_add _ _).trans (add_le_add h1 h2)
+          exact (abs_add_le _ _).trans (add_le_add h1 h2)
       _ = 2 * (Vm + Qm) * ‖z - z'‖ := by ring
   lip₂ := fun z hz z' hz' => by
     have hv := norm_snd_le (z - z')
@@ -165,13 +171,12 @@ noncomputable def setting (R Qm Vm : ℝ) (hR : 0 < R) (hQm : 0 ≤ Qm) (hVm : 0
           gcongr
       _ = 2 / R ^ 2 * ‖z - z'‖ := by
           field_simp
-          ring
   bddV := fun z hz => by
     have hz0 : 0 < ‖z.1‖ := lt_of_lt_of_le (by positivity) hz.1
     simp only [VObs, Prod.norm_def, norm_zero]
     rw [max_eq_right (norm_nonneg _), norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
       abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2), abs_of_pos (by positivity)]
-    rw [show 1 / 2 * ((‖z.1‖ ^ 2)⁻¹ * ‖z.1‖) = 1 / (2 * ‖z.1‖) by field_simp; ring]
+    rw [show 1 / 2 * ((‖z.1‖ ^ 2)⁻¹ * ‖z.1‖) = 1 / (2 * ‖z.1‖) by field_simp]
     rw [div_le_div_iff₀ (by positivity) hR]
     linarith [hz.1]
   gV := fun z _ c => by

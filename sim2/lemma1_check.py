@@ -3,6 +3,7 @@ import numpy as np, exact_sim as S
 from experiments import expert_traj
 g = S.grazing_amps(1); T = S.horizon(1)
 hs = np.logspace(-9, -3, 13)
+results = {}
 for E in (0.0, 0.5):
     # find amplitude whose free (no-wall) peak overshoots W by h, by bisection on amplitude
     amps = []
@@ -21,3 +22,13 @@ for E in (0.0, 0.5):
     slope = np.polyfit(np.log(hs[:9]), np.log(dv[:9]), 1)[0]
     print(f"E={E}: dv one step after impact for h=1e-9..1e-3:", " ".join(f"{d:.2e}" for d in dv))
     print(f"   fitted exponent (h<=1e-5): {slope:.3f}  (Lemma 1 predicts 0.5); dv/sqrt(h): " + " ".join(f"{d/np.sqrt(x):.3f}" for d, x in zip(dv, hs)))
+
+    results[E] = (dv / np.sqrt(hs), slope)
+# Quoted values are asserted so reproduce.sh fails if they change.
+assert abs(results[0.0][0][0] - 0.088) < 0.0005
+assert abs(results[0.5][0][0] - 0.132) < 0.0005
+assert abs(results[0.5][0][0] / results[0.0][0][0] - 1.50) < 0.005
+assert abs(results[0.0][0][6] - 0.083) < 0.0005
+assert abs(results[0.5][0][6] - 0.124) < 0.0005
+assert abs(results[0.0][1] - 0.475) < 0.0005
+print("lemma1 quoted values asserted")

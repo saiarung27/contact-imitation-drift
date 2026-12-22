@@ -15,18 +15,26 @@ wall at `tᵢ = t* - √(2aH)/a` with normal speed `√(2aH)`.
 
 Proved here:
 
-* the hybrid run is the solution: first contact at `tᵢ`, Newton's law there, correct derivatives,
-  and it stays on the admissible side afterwards;
-* exact outgoing state, valid for every `H` (for `H ≤ 0` there is no impact):
+* the free segment up to first contact at `tᵢ` and the explicitly defined post-impact segment
+  from the Newton reset are checked separately: Newton's law at the junction, correct derivatives,
+  and admissibility after impact. No single piecewise hybrid trajectory joining them is defined
+  or identified;
+* exact outgoing post-impact state formula, valid for every `H` (for `H ≤ 0` there is no impact):
   `v_out = v + s g - (1 + E) √(2aH⁺) ν`,
   `q_out = q + s v + (s²/2) g - (1 + E) (√(2aH⁺) (s - t*) + 2 H⁺) ν`;
-* the event bound for two different states, with their own apex times
-  (`event_bound_v`, `event_bound_q`), which with the input bounds `apexHeight_lipschitz`,
-  `apexTime_lipschitz` is assumption (B) of the hand proof in this model.
+* velocity and position bounds for two different states, with their own apex times
+  (`event_bound_v`, `event_bound_q`), together with the input bounds `apexHeight_lipschitz` and
+  `apexTime_lipschitz`. These are ingredients only: they are not assumption (B), not a general
+  event bound, and no theorem here composes them into (B) or into a summed state bound. In
+  particular `event_bound_q` carries a free-flight difference, a term proportional to
+  `|s - t*₁| G(m, D)`, a term `speed₂ |t*₁ - t*₂|` with the second run's impact speed unbounded in
+  the statement, and `2 |H₁ - H₂|`, none of which is bounded by the incoming deviation alone
+  without further hypotheses.
 
-The general case (curved constraints, state-dependent forces, a mass matrix) is proved separately
-in `CurvedApex`, `CurvedGap` and `CurvedStep`, by comparing two trajectories with Gronwall and the
-gap curvature bounds, without differentiating the flow.
+Curved constraints, state-dependent forces and a mass matrix are treated separately in
+`CurvedApex`, `CurvedGap` and `CurvedStep`, by comparing two trajectories with Gronwall and the
+gap curvature bounds, without differentiating the flow; those event bounds likewise carry their
+own explicit conditions and are not composed with the abstract recursion here.
 -/
 
 namespace ContactDrift.FlatWall
@@ -105,7 +113,7 @@ lemma speed_eq (ha : 0 < a) (q v : W) :
   unfold speed
   rw [sqrt_max_zero, Real.sqrt_mul (by positivity)]
 
-/-! ### The hybrid run is the solution -/
+/-! ### Free segment and post-impact segment, checked separately -/
 
 /-- The free flight reaches the wall at `tᵢ`. -/
 theorem inner_qF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) {q v : W}
@@ -114,6 +122,7 @@ theorem inner_qF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) {q v : W}
   have hs := speed_sq ha hH
   unfold tImpact
   field_simp
+  ring
   nlinarith
 
 /-- Before `tᵢ` the free flight is strictly on the admissible side: `tᵢ` is the first contact. -/
@@ -142,6 +151,7 @@ theorem inner_vF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) (q v : W) :
   rw [inner_vF ha hg]
   unfold tImpact
   field_simp
+  ring
 
 /-- Newton's law at the impact: `v⁺ = v⁻ - (1 + E) ⟪ν, v⁻⟫ ν`. -/
 theorem vH_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) (q v : W) :
@@ -174,7 +184,8 @@ theorem hasDerivAt_qH (q v : W) (t : ℝ) : HasDerivAt (qH a E ν g q v) (vH a E
     (((hasDerivAt_id t).sub_const _).const_mul _).smul_const ν
   have h2 := (hasDerivAt_qF (g := g) q v t).sub h1
   convert h2 using 1
-  simp [vH]
+  · funext s; simp [qH, qF]
+  · simp [vH]
 
 theorem hasDerivAt_vH (q v : W) (t : ℝ) : HasDerivAt (vH a E ν g q v) g t := by
   have h := (hasDerivAt_vF (g := g) v t).sub_const (((1 + E) * speed a ν q v) • ν)
@@ -221,6 +232,7 @@ theorem qH_eq_qOut (ha : 0 < a) {q v : W} (hH : 0 ≤ apexHeight a ν q v) (s : 
   congr 2
   unfold tImpact
   field_simp
+  ring
   linear_combination (1 + E) * hs
 
 /-- If `H ≤ 0` the outgoing position `qOut` is the free-flight position. -/
@@ -316,11 +328,11 @@ theorem apexHeight_lipschitz (ha : 0 < a) (hν : ‖ν‖ = 1) (q₁ v₁ q₂ v
       div_le_div_iff_of_pos_right (by positivity)]
     rw [show w₁ ^ 2 - w₂ ^ 2 = (w₁ + w₂) * (w₁ - w₂) by ring, abs_mul]
     calc |w₁ + w₂| * |w₁ - w₂| ≤ (|w₁| + |w₂|) * ‖v₁ - v₂‖ :=
-          mul_le_mul (abs_add _ _) hw (abs_nonneg _) (by positivity)
+          mul_le_mul (abs_add_le _ _) hw (abs_nonneg _) (by positivity)
       _ = (|w₁| + |w₂|) * ‖v₁ - v₂‖ := rfl
   calc |⟪ν, q₁⟫_ℝ + w₁ ^ 2 / (2 * a) - (⟪ν, q₂⟫_ℝ + w₂ ^ 2 / (2 * a))|
       = |(⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ) + (w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a))| := by ring_nf
-    _ ≤ |⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ| + |w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a)| := abs_add _ _
+    _ ≤ |⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ| + |w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a)| := abs_add_le _ _
     _ ≤ ‖q₁ - q₂‖ + (|w₁| + |w₂|) / (2 * a) * ‖v₁ - v₂‖ := add_le_add hq hsq
 
 /-- The apex time is Lipschitz in the velocity: `|t*₁ - t*₂| ≤ ‖v₁ - v₂‖ / a`. -/
@@ -336,19 +348,37 @@ end Model
 
 /-! ### Two walls grazed in the same step
 
-`proof/PROOF_GENERAL.md` says two constraints grazed in the same step "add their terms". The
+An earlier draft of `proof/PROOF_GENERAL.md` said two constraints grazed in the same step "add
+their terms" without the orthogonality scope below; the current draft states that scope. The
 impact on wall 1 kicks the velocity by `c₁ ν₁` with `c₁ = (1 + E₁) √(2a₁H₁⁺)`, and that kick
 changes wall 2's apex height by an exact amount (`wall2_after_wall1`):
 `H₂' = H₂ + γ √(H₁⁺) + β H₁⁺`, with
 `γ = -(1 + E₁) √(2a₁) ⟪ν₁, ν₂⟫ ⟪ν₂, v⟫ / a₂` (`v` the velocity at the wall-1 impact) and
 `β = (1 + E₁)² 2a₁ ⟪ν₁, ν₂⟫² / (2a₂) ≥ 0`.
 
-* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and the terms add
-  (`two_walls_add`, `event_bound_two_orthogonal`).
-* `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): at an exact
-  wall-2 graze the second square root is of order `H₁^(1/4)`, not bounded by any `C √H₁`
-  (`wall2_not_sqrt`). So the "add their terms" bound is false in that case; this is
-  Proposition 3b inside one step.
+* Orthogonal normals: `H₂' = H₂`, the two corrections are independent and
+  the velocity terms add, each with its own apex deviation. The addition
+  itself is `two_walls_add`, under its hypotheses `0 < a₁`, `0 < a₂`,
+  `⟪ν₂, g⟫ = -a₂` and `⟪ν₁, ν₂⟫ = 0`. `event_bound_two_orthogonal` is
+  only the algebraic bound on the resulting velocity expression
+  `vF - c₁ν₁ - c₂ν₂`; it has no orthogonality hypothesis (and no
+  hypothesis on `g`) of its own, so it is an ingredient for the two-wall
+  reading only together with `two_walls_add`, which identifies that
+  expression with the sequential outgoing velocity. That addition does
+  not by itself compose into the summed state bound. The summed bound is
+  not proved for general non-positive coupling either: the claim that
+  non-positive coupling suffices appeared in version 1.0.0, was withdrawn
+  with it, and remains unproved, with no counterexample claimed here
+  (manuscript, Section 6).
+* `γ > 0` (wall 2 still approached and `⟪ν₁, ν₂⟫ < 0`, e.g. a channel or two fingers): the
+  wall-2 term is `√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)`. The positive parts matter: an apex height
+  `H₁` can be negative, where a bare `√H₁` would not be the quantity in the identity. At an
+  exact wall-2 graze (`H₂ = 0`), as `H₁` decreases to `0` through positive values, the term is
+  of order `H₁^(1/4)` and is not bounded by any `C √(H₁⁺)` (`wall2_not_sqrt`). The same
+  fourth-root order holds when `H₂` is of order `√(H₁⁺)` with a positive combined
+  coefficient. For fixed `H₂ > 0` the term instead tends to `√(H₂⁺)` as `H₁ → 0`. The exact graze is one case of the
+  fourth-root regime, not the only one. That term alone does not construct a failure of the
+  summed event bound, and none is claimed here. This is the same one-step algebra as Proposition 3b.
 -/
 
 section TwoWalls
@@ -418,7 +448,15 @@ theorem two_walls_add {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 <
   unfold vF
   module
 
-/-- **Event bound with two orthogonal walls in one step**: the two square-root terms add. -/
+/-- **Algebraic velocity bound for the two-wall expression.** This bounds the
+difference of the expressions `vF g v s - c₁ν₁ - c₂ν₂` for two states, each
+term with its own apex deviation. It has no orthogonality hypothesis and no
+hypothesis on `g`: by itself it does not say that this expression is the
+outgoing velocity of two sequential impacts. That identification is
+`two_walls_add`, which needs `0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂` and
+`⟪ν₁, ν₂⟫ = 0`; only together with `two_walls_add` is this an ingredient for
+the orthogonal two-wall reading. It does not by itself compose into the
+summed state bound. -/
 theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (hν₁ : ‖ν₁‖ = 1) (hν₂ : ‖ν₂‖ = 1) (hE₁ : 0 ≤ E₁) (hE₂ : 0 ≤ E₂)
     {q₁ v₁ q₂ v₂ : W} {m₁ m₂ D₁ D₂ : ℝ}
@@ -452,9 +490,13 @@ theorem event_bound_two_orthogonal {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W}
     _ ≤ ‖v₁ - v₂‖ + 2 * (1 + E₁) * √(2 * a₁) * G m₁ D₁ + 2 * (1 + E₂) * √(2 * a₂) * G m₂ D₂ := by
         linarith
 
-/-- **Positive coupling breaks additivity.** If wall 2 is grazed exactly (`H₂ = 0`) and `γ > 0`,
-the wall-2 square-root term after the wall-1 impact, `√((γ √h + β h)⁺)` with `h = H₁`, is not
-bounded by any `C √h`. -/
+/-- **Positive coupling: the wall-2 term is not `O(√(H₁⁺))` at an exact graze.** If wall 2 is
+grazed exactly (`H₂ = 0`) and `γ > 0`, the wall-2 square-root term after the wall-1 impact,
+`√((γ √(h⁺) + β h⁺)⁺)` with `h = H₁ > 0`, is not bounded by any `C √(h⁺)`. This statement
+is the exact-graze case, with `h` ranging over positive values. In general the term is
+`√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)`, with the positive parts kept because `H₁` can be negative.
+It also has fourth-root order when `H₂` is of order `√(H₁⁺)` with a positive combined
+coefficient. For fixed `H₂ > 0` it instead tends to `√(H₂⁺)` as `H₁ → 0`. -/
 theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     ∃ h > 0, C * √h < √(max (γ * √h + β * h) 0) := by
   set x := √γ / (|C| + 1) with hx
@@ -477,15 +519,19 @@ theorem wall2_not_sqrt {γ β : ℝ} (hγ : 0 < γ) (hβ : 0 ≤ β) (C : ℝ) :
     _ < √γ * x := mul_lt_mul_of_pos_right hCx hx0
     _ ≤ _ := hlow
 
-/-- When `γ > 0` and when `γ < 0`: with wall 2 still approached at the wall-1 impact
-(`⟪ν₂, v⟫ > 0`), `γ > 0` exactly when `⟪ν₁, ν₂⟫ < 0`. -/
+/-- Sign of the coupling `γ = -(1 + E₁) √(2a₁) k w / a₂` of `wall2_after_wall1`,
+where `k = ⟪ν₁, ν₂⟫` and `w = ⟪ν₂, vF g v (tImpact a₁ ν₁ q v)⟫` is wall 2's approach
+speed at the wall-1 impact time. Under the hypotheses `a₁ > 0`, `a₂ > 0`, `E₁ ≥ 0`
+and `w > 0` (wall 2 still approached at the wall-1 impact), `γ > 0` exactly when
+`k < 0`, i.e. exactly when `⟪ν₁, ν₂⟫ < 0`. This is the `γ > 0` half only; no
+statement about `γ < 0` or `γ = 0` is made here. -/
 theorem coupling_sign {a₁ a₂ E₁ k w : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hE₁ : 0 ≤ E₁)
     (hw : 0 < w) : (0 < -(1 + E₁) * √(2 * a₁) * k * w / a₂ ↔ k < 0) := by
   have hs : 0 < √(2 * a₁) := Real.sqrt_pos.2 (by positivity)
   constructor
   · intro h
     by_contra hk
-    push_neg at hk
+    push Not at hk
     have : -(1 + E₁) * √(2 * a₁) * k * w / a₂ ≤ 0 := by
       apply div_nonpos_of_nonpos_of_nonneg _ ha₂.le
       have : 0 ≤ (1 + E₁) * √(2 * a₁) * k * w := by positivity
@@ -548,8 +594,10 @@ theorem corner_jump_le (l₁ l₂ : List (ℝ × W))
   calc ‖impacts l₁ v - impacts l₂ v‖ ≤ ‖impacts l₁ v‖ + ‖impacts l₂ v‖ := norm_sub_le _ _
     _ ≤ 2 * ‖v‖ := by linarith
 
-/-- **How much the impact order matters.** Swapping two Newton impacts changes the outcome by
-`(1 + E₁)(1 + E₂) ⟪ν₁, ν₂⟫ (⟪ν₂, v⟫ ν₁ - ⟪ν₁, v⟫ ν₂)`. -/
+/-- **Exact effect of swapping two impacts.** Swapping two Newton impacts changes the outcome by
+`(1 + E₁)(1 + E₂) ⟪ν₁, ν₂⟫ (⟪ν₂, v⟫ ν₁ - ⟪ν₁, v⟫ ν₂)`. Only this formula, and the sufficiency of
+orthogonality below, are claimed: the change can also vanish without orthogonal normals, for
+example when `ν₁ = ν₂` and `v` is along that normal. -/
 theorem newton_comm (E₁ E₂ : ℝ) (ν₁ ν₂ v : W) :
     newton E₁ ν₁ (newton E₂ ν₂ v) - newton E₂ ν₂ (newton E₁ ν₁ v)
       = ((1 + E₁) * (1 + E₂) * ⟪ν₁, ν₂⟫_ℝ) • (⟪ν₂, v⟫_ℝ • ν₁ - ⟪ν₁, v⟫_ℝ • ν₂) := by
@@ -558,7 +606,7 @@ theorem newton_comm (E₁ E₂ : ℝ) (ν₁ ν₂ v : W) :
   rw [real_inner_comm ν₁ ν₂]
   module
 
-/-- With orthogonal normals the order of the two impacts does not matter. -/
+/-- Orthogonal normals are sufficient for the order of the two impacts not to matter. -/
 theorem newton_comm_of_orthogonal (E₁ E₂ : ℝ) {ν₁ ν₂ : W} (h : ⟪ν₁, ν₂⟫_ℝ = 0) (v : W) :
     newton E₁ ν₁ (newton E₂ ν₂ v) = newton E₂ ν₂ (newton E₁ ν₁ v) := by
   have := newton_comm E₁ E₂ ν₁ ν₂ v

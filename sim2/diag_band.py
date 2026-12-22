@@ -1,5 +1,10 @@
-"""Diagnose the margin-map band at m = 5.6e-4 and 1e-3 (margin_map.json, E = 0), where the worst of
-200 runs does not shrink with eps.
+"""Diagnose the margin-map bands at margins m = 5.623e-4 and 1e-3 (margin_map.json, E = 0).
+
+Only at m = 1e-3 is the absolute worst of 200 runs roughly constant across
+eps = 1e-3, 1e-4, 1e-5. At m = 5.623e-4 and E = 0 it drops from 1.322e-3 to
+7.835e-5 over those eps values, a factor of about 17, so it is not roughly
+constant there. The control step is 0.05 s and the physics substep is 5 ms;
+1e-3 and 5.623e-4 are margins, not steps.
 
 Finding: a sampling straddle. The expert's impact falls just after a sampling instant of a loop that
 reads velocity, and the learner's just before it (or the reverse). At that instant one run is sampled
@@ -7,11 +12,11 @@ before its impact and the other after, so the sampled velocities differ by the i
 something of order sqrt(D). The held input then differs by (gain) x (impact speed) for one hold
 period, which gives a deviation set by the gains and the impact speed, not by eps.
   - m = 1e-3: the control step (DT = 0.05 s, the policy's zero-order hold; velocity enters through FB_V).
-  - m = 5.6e-4 at eps = 1e-5: the physics substep (h = DT/SUB = 5 ms, where exact_sim holds the PD
+  - m = 5.623e-4 at eps = 1e-5: the physics substep (h = DT/SUB = 5 ms, where exact_sim holds the PD
     acceleration; velocity enters through KD).
 Checks: (1) every run above 1.6 eps at m = 1e-3 has learner and expert impacting in different control
-steps; (2) a substep replay of the worst m = 5.6e-4 run; (3) the feedback term alone predicts the jump
-size; (4) shifting the task by 1 ms relative to the sampling grid removes both bands.
+steps; (2) a substep replay of the worst m = 5.623e-4 run; (3) the feedback term alone predicts the jump
+size; (4) shifting the task by 1 ms relative to the sampling grid removes the diagnosed peaks at the diagnosed points.
 Deterministic (same seeds as margin_map.py)."""
 import numpy as np
 import exact_sim as S

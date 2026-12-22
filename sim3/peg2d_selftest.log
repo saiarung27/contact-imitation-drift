@@ -9,4 +9,4 @@
 3. offset 1e-06: overshoot h 9.90e-07  max position change vs free 2.08e-04  ratio/sqrt(h) 0.209
 3. offset 1e-05: overshoot h 9.90e-06  max position change vs free 6.73e-04  ratio/sqrt(h) 0.214
 3. offset 1e-04: overshoot h 9.90e-05  max position change vs free 2.31e-03  ratio/sqrt(h) 0.232
-3. fitted exponent: 0.506635360842261
+3. fitted exponent: 0.506635

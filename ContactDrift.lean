@@ -11,7 +11,8 @@ import ContactDrift.Obstacle
 /-!
 # Entry point
 
-Prints the main statements and the axioms each one depends on. `audit/verify.sh` checks that
+Prints 36 statements with `#check` and 104 axiom reports with `#print axioms`. It does not
+print every declaration in the formalization. `audit/verify.sh` checks that
 every printed axiom list is a subset of `[propext, Classical.choice, Quot.sound]` (no `sorryAx`,
 no project axioms).
 
@@ -23,22 +24,22 @@ no project axioms).
 | Lemma 2 | `lemma2` |
 | Theorem 1 (worst case, upper bound) | `theorem1`, `theorem1_sqrt` |
 | Theorem 1 spacing condition | `spacing_of_log`, `spacing_of_sqrt` |
-| Proposition 1b | `prop1b`, `prop1b_not_vanishing` |
-| Proposition 3 (close events halve the exponent) | `halving_lower`, `halving_upper` |
-| Proposition 3b (sign of the coupling) | `prop3b_nonpos`, `prop3b_pos` |
+| Proposition 1b (fixed spacing, with `K > 0` and `0 < ρ < 1`) | `prop1b`, `prop1b_not_vanishing` |
+| Proposition 3 (conditional square-root iteration bounds, with `c, C, ε > 0`, `x₀ ≥ ε` for the lower bound and `0 ≤ x₀ ≤ ε` for the upper bound, together with their step inequalities; the recursion alone does not imply those inequalities) | `halving_lower`, `halving_upper` |
+| Proposition 3b (one-step algebraic sign statement for the learner's own next margin; no multi-event consequence, in either direction, is claimed from the sign alone) | `prop3b_nonpos`, `prop3b_pos` |
 | Theorem 2, key bound | `lintegral_G_le_kappa` |
 | Theorem 2 | `theorem2` |
-| Corollary (imitation gap) | `imitation_gap` |
-| Theorem 1G (several frictionless contacts per step), PROOF_GENERAL.md | `theorem1_multi` |
-| Theorem 2G with corners (Proposition 4, average case), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le` |
-| n-D grazing map, flat wall, constant acceleration: the square-root term of (B) | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
-| Two walls in one step: terms add for orthogonal normals, fail for positive coupling | `FlatWall.two_walls_add`, `FlatWall.wall2_not_sqrt` |
-| Corner jump bound `J_c ≤ 2 ‖v‖`; when the impact order matters | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
-| Proposition 4, worst case `O(1)` (explicit 135° wedge) | `Corner.corner_O1` |
+| Corollary (imitation gap: pointwise cost bound `|cL - cE| ≤ Lc * δ`, measurability and non-negativity of `δ`, per-step mean bound for a single `Cε`; reading `Cε` as `C * ε` needs `C, ε ≥ 0`; Lipschitz cost alone is not the hypothesis) | `imitation_gap` |
+| Theorem 1G (worst case, several frictionless contacts per step, no corner term; under (A), (S), (I), the summed event bound assumed in place of (B) and the worst-case spacing condition; the summed bound is not proved for general non-positive coupling, whose version 1.0.0 claim is withdrawn and unproved with no counterexample claimed here), PROOF_GENERAL.md | `theorem1_multi` |
+| Theorem 2G with corners (Proposition 4, average case; under (A), (S), (I), the summed event bound with finitely many hypothesised corner terms, (AC) for each margin, bounded corner-gap densities and `ρ^(τ-1)L ≤ 1/2` with the corner terms in `L`), PROOF_GENERAL.md | `theorem2_multi`, corner bound `measure_abs_le_le`, `lintegral_cornerJump_le` |
+| n-D grazing map, flat wall, constant acceleration: velocity/position bound ingredients, not (B) itself and not composed into it | `FlatWall.event_bound_v`, `FlatWall.event_bound_q` |
+| Two walls in one step: velocity terms add for orthogonal normals under the hypotheses of `two_walls_add`, with separate apex deviations and no composition into the summed state bound (`event_bound_two_orthogonal` is the algebraic bound on that expression, with no orthogonality hypothesis of its own); summed bound not proved for general non-positive coupling (version 1.0.0 claim withdrawn and unproved, no counterexample claimed here); with positive coupling the wall-2 term `√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)`, `γ > 0`, with the positive parts kept because `H₁` can be negative, is of order `H₁^(1/4)` and not `O(√(H₁⁺))` at an exact second graze (`H₂ = 0`) as `H₁` decreases to `0` through positive values, the same fourth-root order holds when `H₂` is of order `√(H₁⁺)` with a positive combined coefficient, and for fixed `H₂ > 0` it tends to `√(H₂⁺)` as `H₁ → 0`, with no construction showing the summed bound itself fails claimed from that term alone | `FlatWall.two_walls_add`, `FlatWall.event_bound_two_orthogonal`, `FlatWall.wall2_not_sqrt` |
+| Corner jump bound `J_c ≤ 2 ‖v‖` for unit normals with `E_i ∈ [0, 1]`; exact swap formula for Euclidean Newton impacts (algebraic, no unit-normal hypothesis), vanishing for normals orthogonal in the Euclidean inner product (sufficient, not necessary; no mass-metric swap formula claimed) | `FlatWall.corner_jump_le`, `FlatWall.newton_comm` |
+| Proposition 4, worst case `O(1)` (explicit 135° wedge; runs `2η` apart, velocities `(-1/2, 1/2)` apart at every time `t > 1 + η`, for every `η ∈ (0, 1)`) | `Corner.corner_O1` |
 | Curved walls, state-dependent forces, mass matrices: impact speeds and times of two grazes | `Curved.Gap.impact_compare` |
-| Curved walls: step-map event bound (both runs impact / one run impacts) | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
-| Curved walls in the form of (B): apex heights within `L_g δ'`, square-root gap `≤ 2 G(m, L_g δ')` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
-| A curved instance: point bouncing off a round obstacle, any dimension | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
+| Curved walls: step-map event bounds. Both runs impact, with apex, curvature and window bounds for both runs, post-impact free trajectories, speed bound `M` for the second free run and post-impact runs, and error terms proportional to `e √H₂` at the explicit time and speed coefficients: `event_bound`. Only the first run impacts, with no `e` term, no `M`, and no apex, curvature or no-impact hypothesis for the second run: `event_bound_one`. No sampling-straddle condition is a hypothesis of either | `Curved.Setting.event_bound`, `Curved.Setting.event_bound_one` |
+| Curved walls with a G term: apex heights within `L_g δ'` and square-root gap `≤ 2 G(m, L_g δ')` under the apex and curvature hypotheses of those lemmas, with `δ' = δ e^{L_F (b-a)}` and `L_F` stored as `Setting.K`. The both-impact G form carries the `e` dependence and speed bound `M`; the one-impact G form adds a second apex with `H₂ ≤ 0` and curvature bounds along the second run, with no `e` term and no `M` | `Curved.Setting.apex_height_compare`, `Curved.Setting.apex_sqrt_compare`, `Curved.Setting.event_bound_B`, `Curved.Setting.event_bound_one_B` |
+| A curved structural instance: round obstacle setting and Lipschitz gap on `R/2 ≤ ‖q‖ ≤ Qm`, `‖v‖ ≤ Vm`, in any dimension. The region is empty unless `R/2 ≤ Qm`, and the structural setting alone does not supply a bouncing instance or the event-bound hypotheses | `Curved.Obstacle.setting`, `Curved.Obstacle.setting_g_lip` |
 -/
 
 open ContactDrift

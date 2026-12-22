@@ -1,5 +1,5 @@
-"""2D chamfered-hole test of Proposition 3b. Taps toward the walls while descending; expert tuned to graze exactly.
-Patterns: 'both' (alternate right/left, the clearance case) and 'one' (always the right wall).
+"""2D chamfered-hole close-contact measurements. Proposition 3b is a one-step statement about the learner's own margin and does not predict these outcomes; they are observations about this setup. Taps toward the walls while descending; expert tuned to graze exactly.
+Patterns: 'both' (alternate right/left) and 'one' (always the right wall).
 Spacings 0.5, 1.0 and 4.0 s; restitution E = 0 and 0.5. Gaussian action noise eps (both axes, every step).
 Per tap: sup of |p_l - p_e| over the tap window; exponent of the max over seeds fitted over eps = 1e-4..1e-8.
 Average case: same with tap amplitudes spread +-2% (the margins), mean deviation exponent.

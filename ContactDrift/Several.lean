@@ -4,31 +4,65 @@ import ContactDrift.Average
 # Several contacts per step and corners (`proof/PROOF_GENERAL.md`)
 
 The recursion arguments of Theorems 1 and 2 never use the dimension. What changes in `n`
-dimensions with several frictionless constraints is the event bound (B):
+dimensions with several frictionless constraints is the event bound, which is assumed here in
+summed form rather than derived:
 
 * several constraints can graze in one step, each with its own margin `m_i` and constant `K_i`,
-  so (B) carries `∑ᵢ Kᵢ G(mᵢ, D)` (Theorems 1G and 2G);
-* at a corner (two constraints hit in the same instant, sequential Newton impacts) the order of
-  the two impacts can differ between expert and learner only if the expert's impact-time gap `s`
-  satisfies `|s| ≤ L_s D`, and then the step map jumps by at most `J_c` (Proposition 4).
+  so the assumed bound carries `∑ᵢ Kᵢ G(mᵢ, D)`. The worst-case statement `theorem1_multi` uses
+  exactly that bound, with no corner term, together with (A), (S), (I) and the spacing condition;
+* the average-case statement `theorem2_multi` additionally carries finitely many corner terms.
+  Modelling a corner by a window `|s_k| ≤ L_k D` and a jump size `J_k` inside it is a hypothesis
+  of that theorem, as is the summed bound itself; neither is derived from the geometry here. It
+  also assumes (A), (S) and (I), anti-concentration for each margin, a bounded density for each
+  corner gap, and the spacing threshold with the corner terms included.
 
-So the event bound used here is
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`.
+So the event bound assumed for `theorem2_multi` is
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`,
+while `theorem1_multi` assumes the same bound without the corner sum.
 
-Where the ingredients are proved: the square-root term for each flat wall under constant
-acceleration in any dimension is `FlatWall.event_bound_v` / `FlatWall.event_bound_q`; that two
-walls in one step add their terms holds for orthogonal normals (`FlatWall.two_walls_add`,
-`FlatWall.event_bound_two_orthogonal`) and fails when the coupling is positive
-(`FlatWall.wall2_not_sqrt`), so the sum over `i` needs orthogonal normals or non-positive
-coupling; the corner jump `J_k ≤ 2 ‖v‖` is `FlatWall.corner_jump_le`. The curved-wall,
-state-dependent version of the grazing map is `Curved.Setting.event_bound`.
+Where the ingredients are proved: for each flat wall under constant
+acceleration in any dimension, `FlatWall.event_bound_v` and
+`FlatWall.event_bound_q` give velocity and position bounds with separate
+apex deviations and, for position, further terms not bounded by the
+incoming deviation alone; they are ingredients, not the summed bound.
+That two walls in one step add their velocity terms, with separate apex
+deviations, holds for orthogonal normals under the hypotheses of
+`FlatWall.two_walls_add` (`0 < a₁`, `0 < a₂`, `⟪ν₂, g⟫ = -a₂`,
+`⟪ν₁, ν₂⟫ = 0`); `FlatWall.event_bound_two_orthogonal` is the algebraic
+bound on the resulting velocity expression, has no orthogonality
+hypothesis of its own, and is an ingredient only together with
+`two_walls_add`. With positive coupling the wall-2 term is
+`√((H₂ + γ √(H₁⁺) + β H₁⁺)⁺)` with `γ > 0`. The positive parts matter
+because `H₁` can be negative. At an exact second graze, as `H₁` decreases
+to `0` through positive values, it is of order `H₁^(1/4)` and is not
+`O(√(H₁⁺))` (`FlatWall.wall2_not_sqrt`). The same fourth-root order holds
+when `H₂` is of order `√(H₁⁺)` with a positive combined coefficient. For
+fixed `H₂ > 0` the term instead tends to `√(H₂⁺)` as `H₁ → 0`.
+That term alone does not construct a failure of the summed bound, and
+none is claimed here. No composition into the summed
+state bound is proved, even for orthogonal normals. The summed form is
+not proved for general non-positive coupling either: the claim that
+non-positive coupling suffices appeared in version 1.0.0, was withdrawn
+with it, and remains unproved, with no counterexample claimed here
+(manuscript, Section 6). In the theorems below the summed bound is a
+hypothesis. The corner hypotheses are exactly the finitely many window and jump-size pairs
+`|s_k| ≤ L_k D` and `J_k` in `theorem2_multi`, together with a bounded density for each corner
+gap and the spacing threshold with those terms in `L`; they are modelling hypotheses, not
+derived from corner geometry here. The corner jump bound `J_k ≤ 2 ‖v‖` (unit normals, restitution
+in `[0, 1]`) for a given impact sequence is `FlatWall.corner_jump_le`, which does not by itself
+supply those window, jump-size or density hypotheses. The curved-wall event bounds are
+`Curved.Setting.event_bound` and `event_bound_one`, under their own
+explicit conditions and with no composition into the recursion proved
+here.
 
 ## Correction to the hand statement of Proposition 4
 
 The hand proof bounds the mean corner jump by `2 p_s L_s J_c D`, from a density at most `p_s`
 of the gap "near zero". That holds while `L_s D` stays inside the window where the density bound
-holds. With the density bound on `[-S, S]`, the bound valid for every `D` is
-`(2 p_s + 1/S) L_s J_c D` (`measure_abs_le_le`), the same shape as the `1/√M` term of `κ`.
+holds. With the density bound on `[-S, S]`, with `S > 0`, the bound valid for every
+`D ≥ 0`, when `p_s, L_s, J_c ≥ 0`, is `(2 p_s + 1/S) L_s J_c D`
+(`measure_abs_le_le`), the same shape as the `1/√M` term of `κ`. It is not a bound
+for negative `D` or for negative constants.
 -/
 
 namespace ContactDrift
@@ -37,8 +71,9 @@ open MeasureTheory ProbabilityTheory Real Set
 
 /-! ### Theorem 1 with several contacts per step -/
 
-/-- **Theorem 1G (worst case, several frictionless contacts).** If each event step satisfies
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D)`, Theorem 1 holds with `K = ∑ᵢ Kᵢ`. -/
+/-- **Theorem 1G (worst case, several frictionless contacts).** Under (A), (S) and (I), the spacing
+condition, and the summed event bound `δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D)` assumed as a hypothesis
+(with no corner term in this statement), Theorem 1 holds with `K = ∑ᵢ Kᵢ`. -/
 theorem theorem1_multi (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ → Fin n → ℝ)
     {ρ b ρbar ε : ℝ} {K : Fin n → ℝ} {τ : ℕ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : ∀ i, 0 ≤ K i)
@@ -55,7 +90,7 @@ theorem theorem1_multi (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ
   intro t ht
   refine (hB t ht).trans ?_
   rw [G_zero_left, Finset.sum_mul]
-  apply add_le_add_left
+  apply add_le_add le_rfl
   apply Finset.sum_le_sum
   intro i _
   exact mul_le_mul_of_nonneg_left (G_le_sqrt _ _) (hK i)
@@ -98,16 +133,15 @@ lemma measure_abs_le_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {ps S Ls d 
     unfold kappaC
     rw [hr]
     field_simp
-    ring
   rw [hset, hk]
   have hrS0 : 0 ≤ r / S := div_nonneg hr0 hS.le
-  rcases le_or_lt r S with hrS | hrS
+  rcases le_or_gt r S with hrS | hrS
   · have hsub : Icc (-r) r ⊆ Icc (-S) S := Icc_subset_Icc (by linarith) hrS
     calc μ (Icc (-r) r) = μ.restrict (Icc (-S) S) (Icc (-r) r) := by
           rw [Measure.restrict_apply measurableSet_Icc, inter_eq_left.2 hsub]
       _ ≤ (ENNReal.ofReal ps • volume.restrict (Icc (-S) S)) (Icc (-r) r) := hμ _
       _ = ENNReal.ofReal ps * ENNReal.ofReal (2 * r) := by
-          rw [Measure.smul_apply, Measure.restrict_apply measurableSet_Icc,
+          rw [smul_apply, Measure.restrict_apply measurableSet_Icc,
             inter_eq_left.2 hsub, Real.volume_Icc, smul_eq_mul, show r - -r = 2 * r by ring]
       _ = ENNReal.ofReal (2 * ps * r) := by
           rw [← ENNReal.ofReal_mul hps]
@@ -138,10 +172,13 @@ lemma lintegral_cornerJump_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {Jc L
 
 /-! ### Theorem 2 with several contacts and corners -/
 
-/-- **Theorem 2G with corners (average case).** Each event step satisfies
-`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`: several grazing contacts and
-several corners. Each margin `mᵢ` has, given `D`, a density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and each
-corner gap `s_k` has, given `D`, a density at most `p_k` on `[-S_k, S_k]`. With
+/-- **Theorem 2G with corners (average case).** Under (A), (S) and (I), assume each event step
+satisfies the summed bound with finitely many corner terms,
+`δ_{t+1} ≤ ρ̄ D + ∑ᵢ Kᵢ G(mᵢ, D) + ∑ₖ J_k · 1{|s_k| ≤ L_k D}`; the summed bound, the corner
+windows and the jump sizes are modelling hypotheses, not derived here. Each margin `mᵢ` satisfies
+anti-concentration given `D` with density at most `pᵢ` on `[-Mᵢ, Mᵢ]`, and each corner gap `s_k`
+has, given `D`, a density at most `p_k` on `[-S_k, S_k]`, with the measurability and positivity
+hypotheses in the statement. With
 `L = ρ̄ + ∑ᵢ Kᵢ κ(pᵢ, Mᵢ) + ∑ₖ J_k (2 p_k + 1/S_k) L_k` and spacing `ρ^(τ-1) L ≤ 1/2`, the mean
 deviation satisfies `E δ_t ≤ max (2 L, 1) A₀ ε` for every `t`. -/
 theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -195,20 +232,20 @@ theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
       ≤ ENNReal.ofReal (K i * kappa (p i) (M i)) * X := by
     intro i
     obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h i
-    haveI := hκM
+    have := hκM
     have hEG := lintegral_comp_kernel_le P hDmeas (hmmeas t i) hDnn κ hlaw
       (g := fun q => ENNReal.ofReal (G q.2 q.1))
       (ENNReal.measurable_ofReal.comp (measurable_G.comp measurable_swap)) (hκi i)
       (fun d _ => lintegral_G_le_kappa (hp i) (hM i) (hκd d) d)
     simp_rw [ENNReal.ofReal_mul (hK i)]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
-    exact mul_le_mul_left' hEG _
+    exact mul_le_mul_right hEG _
   -- each corner
   have hCk : ∀ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P
       ≤ ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X := by
     intro k
     obtain ⟨κ, hκM, hκd, hlaw⟩ := hACc t h k
-    haveI := hκM
+    have := hκM
     exact lintegral_comp_kernel_le P hDmeas (hsmeas t k) hDnn κ hlaw
       (g := fun q => ENNReal.ofReal (cornerJump (Jc k) (Ls k) q.2 q.1))
       (ENNReal.measurable_ofReal.comp (measurable_cornerJump (Jc k) (Ls k))) (hsumC k (by simp))
@@ -242,8 +279,8 @@ theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
     _ = ENNReal.ofReal ρbar * X + ∑ i, ∫⁻ ω, ENNReal.ofReal (K i * G (m t i ω) (δ t ω + ε)) ∂P
           + ∑ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P := by
         rw [lintegral_add_right _ hCsum, lintegral_add_left (hDmeas'.const_mul _),
-          lintegral_const_mul _ hDmeas', lintegral_finset_sum _ (fun i _ => hGimeas i),
-          lintegral_finset_sum _ (fun k _ => hCmeas k)]
+          lintegral_const_mul _ hDmeas', lintegral_finsetSum _ (fun i _ => hGimeas i),
+          lintegral_finsetSum _ (fun k _ => hCmeas k)]
     _ ≤ ENNReal.ofReal ρbar * X + ∑ i, ENNReal.ofReal (K i * kappa (p i) (M i)) * X
           + ∑ k, ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X :=
         add_le_add (add_le_add le_rfl (Finset.sum_le_sum fun i _ => hGi i))

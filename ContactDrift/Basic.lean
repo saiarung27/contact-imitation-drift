@@ -3,12 +3,14 @@ import Mathlib
 /-!
 # Basic definitions
 
-`G m D` is the event gain `min (√D, D / √|m|)` of `proof/PROOF_1D.md`, Lemma 2. Here `m` is the
+`G m D` is the event gain of `proof/PROOF_1D.md`, Lemma 2: `min (√D, D / √|m|)` for
+`m ≠ 0`, and `√D` at `m = 0`. Here `m` is the
 expert's grazing margin at a contact event and `D` the incoming deviation.
 
-At `m = 0` the second argument is `D / √0`, which the hand proof reads as `+∞`, so `G 0 D = √D`.
-Lean's division gives `D / 0 = 0`, so the definition splits on `m = 0` to keep the hand proof's
-meaning.
+At `m = 0` the current hand proof simply defines `G(0, D) = √D`; the formula
+`min (√D, D / √|m|)` is undefined there and is not read with division by zero
+giving `0` or `+∞`. Lean's division gives `D / 0 = 0`, so the definition splits
+on `m = 0` to keep that convention.
 
 `Real.sqrt` is `0` on negative numbers, so `Real.sqrt h = Real.sqrt (max h 0)`: the Lean square root
 of a margin is the hand proof's `sqrt(h+)`.
@@ -16,7 +18,7 @@ of a margin is the hand proof's `sqrt(h+)`.
 
 namespace ContactDrift
 
-/-- The event gain `G(m, D) = min (√D, D / √|m|)`, with `G(0, D) = √D`. -/
+/-- The event gain: `G(m, D) = min (√D, D / √|m|)` for `m ≠ 0`, with `G(0, D) = √D`. -/
 noncomputable def G (m D : ℝ) : ℝ :=
   if m = 0 then Real.sqrt D else min (Real.sqrt D) (D / Real.sqrt |m|)
 
@@ -28,7 +30,7 @@ lemma G_le_sqrt (m D : ℝ) : G m D ≤ Real.sqrt D := by
 
 lemma G_le_div {m D : ℝ} (hm : m ≠ 0) : G m D ≤ D / Real.sqrt |m| := by
   unfold G
-  rw [if_neg hm]
+  rw [ite_eq_right hm]
   exact min_le_right _ _
 
 lemma G_nonneg {m D : ℝ} (hD : 0 ≤ D) : 0 ≤ G m D := by

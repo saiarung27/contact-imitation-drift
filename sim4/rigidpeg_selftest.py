@@ -48,7 +48,7 @@ for mu in (0.0, 0.3):
     Pf, THf, _ = R.traj(Aa, S.ref, W, 0.0, mu, T, use_walls=False)
     dev = np.sqrt(((Pp - Pf)**2).sum(2) + R.B**2*(TH - THf)**2).max(0)
     hh = viol[1:]; rr = dev[1:]/np.sqrt(hh)
-    print(f"   mu={mu}: tuned expert dev vs free {dev[0]:.1e};  dev/sqrt(h):", " ".join(f"{x:.4f}" for x in rr), " fitted exponent", np.polyfit(np.log(hh), np.log(dev[1:]), 1)[0])
+    print(f"   mu={mu}: tuned expert dev vs free {dev[0]:.1e};  dev/sqrt(h):", " ".join(f"{x:.4f}" for x in rr), " fitted exponent %.6f" % np.polyfit(np.log(hh), np.log(dev[1:]), 1)[0])  # rounded: last digits vary across BLAS builds
 # 7. continuity: average-case deviation must shrink in proportion to the noise
 wot = [0, 1, 0]; NT = 3; P2.TAP_D = 0.5; g = S.grazing_amps(NT, wot); T = S.horizon(NT)
 Rn = 300; Aa = g[None, :]*(1 + 0.02*np.random.default_rng(3).uniform(-1, 1, (Rn, NT)))

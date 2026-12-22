@@ -18,7 +18,15 @@ for eps in (1e-3, 1e-4, 1e-5, 1e-6):
         D = dw + eps; dw = rhobar*D + K*np.sqrt(D); supw = max(supw, dw)
     print(f"eps={eps:.0e}: mean sup/eps {sup.mean()/eps:6.2f}  p99.9 sup/eps {np.quantile(sup,0.999)/eps:8.2f}  adversarial sup/eps {supw/eps:8.1f}  adversarial sup/sqrt(eps) {supw/np.sqrt(eps):.2f}")
 print("clustered events (tau=1, margins 0), eps=1e-8:")
+exponents = []
 for n_ev in range(1, 6):
     dd = 1e-8
     for _ in range(n_ev): dd = K*np.sqrt(dd)
-    print(f"  after {n_ev} back-to-back grazes: deviation {dd:.3e}  ~ eps^{np.log(dd)/np.log(1e-8):.3f} (predicted 2^-{n_ev} = {2**-n_ev:.3f})")
+    exponent = np.log(dd) / np.log(1e-8)
+    exponents.append(exponent)
+    print(f"  after {n_ev} back-to-back grazes: deviation {dd:.3e}  ~ eps^{exponent:.3f} (predicted 2^-{n_ev} = {2**-n_ev:.3f})")
+
+# Quoted halving exponents are asserted so reproduce.sh fails if they change.
+for exponent, quoted in zip(exponents[1:], (0.25, 0.125, 0.0625, 0.03125)):
+    assert abs(exponent - quoted) < 0.0005, (exponent, quoted)
+print("recursion quoted exponents asserted")

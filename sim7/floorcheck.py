@@ -1,6 +1,6 @@
 """Is the small-eps drift floor near contact physical or the solver's stopping rule? Rerun one window (seed 2001,
 t* = t_c - 6) with MuJoCo's default solver settings and with very tight ones (tolerance 1e-14, 1000 iterations,
-line-search tolerance 1e-10). Same perturbation protocol as drift.py."""
+line-search tolerance 1e-10). Same perturbation protocol as drift.py. Historical output from this script is not saved in this repository and is not verified here."""
 import numpy as np, sys, policy as P, expert as E, collect as C
 r = P.Runner("policy_mlp.pt"); EPS = np.logspace(-6, -2, 9); W = 40; T = 160; sd = int(sys.argv[1]); tp = int(sys.argv[2])
 def roll(tight, du=None):

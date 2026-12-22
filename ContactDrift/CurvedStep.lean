@@ -17,13 +17,25 @@ region `U`:
 
 All of this is recorded in `Setting`. Proved here:
 
-* `drift`: two free trajectories separate at most like `δ e^{K t}` (Gronwall, mathlib's
+* `drift`: two free trajectories separate at most like `δ e^{L_F (b - a)}` over an interval, where
+  `L_F` is the Lipschitz constant of the free dynamics, stored in Lean as the field `Setting.K`
+  and not the event-bound constant `K` of assumption (B),
+  `[a, b]`, with the elapsed duration `b - a` in the exponent, not the absolute time (Gronwall, mathlib's
   `dist_le_of_trajectories_ODE_of_mem`);
 * `gapOf`: along a free trajectory with curvature `-g₂ ∈ [a_L, a_U]`, the gap is a `Gap`;
 * `no_second_contact`: after the impact the run stays on the admissible side;
-* `event_bound`: if both runs graze and impact, their states after the impact differ by at most an
-  explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights): assumption (B)
-  of the hand proof for curved walls, state-dependent forces and mass matrices.
+* `event_bound`: if both runs graze and impact, with apex and impact-window bounds and curvature
+  bounds along both runs, post-impact free trajectories from the Newton resets, and a speed bound
+  `M` for the second free run and both post-impact runs, their states after the impact differ by
+  at most an explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights),
+  carrying error terms proportional to `e √H₂` at the explicit time and speed
+  coefficients. This is a curved-wall event bound under those conditions,
+  not a Lean composition theorem into assumption (B) or the abstract recursion;
+* `event_bound_one`: if only the first run is assumed to graze and impact, with its apex,
+  curvature window and post-impact free trajectory, the bound has no `e` term and no speed bound
+  `M`, and no apex, curvature bound or no-impact condition for the second run is assumed. There
+  `H₂ ≤ 0` is only a nonpositive parameter. No sampling-straddle condition is a hypothesis of
+  either statement.
 
 What stays an assumption here is the setting itself: smoothness and Lipschitz bounds on `U`, the
 curvature bounds along the runs (non-degenerate grazing), and that the runs stay in `U`. The case
@@ -123,7 +135,9 @@ def gapOf {z : ℝ → E} {a b aL aU : ℝ} (hz : S.IsTraj z a b)
   hdy := fun t ht => by
     have := (S.hg₁ _ (hz t ht).2).comp_hasDerivAt t (hz t ht).1
     rw [S.hg₁F _ (hz t ht).2] at this
-    simpa using this
+    convert this using 1
+    · rfl
+    · simp
   AL := hL
   AU := hU
 
@@ -144,7 +158,7 @@ theorem no_second_contact {Er aL : ℝ} (hEr : 0 ≤ Er) (haL : 0 ≤ aL) {z w :
           have := (S.hg₁ _ (hw t ht).2).comp_hasDerivAt t (hw t ht).1
           rw [S.hg₁F _ (hw t ht).2] at this
           exact this.neg)
-        (fun t ht => by dsimp only; linarith [hL t ht])
+        (fun t ht => by linarith [hL t ht])
     intro t ht
     have := hm ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
     simp only at this
@@ -155,7 +169,7 @@ theorem no_second_contact {Er aL : ℝ} (hEr : 0 ≤ Er) (haL : 0 ≤ aL) {z w :
         have := (S.hg _ (hw t ht).2).comp_hasDerivAt t (hw t ht).1
         rw [S.hgF _ (hw t ht).2] at this
         exact this.neg)
-      (fun t ht => by dsimp only; linarith [hdec t ht])
+      (fun t ht => by linarith [hdec t ht])
   intro t ht
   have := hm ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
   simp only [hw0, S.g_reset Er hzU, hgz, neg_zero] at this
@@ -228,7 +242,7 @@ noncomputable def stepB (Er M aL aU W δ a b H₁ H₂ : ℝ) : ℝ :=
 /-- **Curved-wall event bound (both runs impact).** Two free runs start `δ` apart, graze a curved
 wall (apex heights `Hᵢ = g(zᵢ(sᵢ)) ≥ 0`, curvature `-g₂ ∈ [a_L, a_U]`), impact at
 `τᵢ = sᵢ - uᵢ`, are reset by Newton's law and continue freely. At any time `t ≥ τ₁, τ₂` their
-states differ by at most `stepB`, which is linear in `δ` and in `|√H₁ - √H₂|`. -/
+states differ by at most `stepB`. Its time and speed terms carry `√H₂` coefficients, so a clean linear reading needs `H₂` bounded and the full hypotheses below; no composition into the abstract recursion is proved here. -/
 theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hM : 0 ≤ M)
     (hδ : 0 ≤ δ) {z₁ z₂ w₁ w₂ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)
     (hM₂ : ∀ t ∈ Icc a b, ‖S.F (z₂ t)‖ ≤ M)
@@ -317,8 +331,8 @@ theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) 
       _ ≤ (1 + (1 + Er) * (aU * W) * S.LV) * (D' + M * Tb) + (1 + Er) * S.MV * Sb := by
           have haW : 0 ≤ aU * W := (abs_nonneg _).trans hS₂
           have h1 : 1 + (1 + Er) * |S.g₁ (z₂ τ₂)| * S.LV ≤ 1 + (1 + Er) * (aU * W) * S.LV :=
-            add_le_add_left (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hS₂ hE) S.hLV) _
+            add_le_add le_rfl (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hS₂ hE) S.hLV)
           have h2 : 0 ≤ 1 + (1 + Er) * (aU * W) * S.LV := by
             have := mul_nonneg (mul_nonneg hE haW) S.hLV
             linarith
@@ -365,10 +379,16 @@ theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) 
         simp only [stepB, ← hD']
         ring
 
-/-- **Curved-wall event bound, one run impacts.** Run 1 grazes with `H₁ ≥ 0` and impacts; run 2
-has apex height `H₂ ≤ 0`, so it never reaches the wall and stays free. At any time `t ≥ τ₁`:
-`‖w₁ t - z₂ t‖ ≤ e^{K(b-a)} (δ' + (1+E) M_V a_U √(2/a_L) |√H₁ - √H₂|)`
-(here `√H₂ = 0`). -/
+/-- **Curved-wall event bound, one run impacts.** Run 1 is a free trajectory that grazes
+and impacts at `τ₁ = s₁ - u₁`, with apex height `H₁ = g(z₁(s₁))`. Run 2 is a free
+trajectory on `[a, b]`. The statement does not assume an apex, a curvature bound or a
+no-impact condition for run 2: `H₂` is only an arbitrary parameter with `H₂ ≤ 0`, so
+`√H₂ = 0` in the displayed bound and `|√H₁ - √H₂|` is just `√H₁`. The post-impact run
+`w₁` is a free trajectory on `[τ₁, b]` starting at the Newton reset of run 1 at `τ₁`, not
+merely a curve staying in `U`. With `δ ≥ 0` bounding the initial distance
+`‖z₁(a) - z₂(a)‖`, `E ≥ 0` and `a_L > 0`, at any time `t` with `τ₁ ≤ t ≤ b`:
+`‖w₁ t - z₂ t‖ ≤ e^{K(b-a)} (δ' + (1+E) M_V a_U √(2/a_L) |√H₁ - √H₂|)`,
+where `δ' = δ e^{K(b-a)}` is the drift bound over the window. -/
 theorem event_bound_one {Er aL aU W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hδ : 0 ≤ δ)
     {z₁ z₂ w₁ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)
     (hL₁ : ∀ t ∈ Icc a b, aL ≤ -S.g₂ (z₁ t)) (hU₁ : ∀ t ∈ Icc a b, -S.g₂ (z₁ t) ≤ aU)

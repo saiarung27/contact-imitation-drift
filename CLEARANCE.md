@@ -1,6 +1,6 @@
 # Prior-work clearance ledger
 
-Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). All checks dated 2026-12-18 (UTC). Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. Original working ledger: [search/ledger.md](search/ledger.md).
+Rule followed: confirm no one has solved it before doing anything (the author's rule, 2026-12-17). Checks 1-10 are dated 2026-12-18 (UTC); Check 11 is the 2026-12-19 rerun of Google Scholar, arXiv and the web. Semantic Scholar and OpenAlex were checked on 2026-12-18 and were not rerun on 2026-12-19. Tools: web search, page fetches and the Semantic Scholar API. arXiv and Semantic Scholar were not reachable by script at some points, and arXiv pages were rate-limited at times. The original working search notes were removed from the public repository during version 1.0.1 preparation because they contained unrelated candidate rankings; removal does not retract copies already posted or cloned. Version 1.0.0 was posted on December 19, 2026 and withdrawn the same day. Its DOI now resolves to a tombstone and should not be cited. The corrected manuscript is not published.
 
 Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (search incomplete), KILL (solved or crowded).
 
@@ -33,14 +33,14 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 | Date | Query or source | Result |
 |---|---|---|
 | 12-18 | Nordmark 1991; di Bernardo et al. 2008 | Square-root jump at grazing is classical. **Credited, not claimed** |
-| 12-18 | Simpson, Kuske & Hogan arXiv 1207.2703; Simpson & Kuske arXiv 1502.02724 | Noise near grazing gives sqrt(eps) responses. Physics only. **Credited** |
+| 12-18 | Simpson, Hogan & Kuske arXiv 1207.2703; Simpson & Kuske arXiv 1502.02724 | Noise near grazing gives sqrt(eps) responses. Physics only. **Credited** |
 | 12-18 | Block, Simchowitz & Tedrake arXiv 2301.11187 | Directional smoothness for learning piecewise-affine dynamics (prediction regret). No impacts, no imitation. Technique **credited** |
 | 12-18 | Zhang et al. 2507.09061 v5 | Belief that results extend; no proof; impacts not mentioned |
 | 12-18 | Xu et al. 2603.22713; Li & Chou 2602.09368 | Not a threat |
 
 **Verdict: CLEAN for the narrowed claim** (compounding-error theorem for imitation and chunking under impact dynamics). Unchecked: Semantic Scholar citer sweep of 2301.11187 (API blocked from shell); Google Scholar; arXiv 2611.19679 (collision-time feedback regularity; fetch rate-limited).
 
-## Check 4: sign condition for chaining of close contacts (Proposition 3b)
+## Check 4: one-step sign statement for close contacts (Proposition 3b)
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -53,7 +53,7 @@ Verdict scale: CLEAN (no prior solution found at the stated depth), UNCLEARED (s
 
 Tools: Semantic Scholar web (device browser), arXiv API + full-text keyword check,
 web search, OpenAlex/OpenCitations attempts, Google Scholar attempts (blocked, below).
-Raw arXiv outputs: `search/clearance-2026-12-18b/`.
+Raw arXiv outputs were in the removed working notes (see the note at the top).
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -69,7 +69,7 @@ Raw arXiv outputs: `search/clearance-2026-12-18b/`.
 
 **Verdict: UNCLEARED.** CLEAN at Semantic Scholar + arXiv + web level for the
 narrowed imitation claim; no prior work found proving worst-case sqrt(eps),
-average O(eps) under anti-concentration, spacing conditions, or chunking effects
+mean O(eps) as an upper bound under anti-concentration, spacing conditions, or chunking effects
 under contact/impact/grazing. Not CLEAN overall until (a) Google Scholar
 cited-by/keyword queries run from a non-blocked network, and (b) the
 OpenAlex-vs-Semantic-Scholar citer-count gap (32 vs 28; 22 vs 14) is inspected.
@@ -91,7 +91,7 @@ Title/snippet-level, plus one full-text follow-up below.
 
 **Verdict: CLEAN at Google Scholar + Semantic Scholar + arXiv + web level**
 (2026-12-18) for the narrowed imitation claim: no prior work found proving
-worst-case sqrt(eps), average O(eps) under anti-concentration, spacing
+worst-case sqrt(eps), mean O(eps) as an upper bound under anti-concentration, spacing
 conditions, or chunking effects under contact/impact/grazing. This supersedes
 the UNCLEARED verdict in Check 5. Remaining caveats: OpenAlex citer counts
 (32 for 2507.09061, 22 for 2301.11187) exceed Semantic Scholar (28/14) and
@@ -113,11 +113,11 @@ This closes the OpenAlex gap from Checks 5-6 except the 4-citation duplicate
 record discrepancy above. **Verdict stands: CLEAN** at Google Scholar +
 Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 
-## Check 8: drift scaling with error size near contact in real engines and with a learned policy (before sim5 to sim7)
+## Check 8: drift scaling with error size near contact in simulation engines and with a learned policy (before sim5 to sim7)
 
 | Date | Query or source | Result |
 |---|---|---|
-| 12-18 | Web searches on imitation-policy drift near contact in simulators and with learned policies | Nobody found measuring how drift scales with error size near grazing contact in a real engine or with a learned policy |
+| 12-18 | Web searches on imitation-policy drift near contact in simulators and with learned policies | Nobody found measuring how drift scales with error size near grazing contact in a simulation engine or with a learned policy |
 | 12-18 | Goyal arXiv 2610.01626 | Per-state amplification in action chunking over 12 tasks; no contact analysis, no scaling in error size. Related; **credited** |
 | 12-18 | Lazzati et al. arXiv 2608.02547; Seo arXiv 2604.14484; Park & Levine arXiv 2610.07056 | Smooth dynamics assumed; BC under PD control, linear, contact named as future work; OCBench, contact not analyzed. Related |
 | 12-18 | Ma, Ing, Banerjee, Wiercigroch & Pavlovskaia (2008), soft-impact normal forms | Exponents 1/2 and 3/2 for soft impacts: the mechanism behind the Drake and MuJoCo results. **Credited** |
@@ -133,7 +133,7 @@ Semantic Scholar + OpenAlex + arXiv + web level (2026-12-18).
 
 **Verdict: CLEAN (web level).** Unchecked: Google Scholar.
 
-## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC)
+## Check 10: pre-posting rerun of checks 1, 3, 4, 6 and 7 (2026-12-18, about 18:10 to 18:30 UTC) [superseded as the latest check by Check 11 on 2026-12-19; kept as a record]
 
 Run before the manuscript, as the standing gaps below require. Tools: web search
 (extended), Semantic Scholar web and OpenAlex web in a hosted browser (Semantic
@@ -156,22 +156,22 @@ available at the time.
 
 **Verdict: CLEAN** at Semantic Scholar + OpenAlex + arXiv + web level, rerun on
 2026-12-18. No paper found that proves or measures the main claims (worst-case
-sqrt(eps), average O(eps) under anti-concentration, spacing conditions, the
+sqrt(eps), mean O(eps) as an upper bound under anti-concentration, spacing conditions, the
 close-event sign condition, corner and curved-wall results, or the simulator
-scaling). Check 6 (Google Scholar) is the one part not repeated; it should be
-run from the author's browser right before posting, together with a last look at
+scaling). At that stage Check 6 (Google Scholar) had not been repeated; it was later rerun in Check 11 on 2026-12-19, together with a last look at
 new arXiv listings, because indexes lag by weeks and scoop risk stays high.
 
 ## Standing gaps across all checks
 
 - All indexes lag by weeks; title/snippet scans can miss a buried body result.
 - Scoop risk is high because the groups that posed the problem expect the extension.
-- Before any submission, repeat checks 1, 3, 4, 6 and 7.
+- Before any new submission, repeat checks 1, 3, 4, 6 and 7. Check 11 was the rerun before version 1.0.0 was posted on 2026-12-19 and withdrawn the same day.
 
-## Check 11: pre-publication rerun incl. Google Scholar (2026-12-19)
+## Check 11: Google Scholar, arXiv and web rerun (2026-12-19)
 
-Run at the author's order before any publication, covering the claims added
-since Check 10 (sampling straddles, curved walls, corners).
+Run at the author's order before version 1.0.0 was posted, covering the claims added
+since Check 10 (sampling straddles, curved walls, corners). Semantic Scholar
+and OpenAlex were not rerun this day. Their last checks were on 2026-12-18.
 
 | Date | Query or source | Result |
 |---|---|---|
@@ -183,7 +183,8 @@ since Check 10 (sampling straddles, curved walls, corners).
 | 12-19 | arXiv API: BC+contact+bound; imitation+grazing; anti-concentration+contact+imitation; chunking+contact+theorem | 0 results each. BC+impact+error: 4, none relevant. Compounding error+contact: 10, empirical/world-model |
 | 12-19 | Web: BC compounding under contact 2026; sampled-data impact timing in imitation; Simchowitz/Pfrommer contact work | Only known smooth-dynamics theory (2507.09061, 2503.09722), credited tracking-control mechanism (Biemond/Yang/Rijnen), empirical contact work. No imitation bound under contact, no sampling-straddle imitation result |
 
-**Verdict: CLEAN** at Google Scholar + Semantic Scholar + OpenAlex + arXiv +
-web level as of 2026-12-19, including the sampling-straddle, corner and
-curved-wall claims. Caveats unchanged: indexes lag by weeks, title/snippet
-scans can miss a buried body result, scoop risk high.
+**Verdict: CLEAN** at index level, including the sampling-straddle, corner
+and curved-wall claims. Google Scholar, arXiv and the web were rerun on
+2026-12-19. Semantic Scholar and OpenAlex were last checked on 2026-12-18.
+Caveats unchanged: indexes lag by weeks, title/snippet scans can miss a
+buried body result, and scoop risk is high.

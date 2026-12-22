@@ -8,9 +8,9 @@ mkdir -p "$work/ContactDrift"
 export LEAN_PATH="$work:${LEAN_PATH:-}"
 lean --version
 
-echo "Source scan: no sorry, admit or axiom declarations"
-if grep -nE '\b(sorry|admit)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lean; then
-    echo "FAIL: found sorry, admit or axiom" >&2
+echo "Source scan: no sorry, admit, axiom or native_decide"
+if grep -nE '\b(sorry|admit|native_decide)\b|^\s*axiom\s' ContactDrift.lean ContactDrift/*.lean audit/Replay.lean; then
+    echo "FAIL: found sorry, admit, axiom or native_decide" >&2
     exit 1
 fi
 
@@ -22,7 +22,7 @@ lean -DwarningAsError=true -o "$work/ContactDrift.olean" ContactDrift.lean | tee
 
 echo "Axiom check"
 n=$(grep -cE "depends on axioms|does not depend on any axioms" "$work/check.log" || true)
-[ "$n" -ge 104 ] || { echo "FAIL: expected 104 axiom reports, got $n" >&2; exit 1; }
+[ "$n" -eq 104 ] || { echo "FAIL: expected exactly 104 axiom reports, got $n" >&2; exit 1; }
 if grep -F "depends on axioms" "$work/check.log" \
     | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$"; then
     echo "FAIL: a theorem depends on a nonstandard axiom" >&2

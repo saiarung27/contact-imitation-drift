@@ -1,8 +1,9 @@
 """Why don't close grazes compound in close_contacts.py? Measure the coupling directly.
 Perturb ONLY tap 1 (amplitude * (1 + d), no noise), run with the wall through the end of tap 1, then remove the
 wall and record tap 2's free apex height h2 relative to the expert's (which grazes, h2 = 0). If h2 scales like
-the tap-1 deviation Dx1 ~ sqrt(h1), closely spaced grazes must compound (Prop 3); if h2 is much smaller, the
-post-impact deviation barely moves the next margin.
+the tap-1 deviation Dx1 ~ sqrt(h1), the next margin moves by a square-root-sized amount in this
+setup; if h2 is much smaller, the post-impact deviation barely moves the next margin. Neither
+reading by itself proves or disproves compounding in general.
 """
 import numpy as np, sys
 import exact_sim as S

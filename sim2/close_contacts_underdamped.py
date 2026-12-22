@@ -1,5 +1,5 @@
 """One wall, lightly damped controller (KD = 1, FB_V = 0), spacing 0.5 s and 1.0 s, where close_coupling_underdamped.py
-measured coupling +1.19 and -0.79. Prediction from the sign condition: exponent halving at 0.5 s, none at 1.0 s.
+measured coupling +1.19 and -0.79. Question: does the fitted exponent roughly halve per tap at 0.5 s and stay near 1/2 at 1.0 s in this setup? The sign alone does not imply either.
 """
 import numpy as np, json
 import exact_sim as S

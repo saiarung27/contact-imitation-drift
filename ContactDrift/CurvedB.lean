@@ -2,24 +2,38 @@ import ContactDrift.CurvedStep
 import ContactDrift.SqrtBound
 
 /-!
-# Curved walls, part 4: from the event bound to (B)
+# Curved walls, part 4: a G-shaped event bound, not yet assumption (B)
 
 `Setting.event_bound` and `Setting.event_bound_one` bound the distance after an impact in terms of
 the incoming distance `δ` and the square-root gap `|√H₁ - √H₂|` of the two apex heights. Assumption
 (B) of the abstract recursion asks instead for `G(m, D)`, with `m` the margin and `D` proportional to
-the incoming deviation. This file closes that step for curved walls.
+the incoming deviation. This file rewrites the square-root gap in that `G` shape. It does not by
+itself establish assumption (B) for a closed loop. The both-impact bound still carries the
+window, speed and curvature conditions and error terms proportional to
+`e √H₂` at the explicit time and speed coefficients. The one-impact bound carries no `e` term
+and no speed bound `M`, and `event_bound_one` assumes no apex, curvature bound or no-impact
+condition for the second run; `event_bound_one_B` adds a second apex with `H₂ ≤ 0` and curvature
+bounds along the second run, still with no `e` term and no `M`. No sampling-straddle condition is
+a hypothesis of any of these statements. No theorem here composes either bound with the abstract
+recursion, so supplying (B) for a given system remains a separate modelling step.
 
 * `Gap.le_apex_all`: with gap curvature `≥ a_L ≥ 0` the gap along a run is concave, so a point where
   its rate vanishes is its maximum over the whole interval.
 * `Setting.apex_height_compare`: if the gap `g` is `L_g`-Lipschitz on `U`, the apex heights of two
-  runs that start `δ` apart differ by at most `L_g δ'`, `δ' = δ e^{K (b - a)}`.
+  runs that start `δ` apart differ by at most `L_g δ'`, `δ' = δ e^{L_F (b - a)}`, where `L_F` is
+  the Lipschitz constant of the free dynamics. In Lean that constant is the field `Setting.K`; it
+  is not the event-bound constant `K` of assumption (B).
 * `Setting.apex_sqrt_compare`: hence, with the second run's apex height as the margin `m`,
-  `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')` (`lemma2`).
+  `|√(H₁⁺) - √(H₂⁺)| ≤ 2 G(m, L_g δ')` (`lemma2`). The positive parts matter in the
+  hand reading, because an apex height can be negative for a run that misses; in Lean
+  `√H` for negative `H` is `0`, which is `√(H⁺)`.
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
-  square-root gap replaced by `2 G(m, L_g δ')`, which is the form of (B).
+  square-root gap replaced by `2 G(m, L_g δ')`, which gives the `G(m, L_g δ')` term used in the manuscript. Those are `G`-shaped event bounds, not yet assumption (B): composing either into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. Only the both-impact form `event_bound_B` carries error terms proportional to `e √H₂` at the explicit time and speed coefficients, and the speed bound `M`, so a uniform constant for that form needs `H₂` bounded. The one-impact form `event_bound_one_B` has no `e` term and no `M`.
 
 The Lipschitz bound on `g` is a hypothesis of these theorems, not a field of `Setting`; the round
-obstacle satisfies it (`Obstacle.setting_g_lip`).
+obstacle satisfies that Lipschitz bound on its region (`Obstacle.setting_g_lip`), but applying the
+event bounds there still needs runs staying in the region, apex and impact windows, and a positive
+lower speed bound so that `a_L > 0` holds along the runs.
 -/
 
 namespace ContactDrift.Curved
@@ -36,7 +50,9 @@ theorem le_apex_all (γ : Gap aL aU t₀ t₁) (haL : 0 ≤ aL) {s t : ℝ} (hs 
     (ht : t ∈ Icc t₀ t₁) (hapex : γ.dy s = 0) : γ.y t ≤ γ.y s := by
   have hanti : MonotoneOn (fun x => -γ.dy x) (Icc t₀ t₁) :=
     monotoneOn_of_hasDerivAt (f' := γ.A)
-      (fun x hx => by simpa using (γ.hdy x hx).neg)
+      (fun x hx => by
+        convert (γ.hdy x hx).neg using 1
+        simp)
       (fun x hx => haL.trans (γ.AL x hx))
   rcases le_total t s with hts | hst
   · have hmono : MonotoneOn γ.y (Icc t s) :=
@@ -97,8 +113,9 @@ theorem apex_height_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
   rw [abs_le] at l₁ l₂ ⊢
   constructor <;> linarith [l₁.1, l₁.2, l₂.1, l₂.2]
 
-/-- **The square-root gap in the form of (B).** With the second run's apex height as the margin
-`m = H₂`: `|√H₁ - √H₂| ≤ 2 G(m, L_g δ')`. -/
+/-- **The square-root gap as a $G$ term.** With the second run's apex height as the margin
+`m = H₂`: `|√(H₁⁺) - √(H₂⁺)| ≤ 2 G(m, L_g δ')`, written in Lean with `√Hᵢ`, which is
+`0` for negative `Hᵢ`. -/
 theorem apex_sqrt_compare {Lg aL aU δ a b : ℝ} (hLg0 : 0 ≤ Lg)
     (hLg : ∀ x ∈ S.U, ∀ x' ∈ S.U, |S.g x - S.g x'| ≤ Lg * ‖x - x'‖) (haL : 0 ≤ aL)
     {z₁ z₂ : ℝ → E} (hz₁ : S.IsTraj z₁ a b) (hz₂ : S.IsTraj z₂ a b)
@@ -141,7 +158,7 @@ theorem stepX_mono {Er M aL aU W δ a b X Y H₂ : ℝ} (hEr : 0 ≤ Er) (hM : 0
   unfold stepX timeX speedX
   gcongr
 
-/-- **Curved-wall event bound in the form of (B), both runs impact.** As `event_bound`, with the
+/-- **Curved-wall event bound with a $G$ term, both runs impact.** As `event_bound`, with the
 square-root gap replaced by `2 G(m, L_g δ')`, where `m = H₂` is the second run's apex height. -/
 theorem event_bound_B {Er aL aU M W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hM : 0 ≤ M)
     (hδ : 0 ≤ δ) (hLg0 : 0 ≤ Lg)
@@ -170,7 +187,7 @@ theorem event_bound_B {Er aL aU M W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 <
   exact h.trans (S.stepX_mono hEr hM haL haU (hu₁.1.trans hu₁.2)
     (S.apex_sqrt_compare hLg0 hLg haL.le hz₁ hz₂ hL₁ hU₁ hL₂ hU₂ h0 hs₁ hs₂ ha₁ ha₂))
 
-/-- **Curved-wall event bound in the form of (B), only run 1 impacts.** As `event_bound_one`, with
+/-- **Curved-wall event bound with a $G$ term, only run 1 impacts.** As `event_bound_one`, with
 run 2's apex height `m = H₂ = g(z₂(s₂)) ≤ 0` read at its apex, and the square-root gap replaced by
 `2 G(m, L_g δ')`. -/
 theorem event_bound_one_B {Er aL aU W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) (hδ : 0 ≤ δ)
@@ -189,7 +206,7 @@ theorem event_bound_one_B {Er aL aU W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0
   have hX := S.apex_sqrt_compare hLg0 hLg haL.le hz₁ hz₂ hL₁ hU₁ hL₂ hU₂ h0 hs₁ hs₂ ha₁ ha₂
   have hMV := S.hMV
   have haU : 0 ≤ aU := haL.le.trans ((hL₁ s₁ hs₁).trans (hU₁ s₁ hs₁))
-  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add_left ?_ _) (exp_pos _).le)
+  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (exp_pos _).le)
   exact mul_le_mul_of_nonneg_left hX (by positivity)
 
 end Setting

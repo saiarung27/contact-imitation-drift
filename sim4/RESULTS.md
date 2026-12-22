@@ -10,7 +10,7 @@ Same chamfered hole and tap protocol as `sim3/`, but the peg is a rigid body tha
 
 ## Self-tests (`rigidpeg_selftest.py`)
 
-Free flight exact; energy kept at E = 1, mu = 0; stick gives zero contact velocity; slide gives |Pt|/Pn = mu; tuned expert grazes with violation below 1e-16; square-root law with fitted exponent 0.505 (mu = 0) and 0.505 (mu = 0.3). The output saved here (`rigidpeg_selftest.log`) was produced by the repo's clean rerun; the research thread did not save one.
+Free flight exact; energy kept at E = 1, mu = 0; stick gives zero contact velocity; slide gives |Pt|/Pn = mu; tuned expert grazes with violation below 1e-16; square-root law with fitted exponent 0.506 (mu = 0) and 0.505 (mu = 0.3). The output saved here (`rigidpeg_selftest.log`) was produced by the repo's clean rerun; the research thread did not save one.
 
 ## Experiment A (`expA_close.py`, logs `expA_close_{both,one}.log`)
 
@@ -18,9 +18,9 @@ Free flight exact; energy kept at E = 1, mu = 0; stick gives zero contact veloci
 
 - **Alternating walls, 0.5 s:** 0.50, 0.25, 0.12, 0.06, 0.03 (all four mu, E combinations within 0.01).
 - **Alternating walls, 1.0 s:** 0.51, 0.29 to 0.32, 0.17 to 0.19, 0.10 to 0.13, 0.06 to 0.10. Still shrinking, more slowly than halving.
-- **One wall, any spacing, and 4 s spacing:** 0.48 to 0.52 on every tap. No chaining.
-- **Average case:** mean-deviation exponent 1.00 to 1.10 in all 24 configurations. Linear.
-- Friction and tilt changed nothing measurable.
+- **One wall, any spacing, and 4 s spacing:** 0.48 to 0.52 on every tap. No chaining observed in these setups.
+- **Average case:** mean-deviation exponent 1.00 to 1.10 in all 24 configurations, close to the linear reading; that is a fitted exponent range, not a proof of exact linearity.
+- The fitted exponents with friction and tilt stayed in the ranges above, the same ranges as without them in these 24 configurations. That is not a claim that friction or tilt changed no deviation at all.
 
 **Caveat.** The tuned expert never tilts (maximum 0.00 degrees), so tilt is only excited by the learner's own error. No tight-slot wedging test was run.
 
