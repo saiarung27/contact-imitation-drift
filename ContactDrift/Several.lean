@@ -90,7 +90,7 @@ theorem theorem1_multi (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ
   intro t ht
   refine (hB t ht).trans ?_
   rw [G_zero_left, Finset.sum_mul]
-  apply add_le_add_left
+  apply add_le_add le_rfl
   apply Finset.sum_le_sum
   intro i _
   exact mul_le_mul_of_nonneg_left (G_le_sqrt _ _) (hK i)
@@ -133,16 +133,15 @@ lemma measure_abs_le_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {ps S Ls d 
     unfold kappaC
     rw [hr]
     field_simp
-    ring
   rw [hset, hk]
   have hrS0 : 0 ≤ r / S := div_nonneg hr0 hS.le
-  rcases le_or_lt r S with hrS | hrS
+  rcases le_or_gt r S with hrS | hrS
   · have hsub : Icc (-r) r ⊆ Icc (-S) S := Icc_subset_Icc (by linarith) hrS
     calc μ (Icc (-r) r) = μ.restrict (Icc (-S) S) (Icc (-r) r) := by
           rw [Measure.restrict_apply measurableSet_Icc, inter_eq_left.2 hsub]
       _ ≤ (ENNReal.ofReal ps • volume.restrict (Icc (-S) S)) (Icc (-r) r) := hμ _
       _ = ENNReal.ofReal ps * ENNReal.ofReal (2 * r) := by
-          rw [Measure.smul_apply, Measure.restrict_apply measurableSet_Icc,
+          rw [smul_apply, Measure.restrict_apply measurableSet_Icc,
             inter_eq_left.2 hsub, Real.volume_Icc, smul_eq_mul, show r - -r = 2 * r by ring]
       _ = ENNReal.ofReal (2 * ps * r) := by
           rw [← ENNReal.ofReal_mul hps]
@@ -233,20 +232,20 @@ theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
       ≤ ENNReal.ofReal (K i * kappa (p i) (M i)) * X := by
     intro i
     obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h i
-    haveI := hκM
+    have := hκM
     have hEG := lintegral_comp_kernel_le P hDmeas (hmmeas t i) hDnn κ hlaw
       (g := fun q => ENNReal.ofReal (G q.2 q.1))
       (ENNReal.measurable_ofReal.comp (measurable_G.comp measurable_swap)) (hκi i)
       (fun d _ => lintegral_G_le_kappa (hp i) (hM i) (hκd d) d)
     simp_rw [ENNReal.ofReal_mul (hK i)]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_assoc]
-    exact mul_le_mul_left' hEG _
+    exact mul_le_mul_right hEG _
   -- each corner
   have hCk : ∀ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P
       ≤ ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X := by
     intro k
     obtain ⟨κ, hκM, hκd, hlaw⟩ := hACc t h k
-    haveI := hκM
+    have := hκM
     exact lintegral_comp_kernel_le P hDmeas (hsmeas t k) hDnn κ hlaw
       (g := fun q => ENNReal.ofReal (cornerJump (Jc k) (Ls k) q.2 q.1))
       (ENNReal.measurable_ofReal.comp (measurable_cornerJump (Jc k) (Ls k))) (hsumC k (by simp))
@@ -280,8 +279,8 @@ theorem theorem2_multi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
     _ = ENNReal.ofReal ρbar * X + ∑ i, ∫⁻ ω, ENNReal.ofReal (K i * G (m t i ω) (δ t ω + ε)) ∂P
           + ∑ k, ∫⁻ ω, ENNReal.ofReal (cornerJump (Jc k) (Ls k) (sgap t k ω) (δ t ω + ε)) ∂P := by
         rw [lintegral_add_right _ hCsum, lintegral_add_left (hDmeas'.const_mul _),
-          lintegral_const_mul _ hDmeas', lintegral_finset_sum _ (fun i _ => hGimeas i),
-          lintegral_finset_sum _ (fun k _ => hCmeas k)]
+          lintegral_const_mul _ hDmeas', lintegral_finsetSum _ (fun i _ => hGimeas i),
+          lintegral_finsetSum _ (fun k _ => hCmeas k)]
     _ ≤ ENNReal.ofReal ρbar * X + ∑ i, ENNReal.ofReal (K i * kappa (p i) (M i)) * X
           + ∑ k, ENNReal.ofReal (Jc k * kappaC (ps k) (S k) (Ls k)) * X :=
         add_le_add (add_le_add le_rfl (Finset.sum_le_sum fun i _ => hGi i))

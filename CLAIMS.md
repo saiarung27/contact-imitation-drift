@@ -1,6 +1,6 @@
 # Claim-to-evidence map
 
-Status labels: **CLASSICAL** (prior work, credited), **LEAN** (checked in Lean 4.19.0 with mathlib: compiled with warnings as errors, standard axioms only, kernel replay; see README, Lean formalization), **DRAFT PROOF** (hand proof in proof/, not machine-checked, not reviewed), **NUMERICAL** (simulation or numeric check only), **OPEN** (not settled). No claim here is peer reviewed. LEAN covers exactly the formal statement named in the row, under the hypotheses it lists. Correctness, priority, reproducibility and empirical support are reported separately, as research-checklist-pipeline requires.
+Status labels: **CLASSICAL** (prior work, credited), **LEAN** (checked in Lean 4.38.0-rc2 with mathlib: compiled with warnings as errors, standard axioms only, kernel replay; see README, Lean formalization), **DRAFT PROOF** (hand proof in proof/, not machine-checked, not reviewed), **NUMERICAL** (simulation or numeric check only), **OPEN** (not settled). No claim here is peer reviewed. LEAN covers exactly the formal statement named in the row, under the hypotheses it lists. Correctness, priority, reproducibility and empirical support are reported separately, as research-checklist-pipeline requires.
 
 | # | Claim | Status | Evidence | Caveats |
 |---|---|---|---|---|

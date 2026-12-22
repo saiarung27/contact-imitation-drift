@@ -112,7 +112,7 @@ theorem lintegral_G_le_kappa {μ : Measure ℝ} [IsProbabilityMeasure μ] {p M :
     (hM : 0 < M)
     (hμ : μ.restrict (Icc (-M) M) ≤ ENNReal.ofReal p • volume.restrict (Icc (-M) M)) (D : ℝ) :
     ∫⁻ m, ENNReal.ofReal (G m D) ∂μ ≤ ENNReal.ofReal (kappa p M * D) := by
-  rcases lt_or_le D 0 with hD | hD
+  rcases lt_or_ge D 0 with hD | hD
   · have h0 : ∀ m, ENNReal.ofReal (G m D) = 0 := fun m =>
       ENNReal.ofReal_eq_zero.2 ((G_le_sqrt m D).trans (Real.sqrt_eq_zero'.2 hD.le).le)
     simp [h0]
@@ -336,7 +336,7 @@ theorem theorem2 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabili
   refine mean_envelope P ev δ hρ0 hρ1 hb hε (by positivity) hδnn hδ0 hA ?_ hS hτ
   intro t h
   obtain ⟨κ, hκM, hκd, hlaw⟩ := hAC t h
-  haveI := hκM
+  have := hκM
   exact event_mean_single P hρbar hK hε hp hM (hδmeas t) (hmmeas t) (hδnn t) (hB t h) κ hκd hlaw
 
 /-- **Corollary (imitation gap).** The formal hypotheses are `0 ≤ Lc`,
@@ -364,7 +364,7 @@ theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         apply ENNReal.ofReal_le_ofReal
         exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun t _ => hc t ω)
     _ = ∑ t ∈ Finset.range T, ∫⁻ ω, ENNReal.ofReal (Lc * δ t ω) ∂P :=
-        lintegral_finset_sum _ (fun t _ => ENNReal.measurable_ofReal.comp ((hδmeas t).const_mul Lc))
+        lintegral_finsetSum _ (fun t _ => ENNReal.measurable_ofReal.comp ((hδmeas t).const_mul Lc))
     _ ≤ ∑ _t ∈ Finset.range T, ENNReal.ofReal Lc * ENNReal.ofReal Cε := by
         apply Finset.sum_le_sum
         intro t _
@@ -374,7 +374,7 @@ theorem imitation_gap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         exact hmean t
     _ = ENNReal.ofReal (Lc * T * Cε) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        rcases le_or_lt 0 Cε with hC | hC
+        rcases le_or_gt 0 Cε with hC | hC
         · rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul hLc,
             ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
           congr 1; ring

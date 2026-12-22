@@ -116,7 +116,7 @@ replaces $\eps$ by a chunk constant, because that would need decay, spacing
 and anti-concentration rechecked in a chunk.
 
 The abstract-recursion, flat-wall, curved-wall and corner results are
-checked in Lean~4 with mathlib (432 declarations replayed in the kernel,
+checked in Lean~4 with mathlib (489 declarations replayed in the kernel,
 standard axioms only); the straddle reduction is a hand argument and
 chunking is open. Simulations in exact-event models, MuJoCo, Drake,
 robosuite and a jamming slot agree with the theory where it applies and
@@ -1301,12 +1301,14 @@ converged (\file{sim8/RESULTS.md}).
 
 \section{What is machine-checked}\label{sec:lean}
 
-The formalization uses Lean 4.19.0 \cite{moura2021lean4} with mathlib \cite{mathlib2020} \texttt{v4.19.0}
-(commit \texttt{c44e0c8}). The audit script \file{audit/verify.sh} scans the sources for
+The formalization uses Lean 4.38.0-rc2 \cite{moura2021lean4} with mathlib \cite{mathlib2020}
+(commit \texttt{3687856}). It was first checked on Lean 4.19.0 with mathlib \texttt{v4.19.0}
+and moved to the newer toolchain without changing any theorem statement; the replay count
+rose from 432 to 489 because the newer compiler generates more auxiliary declarations. The audit script \file{audit/verify.sh} scans the sources for
 \texttt{sorry}, \texttt{admit}, \texttt{axiom} and \texttt{native\_decide}, compiles each
 module in a temporary directory with warnings as errors (not a Lake clean build), and checks 104 printed axiom reports (all within
-\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) before replaying 432
-declarations in the kernel. The counts 104 and 432 are hard assertions
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) before replaying 489
+declarations in the kernel. The counts 104 and 489 are hard assertions
 in the audit, so a run that reaches a different count fails.
 \file{audit/verified.txt} is a saved run log from before the later
 review rounds, not the latest run. CI reruns the audit. Table~\ref{tab:lean} maps selected main results to their Lean statements; Figure~\ref{fig:sims} summarizes the margin-map and two-wall simulations. Naming: the manuscript numbers its statements in one sequence, while \file{README.md} and the hand drafts use the older names: Proposition~\ref{prop:1b} here is Proposition 1b there, Proposition~\ref{prop:halving} is Proposition 3, Proposition~\ref{prop:3b} is Proposition 3b, and Proposition~\ref{prop:corner} is the worst-case half of Proposition 4 (whose average-case half is the corner term of \lean{theorem2_multi}); Theorems~\ref{thm:worst} and~\ref{thm:avg} are Theorems 1 and 2 there.

@@ -96,7 +96,7 @@ theorem β_ge {w : ℝ} (hw : w ∈ Icc 0 W) : aL * w ≤ r.β w := by
   have hm : MonotoneOn (fun x => r.β x - aL * x) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => r.B x - aL)
       (fun x hx => (r.dβ x hx).sub (hasDerivAt_const_mul_id aL x))
-      (fun x hx => by dsimp only; linarith [r.BL x hx])
+      (fun x hx => by linarith [r.BL x hx])
   have := hm (mem_zero hw) hw hw.1
   simp only [r.β0, mul_zero, sub_zero] at this
   linarith
@@ -105,7 +105,7 @@ theorem β_le {w : ℝ} (hw : w ∈ Icc 0 W) : r.β w ≤ aU * w := by
   have hm : MonotoneOn (fun x => aU * x - r.β x) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => aU - r.B x)
       (fun x hx => (hasDerivAt_const_mul_id aU x).sub (r.dβ x hx))
-      (fun x hx => by dsimp only; linarith [r.BU x hx])
+      (fun x hx => by linarith [r.BU x hx])
   have := hm (mem_zero hw) hw hw.1
   simp only [r.β0, mul_zero, sub_zero] at this
   linarith
@@ -114,7 +114,7 @@ theorem h_ge {w : ℝ} (hw : w ∈ Icc 0 W) : aL * w ^ 2 / 2 ≤ r.h w := by
   have hm : MonotoneOn (fun x => r.h x - aL * x ^ 2 / 2) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => r.β x - aL * x)
       (fun x hx => (r.dh x hx).sub (hasDerivAt_half_sq aL x))
-      (fun x hx => by dsimp only; linarith [r.β_ge hx])
+      (fun x hx => by linarith [r.β_ge hx])
   have := hm (mem_zero hw) hw hw.1
   simp only [r.h0] at this
   linarith
@@ -123,7 +123,7 @@ theorem h_le {w : ℝ} (hw : w ∈ Icc 0 W) : r.h w ≤ aU * w ^ 2 / 2 := by
   have hm : MonotoneOn (fun x => aU * x ^ 2 / 2 - r.h x) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => aU * x - r.β x)
       (fun x hx => (hasDerivAt_half_sq aU x).sub (r.dh x hx))
-      (fun x hx => by dsimp only; linarith [r.β_le hx])
+      (fun x hx => by linarith [r.β_le hx])
   have := hm (mem_zero hw) hw hw.1
   simp only [r.h0] at this
   linarith
@@ -134,7 +134,7 @@ theorem h_gap {w w' : ℝ} (hw : w ∈ Icc 0 W) (hw' : w' ∈ Icc 0 W) (hle : w 
   have hm : MonotoneOn (fun x => r.h x - aL * x ^ 2 / 2) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => r.β x - aL * x)
       (fun x hx => (r.dh x hx).sub (hasDerivAt_half_sq aL x))
-      (fun x hx => by dsimp only; linarith [r.β_ge hx])
+      (fun x hx => by linarith [r.β_ge hx])
   have := hm hw hw' hle
   simp only at this
   linarith
@@ -148,7 +148,7 @@ theorem β_lip (haL : 0 ≤ aL) {w w' : ℝ} (hw : w ∈ Icc 0 W) (hw' : w' ∈ 
   have hm2 : MonotoneOn (fun x => aU * x - r.β x) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => aU - r.B x)
       (fun x hx => (hasDerivAt_const_mul_id aU x).sub (r.dβ x hx))
-      (fun x hx => by dsimp only; linarith [r.BU x hx])
+      (fun x hx => by linarith [r.BU x hx])
   rcases le_total w w' with h | h
   · have a1 := hm1 hw hw' h
     have a2 := hm2 hw hw' h
@@ -212,7 +212,7 @@ theorem sqrt_h_gap (haL : 0 < aL) {w w' : ℝ} (hw : w ∈ Icc 0 W) (hw' : w' �
     linear_combination (Real.sq_sqrt hX0) - (Real.sq_sqrt hY0)
   have hc : √(aU / 2) / √(2 * aU) = 1 / 2 := by
     rw [← Real.sqrt_div' _ (by positivity : (0 : ℝ) ≤ 2 * aU),
-      show aU / 2 / (2 * aU) = (1 / 2) ^ 2 by field_simp; ring, Real.sqrt_sq (by norm_num)]
+      show aU / 2 / (2 * aU) = (1 / 2) ^ 2 by field_simp, Real.sqrt_sq (by norm_num)]
   have key : aL / √(2 * aU) * (w' - w) * (√X + √Y) ≤ (√X - √Y) * (√X + √Y) := by
     rw [hprod]
     calc aL / √(2 * aU) * (w' - w) * (√X + √Y)
@@ -232,11 +232,11 @@ theorem β_diff (r₁ r₂ : ApexRun aL aU W) {e : ℝ} (hB : ∀ w ∈ Icc 0 W,
   have hm1 : MonotoneOn (fun x => e * x - (r₁.β x - r₂.β x)) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => e - (r₁.B x - r₂.B x))
       (fun x hx => (hasDerivAt_const_mul_id e x).sub ((r₁.dβ x hx).sub (r₂.dβ x hx)))
-      (fun x hx => by dsimp only; linarith [(abs_le.1 (hB x hx)).2])
+      (fun x hx => by linarith [(abs_le.1 (hB x hx)).2])
   have hm2 : MonotoneOn (fun x => e * x + (r₁.β x - r₂.β x)) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => e + (r₁.B x - r₂.B x))
       (fun x hx => (hasDerivAt_const_mul_id e x).add ((r₁.dβ x hx).sub (r₂.dβ x hx)))
-      (fun x hx => by dsimp only; linarith [(abs_le.1 (hB x hx)).1])
+      (fun x hx => by linarith [(abs_le.1 (hB x hx)).1])
   have a1 := hm1 (mem_zero hw) hw hw.1
   have a2 := hm2 (mem_zero hw) hw hw.1
   simp only [r₁.β0, r₂.β0, mul_zero, sub_self, add_zero] at a1 a2
@@ -249,11 +249,11 @@ theorem h_diff (r₁ r₂ : ApexRun aL aU W) {e : ℝ} (hB : ∀ w ∈ Icc 0 W, 
   have hm1 : MonotoneOn (fun x => e * x ^ 2 / 2 - (r₁.h x - r₂.h x)) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => e * x - (r₁.β x - r₂.β x))
       (fun x hx => (hasDerivAt_half_sq e x).sub ((r₁.dh x hx).sub (r₂.dh x hx)))
-      (fun x hx => by dsimp only; linarith [(abs_le.1 (β_diff r₁ r₂ hB hx)).2])
+      (fun x hx => by linarith [(abs_le.1 (β_diff r₁ r₂ hB hx)).2])
   have hm2 : MonotoneOn (fun x => e * x ^ 2 / 2 + (r₁.h x - r₂.h x)) (Icc 0 W) :=
     monotoneOn_of_hasDerivAt (f' := fun x => e * x + (r₁.β x - r₂.β x))
       (fun x hx => (hasDerivAt_half_sq e x).add ((r₁.dh x hx).sub (r₂.dh x hx)))
-      (fun x hx => by dsimp only; linarith [(abs_le.1 (β_diff r₁ r₂ hB hx)).1])
+      (fun x hx => by linarith [(abs_le.1 (β_diff r₁ r₂ hB hx)).1])
   have a1 := hm1 (mem_zero hw) hw hw.1
   have a2 := hm2 (mem_zero hw) hw hw.1
   simp only [r₁.h0, r₂.h0, sub_self, add_zero] at a1 a2

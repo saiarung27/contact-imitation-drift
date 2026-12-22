@@ -30,7 +30,7 @@ lemma G_le_sqrt (m D : ℝ) : G m D ≤ Real.sqrt D := by
 
 lemma G_le_div {m D : ℝ} (hm : m ≠ 0) : G m D ≤ D / Real.sqrt |m| := by
   unfold G
-  rw [if_neg hm]
+  rw [ite_eq_right hm]
   exact min_le_right _ _
 
 lemma G_nonneg {m D : ℝ} (hD : 0 ≤ D) : 0 ≤ G m D := by

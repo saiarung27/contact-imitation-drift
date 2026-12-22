@@ -134,7 +134,9 @@ def gapOf {z : ℝ → E} {a b aL aU : ℝ} (hz : S.IsTraj z a b)
   hdy := fun t ht => by
     have := (S.hg₁ _ (hz t ht).2).comp_hasDerivAt t (hz t ht).1
     rw [S.hg₁F _ (hz t ht).2] at this
-    simpa using this
+    convert this using 1
+    · rfl
+    · simp
   AL := hL
   AU := hU
 
@@ -155,7 +157,7 @@ theorem no_second_contact {Er aL : ℝ} (hEr : 0 ≤ Er) (haL : 0 ≤ aL) {z w :
           have := (S.hg₁ _ (hw t ht).2).comp_hasDerivAt t (hw t ht).1
           rw [S.hg₁F _ (hw t ht).2] at this
           exact this.neg)
-        (fun t ht => by dsimp only; linarith [hL t ht])
+        (fun t ht => by linarith [hL t ht])
     intro t ht
     have := hm ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
     simp only at this
@@ -166,7 +168,7 @@ theorem no_second_contact {Er aL : ℝ} (hEr : 0 ≤ Er) (haL : 0 ≤ aL) {z w :
         have := (S.hg _ (hw t ht).2).comp_hasDerivAt t (hw t ht).1
         rw [S.hgF _ (hw t ht).2] at this
         exact this.neg)
-      (fun t ht => by dsimp only; linarith [hdec t ht])
+      (fun t ht => by linarith [hdec t ht])
   intro t ht
   have := hm ⟨le_rfl, ht.1.trans ht.2⟩ ht ht.1
   simp only [hw0, S.g_reset Er hzU, hgz, neg_zero] at this
@@ -328,8 +330,8 @@ theorem event_bound {Er aL aU M W δ a b : ℝ} (hEr : 0 ≤ Er) (haL : 0 < aL) 
       _ ≤ (1 + (1 + Er) * (aU * W) * S.LV) * (D' + M * Tb) + (1 + Er) * S.MV * Sb := by
           have haW : 0 ≤ aU * W := (abs_nonneg _).trans hS₂
           have h1 : 1 + (1 + Er) * |S.g₁ (z₂ τ₂)| * S.LV ≤ 1 + (1 + Er) * (aU * W) * S.LV :=
-            add_le_add_left (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left hS₂ hE) S.hLV) _
+            add_le_add le_rfl (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hS₂ hE) S.hLV)
           have h2 : 0 ≤ 1 + (1 + Er) * (aU * W) * S.LV := by
             have := mul_nonneg (mul_nonneg hE haW) S.hLV
             linarith

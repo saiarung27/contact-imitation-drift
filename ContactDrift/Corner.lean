@@ -78,7 +78,7 @@ theorem runA_admissible (hη : 0 < η) (t : ℝ) :
     constructor <;> linarith
   · dsimp only
     constructor <;> linarith
-  · push_neg at h1 h2
+  · push Not at h1 h2
     dsimp only
     constructor <;> linarith
 
@@ -90,7 +90,7 @@ theorem continuous_runA (hη : 0 ≤ η) : Continuous (runA η) := by
     rw [ht, Prod.mk.injEq]
     constructor <;> ring
   · intro t ht
-    rw [ht, if_pos (by linarith), Prod.mk.injEq]
+    rw [ht, ite_eq_left (by linarith), Prod.mk.injEq]
     constructor <;> ring
 
 /-- Before the first impact: velocity `(1, 1)`. -/
@@ -100,7 +100,7 @@ theorem runA_deriv₁ {t : ℝ} (ht : t < 1) : HasDerivAt (runA η) (1, 1) t := 
   filter_upwards [Iio_mem_nhds ht] with s hs
   have hs' : s ≤ 1 := le_of_lt (Set.mem_Iio.1 hs)
   show runA η s = (-1 + 1 * s, -1 - η + 1 * s)
-  rw [runA, if_pos hs', Prod.mk.injEq]
+  rw [runA, ite_eq_left hs', Prod.mk.injEq]
   constructor <;> ring
 
 /-- Sliding along wall A: velocity `(0, 1)`. -/
@@ -109,7 +109,7 @@ theorem runA_deriv₂ {t : ℝ} (ht1 : 1 < t) (ht2 : t < 1 + η) : HasDerivAt (r
   refine h.congr_of_eventuallyEq ?_
   filter_upwards [Ioo_mem_nhds ht1 ht2] with s hs
   show runA η s = (0 + 0 * s, -η - 1 + 1 * s)
-  rw [runA, if_neg (not_le.2 hs.1), if_pos (le_of_lt hs.2), Prod.mk.injEq]
+  rw [runA, ite_eq_right (not_le.2 hs.1), ite_eq_left (le_of_lt hs.2), Prod.mk.injEq]
   constructor <;> ring
 
 /-- Leaving the corner along wall B: velocity `(-1/2, 1/2)`. -/
@@ -122,7 +122,7 @@ theorem runA_deriv₃ {t : ℝ} (ht : 1 + η < t) (hη : 0 < η) :
   have hs1 : ¬ s ≤ 1 := by linarith
   have hs2 : ¬ s ≤ 1 + η := by linarith
   show runA η s = ((1 + η) / 2 + -1 / 2 * s, -(1 + η) / 2 + 1 / 2 * s)
-  rw [runA, if_neg hs1, if_neg hs2, Prod.mk.injEq]
+  rw [runA, ite_eq_right hs1, ite_eq_right hs2, Prod.mk.injEq]
   constructor <;> ring
 
 /-- First impact: at `t = 1` run A is on wall A (not on B), moving into A; Newton (`E = 0`) gives
@@ -140,7 +140,7 @@ gives `(-1/2, 1/2)`. -/
 theorem runA_impact₂ (hη : 0 < η) :
     φB (runA η (1 + η)) = 0 ∧ 0 < dot nB (0, 1) ∧ newton2 0 nB (0, 1) = (-1 / 2, 1 / 2) := by
   refine ⟨?_, by norm_num [dot, nB], ?_⟩
-  · simp only [runA, φB, if_neg (by linarith : ¬ (1 + η ≤ 1)), if_pos le_rfl]
+  · simp only [runA, φB, ite_eq_right (by linarith : ¬ (1 + η ≤ 1)), ite_eq_left le_rfl]
     ring
   · ext <;> norm_num [newton2, dot, nB]
 
@@ -155,7 +155,7 @@ section RunB
 variable {η : ℝ}
 
 theorem runB_zero (hη : η < 2) : runB η 0 = (-1, -1 + η) := by
-  simp only [runB, if_pos (by linarith : (0 : ℝ) ≤ 1 - η / 2)]
+  simp only [runB, ite_eq_left (by linarith : (0 : ℝ) ≤ 1 - η / 2)]
   ext <;> simp
 
 /-- Run B stays in the wedge. -/
@@ -182,7 +182,7 @@ theorem runB_deriv₁ {t : ℝ} (ht : t < 1 - η / 2) : HasDerivAt (runB η) (1,
   filter_upwards [Iio_mem_nhds ht] with s hs
   have hs' : s ≤ 1 - η / 2 := le_of_lt (Set.mem_Iio.1 hs)
   show runB η s = (-1 + 1 * s, -1 + η + 1 * s)
-  rw [runB, if_pos hs', Prod.mk.injEq]
+  rw [runB, ite_eq_left hs', Prod.mk.injEq]
   constructor <;> ring
 
 /-- After the impact: at rest. -/
@@ -192,7 +192,7 @@ theorem runB_deriv₂ {t : ℝ} (ht : 1 - η / 2 < t) : HasDerivAt (runB η) (0,
   filter_upwards [Ioi_mem_nhds ht] with s hs
   have hs' : ¬ s ≤ 1 - η / 2 := not_le.2 (Set.mem_Ioi.1 hs)
   show runB η s = (-η / 2 + 0 * s, η / 2 + 0 * s)
-  rw [runB, if_neg hs', Prod.mk.injEq]
+  rw [runB, ite_eq_right hs', Prod.mk.injEq]
   constructor <;> ring
 
 /-- The impact: at `t = 1 - η/2` run B is on wall B (not on A), moving into B; Newton (`E = 0`)
@@ -201,8 +201,8 @@ theorem runB_impact (hη0 : 0 < η) :
     φB (runB η (1 - η / 2)) = 0 ∧ φA (runB η (1 - η / 2)) < 0 ∧ 0 < dot nB (1, 1)
       ∧ newton2 0 nB (1, 1) = (0, 0) := by
   refine ⟨?_, ?_, by norm_num [dot, nB], ?_⟩
-  · simp only [runB, φB, if_pos le_rfl]; ring
-  · simp only [runB, φA, if_pos le_rfl]; linarith
+  · simp only [runB, φB, ite_eq_left le_rfl]; ring
+  · simp only [runB, φA, ite_eq_left le_rfl]; linarith
   · ext <;> norm_num [newton2, dot, nB]
 
 /-- After the impact run B moves into neither wall. -/

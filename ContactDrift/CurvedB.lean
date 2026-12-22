@@ -49,7 +49,9 @@ theorem le_apex_all (γ : Gap aL aU t₀ t₁) (haL : 0 ≤ aL) {s t : ℝ} (hs 
     (ht : t ∈ Icc t₀ t₁) (hapex : γ.dy s = 0) : γ.y t ≤ γ.y s := by
   have hanti : MonotoneOn (fun x => -γ.dy x) (Icc t₀ t₁) :=
     monotoneOn_of_hasDerivAt (f' := γ.A)
-      (fun x hx => by simpa using (γ.hdy x hx).neg)
+      (fun x hx => by
+        convert (γ.hdy x hx).neg using 1
+        simp)
       (fun x hx => haL.trans (γ.AL x hx))
   rcases le_total t s with hts | hst
   · have hmono : MonotoneOn γ.y (Icc t s) :=
@@ -203,7 +205,7 @@ theorem event_bound_one_B {Er aL aU W δ a b Lg : ℝ} (hEr : 0 ≤ Er) (haL : 0
   have hX := S.apex_sqrt_compare hLg0 hLg haL.le hz₁ hz₂ hL₁ hU₁ hL₂ hU₂ h0 hs₁ hs₂ ha₁ ha₂
   have hMV := S.hMV
   have haU : 0 ≤ aU := haL.le.trans ((hL₁ s₁ hs₁).trans (hU₁ s₁ hs₁))
-  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add_left ?_ _) (exp_pos _).le)
+  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (exp_pos _).le)
   exact mul_le_mul_of_nonneg_left hX (by positivity)
 
 end Setting

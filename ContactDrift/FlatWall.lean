@@ -122,6 +122,7 @@ theorem inner_qF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) {q v : W}
   have hs := speed_sq ha hH
   unfold tImpact
   field_simp
+  ring
   nlinarith
 
 /-- Before `tᵢ` the free flight is strictly on the admissible side: `tᵢ` is the first contact. -/
@@ -150,6 +151,7 @@ theorem inner_vF_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) (q v : W) :
   rw [inner_vF ha hg]
   unfold tImpact
   field_simp
+  ring
 
 /-- Newton's law at the impact: `v⁺ = v⁻ - (1 + E) ⟪ν, v⁻⟫ ν`. -/
 theorem vH_tImpact (ha : 0 < a) (hg : ⟪ν, g⟫_ℝ = -a) (q v : W) :
@@ -182,7 +184,8 @@ theorem hasDerivAt_qH (q v : W) (t : ℝ) : HasDerivAt (qH a E ν g q v) (vH a E
     (((hasDerivAt_id t).sub_const _).const_mul _).smul_const ν
   have h2 := (hasDerivAt_qF (g := g) q v t).sub h1
   convert h2 using 1
-  simp [vH]
+  · funext s; simp [qH, qF]
+  · simp [vH]
 
 theorem hasDerivAt_vH (q v : W) (t : ℝ) : HasDerivAt (vH a E ν g q v) g t := by
   have h := (hasDerivAt_vF (g := g) v t).sub_const (((1 + E) * speed a ν q v) • ν)
@@ -229,6 +232,7 @@ theorem qH_eq_qOut (ha : 0 < a) {q v : W} (hH : 0 ≤ apexHeight a ν q v) (s : 
   congr 2
   unfold tImpact
   field_simp
+  ring
   linear_combination (1 + E) * hs
 
 /-- If `H ≤ 0` the outgoing position `qOut` is the free-flight position. -/
@@ -324,11 +328,11 @@ theorem apexHeight_lipschitz (ha : 0 < a) (hν : ‖ν‖ = 1) (q₁ v₁ q₂ v
       div_le_div_iff_of_pos_right (by positivity)]
     rw [show w₁ ^ 2 - w₂ ^ 2 = (w₁ + w₂) * (w₁ - w₂) by ring, abs_mul]
     calc |w₁ + w₂| * |w₁ - w₂| ≤ (|w₁| + |w₂|) * ‖v₁ - v₂‖ :=
-          mul_le_mul (abs_add _ _) hw (abs_nonneg _) (by positivity)
+          mul_le_mul (abs_add_le _ _) hw (abs_nonneg _) (by positivity)
       _ = (|w₁| + |w₂|) * ‖v₁ - v₂‖ := rfl
   calc |⟪ν, q₁⟫_ℝ + w₁ ^ 2 / (2 * a) - (⟪ν, q₂⟫_ℝ + w₂ ^ 2 / (2 * a))|
       = |(⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ) + (w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a))| := by ring_nf
-    _ ≤ |⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ| + |w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a)| := abs_add _ _
+    _ ≤ |⟪ν, q₁⟫_ℝ - ⟪ν, q₂⟫_ℝ| + |w₁ ^ 2 / (2 * a) - w₂ ^ 2 / (2 * a)| := abs_add_le _ _
     _ ≤ ‖q₁ - q₂‖ + (|w₁| + |w₂|) / (2 * a) * ‖v₁ - v₂‖ := add_le_add hq hsq
 
 /-- The apex time is Lipschitz in the velocity: `|t*₁ - t*₂| ≤ ‖v₁ - v₂‖ / a`. -/
@@ -527,7 +531,7 @@ theorem coupling_sign {a₁ a₂ E₁ k w : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 <
   constructor
   · intro h
     by_contra hk
-    push_neg at hk
+    push Not at hk
     have : -(1 + E₁) * √(2 * a₁) * k * w / a₂ ≤ 0 := by
       apply div_nonpos_of_nonpos_of_nonneg _ ha₂.le
       have : 0 ≤ (1 + E₁) * √(2 * a₁) * k * w := by positivity

@@ -116,7 +116,7 @@ theorem apex_time_compare (γ₁ γ₂ : Gap aL aU t₀ t₁) (haL : 0 < aL) {e�
         have := ((γ₂.hdy t ht).add (hasDerivAt_const_mul_id aL t)).neg
         convert this using 1
         ring)
-      (fun t ht => by dsimp only; linarith [γ₂.AL t ht])
+      (fun t ht => by linarith [γ₂.AL t ht])
   have hb := he s₁ hs₁
   rw [h₁, zero_sub, abs_neg] at hb
   rw [abs_le] at hb

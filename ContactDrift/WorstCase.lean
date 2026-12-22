@@ -66,11 +66,11 @@ variable {ev : ℕ → Prop} {ρ s J : ℝ}
 lemma envelope_zero : envelope ev ρ s J 0 = s := rfl
 
 lemma envelope_succ_of_ev {t : ℕ} (h : ev t) : envelope ev ρ s J (t + 1) = J := by
-  simp only [envelope, if_pos h]
+  simp only [envelope, ite_eq_left h]
 
 lemma envelope_succ_of_not {t : ℕ} (h : ¬ ev t) :
     envelope ev ρ s J (t + 1) = ρ * envelope ev ρ s J t + (1 - ρ) * s := by
-  simp only [envelope, if_neg h]
+  simp only [envelope, ite_eq_right h]
 
 lemma envelope_nonneg (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hs : 0 ≤ s) (hJ : 0 ≤ J) :
     ∀ t, 0 ≤ envelope ev ρ s J t := by
@@ -255,7 +255,6 @@ theorem spacing_of_sqrt {ρ b ρbar K ε : ℝ} {τ : ℕ} (hρ0 : 0 ≤ ρ) (h�
     rw [← Real.sqrt_sq hA.le, ← Real.sqrt_mul (by positivity), Real.sqrt_sq hA.le]
     congr 1
     field_simp
-    ring
   have hJ : J1 ρ b ρbar K ε ≤ A * √ε * (2 * ρbar + K * √(2 / A)) := by
     unfold J1
     rw [← hA_def, Real.sqrt_mul (by positivity) ε, ← hsq]
@@ -344,11 +343,11 @@ variable {τ : ℕ} {ρ b ρbar K ε : ℝ}
 lemma advδ_succ_of_ev {t : ℕ} (h : evEvery τ t) :
     advδ τ ρ b ρbar K ε (t + 1)
       = ρbar * (advδ τ ρ b ρbar K ε t + ε) + K * √(advδ τ ρ b ρbar K ε t + ε) := by
-  simp only [advδ, if_pos h]
+  simp only [advδ, ite_eq_left h]
 
 lemma advδ_succ_of_not {t : ℕ} (h : ¬ evEvery τ t) :
     advδ τ ρ b ρbar K ε (t + 1) = ρ * advδ τ ρ b ρbar K ε t + b * ε := by
-  simp only [advδ, if_neg h]
+  simp only [advδ, ite_eq_right h]
 
 lemma advδ_nonneg (hρ0 : 0 ≤ ρ) (hb : 0 ≤ b) (hρbar : 0 ≤ ρbar) (hK : 0 ≤ K) (hε : 0 ≤ ε) :
     ∀ t, 0 ≤ advδ τ ρ b ρbar K ε t := by

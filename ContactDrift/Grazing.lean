@@ -68,7 +68,6 @@ lemma speed_sq (ha : 0 < a) (hh : 0 ≤ h) : speed a h ^ 2 = 2 * a * h := by
 lemma a_mul_tImpact (ha : 0 < a) : a * tImpact a h = -speed a h := by
   unfold tImpact
   field_simp
-  ring
 
 lemma speed_mul_tImpact (ha : 0 < a) (hh : 0 ≤ h) : speed a h * tImpact a h = -(2 * h) := by
   unfold tImpact
@@ -127,26 +126,28 @@ theorem vHit_tImpact (ha : 0 < a) : vHit a h E (tImpact a h) = -E * vFree a (tIm
 theorem hasDerivAt_xFree (t : ℝ) : HasDerivAt (xFree a h) (vFree a t) t := by
   have h1 := ((hasDerivAt_id t).pow 2).const_mul a |>.div_const 2 |>.const_sub h
   convert h1 using 1
-  simp [vFree]
-  ring
+  · funext x; simp [xFree]
+  · simp [vFree]; ring
 
 theorem hasDerivAt_vFree (t : ℝ) : HasDerivAt (vFree a) (-a) t := by
   have h1 := ((hasDerivAt_id t).const_mul a).neg
   convert h1 using 1
-  simp
+  · funext x; simp [vFree]
+  · simp
 
 theorem hasDerivAt_xHit (t : ℝ) : HasDerivAt (xHit a h E) (vHit a h E t) t := by
   have h1 : HasDerivAt (fun s => s - tImpact a h) 1 t := (hasDerivAt_id t).sub_const _
   have h2 := (h1.const_mul (-(E * speed a h))).sub (((h1.pow 2).const_mul a).div_const 2)
   convert h2 using 1
-  simp only [vHit, Nat.cast_ofNat]
-  ring
+  · funext x; simp only [xHit, Pi.sub_apply, Pi.pow_apply]
+  · simp only [vHit, Nat.cast_ofNat]; ring
 
 theorem hasDerivAt_vHit (t : ℝ) : HasDerivAt (vHit a h E) (-a) t := by
   have h1 : HasDerivAt (fun s => s - tImpact a h) 1 t := (hasDerivAt_id t).sub_const _
   have h2 := (h1.const_mul a).const_sub (-(E * speed a h))
   convert h2 using 1
-  ring
+  · funext x; simp only [vHit]
+  · ring
 
 /-- After the impact the run stays on the admissible side (no second impact). -/
 theorem xHit_nonpos (ha : 0 < a) (hE : 0 ≤ E) {t : ℝ} (ht : tImpact a h ≤ t) :

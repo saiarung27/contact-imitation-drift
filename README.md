@@ -58,7 +58,7 @@ The new part, as far as the clearance found, is the imitation-learning statement
 
 ## Lean formalization
 
-Lean 4.19.0 with mathlib `v4.19.0` (commit `c44e0c8`), pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json), the same pins as [oeis-a403066](https://github.com/saiarung27/oeis-a403066). Source in [ContactDrift/](ContactDrift/); the entry point [ContactDrift.lean](ContactDrift.lean) prints 36 statements with `#check` and 104 axiom reports with `#print axioms`; it does not print every declaration in the formalization. Naming: this table and the hand drafts use the older names (Theorems 1 and 2, Propositions 1b, 3, 3b and 4); the manuscript numbers its statements in one sequence, so its Propositions 4, 5, 6 and 10 are Propositions 1b, 3, 3b and the worst-case half of Proposition 4 here (the average-case half of Proposition 4 is the corner term of `theorem2_multi`), and its Theorems 3 and 8 are Theorems 1 and 2 here.
+Lean 4.38.0-rc2 with mathlib at commit `3687856`, pinned in [lean-toolchain](lean-toolchain), [lakefile.toml](lakefile.toml) and [lake-manifest.json](lake-manifest.json). The formalization was first checked on Lean 4.19.0 with mathlib `v4.19.0` and was moved to the newer toolchain on Dec 22, 2026 without changing any theorem statement; the proof scripts were adjusted for renamed lemmas and changed tactic behaviour, and the kernel replay count rose from 432 to 489 declarations because the newer compiler generates more auxiliary declarations. Source in [ContactDrift/](ContactDrift/); the entry point [ContactDrift.lean](ContactDrift.lean) prints 36 statements with `#check` and 104 axiom reports with `#print axioms`; it does not print every declaration in the formalization. Naming: this table and the hand drafts use the older names (Theorems 1 and 2, Propositions 1b, 3, 3b and 4); the manuscript numbers its statements in one sequence, so its Propositions 4, 5, 6 and 10 are Propositions 1b, 3, 3b and the worst-case half of Proposition 4 here (the average-case half of Proposition 4 is the corner term of `theorem2_multi`), and its Theorems 3 and 8 are Theorems 1 and 2 here.
 
 | Hand proof ([PROOF_1D.md](proof/PROOF_1D.md)) | Lean theorem | File |
 |---|---|---|
@@ -103,7 +103,7 @@ lake exe cache get
 lake env bash audit/verify.sh
 ```
 
-[audit/verify.sh](audit/verify.sh) text-scans the listed Lean sources with grep for `sorry`, `admit`, `native_decide` and a line-initial `axiom` declaration, compiles each listed module into a fresh temporary directory with warnings as errors (it does not run a Lake clean build), checks that each of the 104 printed axiom lists is a subset of `propext`, `Classical.choice`, `Quot.sound`, and replays the 432 declarations counted by [audit/Replay.lean](audit/Replay.lean) in the Lean kernel. The counts 104 and 432 are hard assertions in the audit, so a run that reaches a different count fails. [audit/verified.txt](audit/verified.txt) is a saved run log from before the later review rounds; it is not the latest run. [GitHub Actions](.github/workflows/verify.yml) reruns the audit on pushes to main and on pull requests. The replay uses the same Lean kernel, so it is a second check of the proof objects, not an independent human review.
+[audit/verify.sh](audit/verify.sh) text-scans the listed Lean sources with grep for `sorry`, `admit`, `native_decide` and a line-initial `axiom` declaration, compiles each listed module into a fresh temporary directory with warnings as errors (it does not run a Lake clean build), checks that each of the 104 printed axiom lists is a subset of `propext`, `Classical.choice`, `Quot.sound`, and replays the 489 declarations counted by [audit/Replay.lean](audit/Replay.lean) in the Lean kernel. The counts 104 and 489 are hard assertions in the audit, so a run that reaches a different count fails. [audit/verified.txt](audit/verified.txt) is a saved run log from before the later review rounds; it is not the latest run. [GitHub Actions](.github/workflows/verify.yml) reruns the audit on pushes to main and on pull requests. The replay uses the same Lean kernel, so it is a second check of the proof objects, not an independent human review.
 
 ## Repository layout
 
@@ -114,7 +114,7 @@ lake env bash audit/verify.sh
 | [CITATION.cff](CITATION.cff) | Citation metadata for the corrected, unpublished manuscript |
 | [ContactDrift/](ContactDrift/), [ContactDrift.lean](ContactDrift.lean) | Lean 4 formalization (see [Lean formalization](#lean-formalization)) |
 | [audit/](audit/) | Lean audit: `verify.sh`, kernel replay, run log |
-| `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Pinned Lean 4.19.0 and mathlib |
+| `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Pinned Lean 4.38.0-rc2 and mathlib |
 | [CLEARANCE.md](CLEARANCE.md) | Prior-work ledger: dates, queries, sources, verdicts, unchecked items |
 | [CLAIMS.md](CLAIMS.md) | Claim-to-evidence map with status of each result |
 | [LOG.md](LOG.md) | Dated research log, including corrections |
