@@ -65,7 +65,7 @@ event spacing in steps, $\rhob$ the linear event coefficient, $K$ the
 square-root event coefficient, $\kappa$ and $L$ the average-case constants
 built from the margin density bound and the event coefficients, $G(m,D)$ the
 graze term for margin $m$ and incoming deviation $D$, and $H_1,H_2$ the two
-walls' apex heights with coupling coefficients $\gamma,\beta$. A grazing impact can turn an incoming deviation $D$ into
+walls' apex heights with coupling coefficients $\gamma,\beta$, and $E$ the restitution coefficient. A grazing impact can turn an incoming deviation $D$ into
 one of size proportional to $\sqrt D$ in the classical graze calculation,
 which supplies the square-root term in the specific event models proved
 below; it does not by itself discharge (B) for a given robot or
@@ -78,7 +78,9 @@ instants of a loop that reads velocity. At any fixed spacing in the abstract
 recursion with $K>0$ and $0<\rho<1$, adversarial exact-graze margins keep
 the worst case from vanishing with $\eps$ at all; with $K=0$ there is no
 such term, and whether a physical task realizes those margins is separate.
-The mean is at most of order $\eps$, that is $O(\eps)$ as an upper bound, under (A), (B), (S) and (I) with margin
+The mean is at most of order $\eps$, that is $O(\eps)$ as an upper bound, on a probability
+space with a fixed set of event steps, measurable nonnegative deviation and measurable
+margins, under (A), (B), (S) and (I) with margin
 anti-concentration (AC) and the threshold
 $\rho^{\tau-1}(\rhob+K\kappa)\le 1/2$; fixed spacing alone does not give
 that conclusion. The recursion alone does not imply that close grazes halve
@@ -97,7 +99,9 @@ or cancelled. The usual product of gain, $(1+E)$, impact speed and
 propagation gives an upper bound on that term, not a lower bound. Several contacts are covered only as
 follows, for a finite index set of contacts in both cases: the worst case needs (A), (S) and (I) with the summed event bound
 assumed in place of (B) and the worst-case spacing condition, with no corner
-term; the average needs (A), (S) and (I) with the summed event bound
+term; the average needs a probability space with a fixed set of event steps,
+measurable nonnegative deviation and measurable margins and corner or straddle
+gaps, (A), (S) and (I) with the summed event bound
 (including finitely many hypothesised corner or straddle terms) in place of
 (B), (AC) for each margin, a bounded density for each corner or straddle
 gap, and $\rho^{\tau-1}L\le1/2$ with those terms in $L$. For two orthogonal
@@ -114,8 +118,9 @@ $O(\sqrt{H_1^+})$. As $H_1\to0^+$, if $H_2=c\sqrt{H_1^+}+o(\sqrt{H_1^+})$ with $
 term instead tends to $\sqrt{H_2^+}$ as $H_1\to0$. That
 one-wall calculation alone is not a construction showing that the summed
 event bound fails, and no such construction is claimed here.
-Curved-wall event bounds are proved under explicit regularity, curvature,
-speed and window conditions; composing them with the recursion for a given
+Curved-wall event bounds are proved under explicit per-case regularity,
+curvature and window conditions, with a speed bound only in the both-impact
+forms; composing them with the recursion for a given
 robot remains a modelling step. Action chunking is open: no theorem
 replaces $\eps$ by a chunk constant, because that would need decay, spacing
 and anti-concentration rechecked in a chunk.
@@ -419,7 +424,7 @@ $-g_2\in[a_L,a_U]$ with $a_L>0$ along it, and to impact at $s_1-u_1$ in the
 window above. Its post-impact run $w_1$ is a free trajectory on
 $[s_1-u_1,b]$ from the Newton reset, staying in $U$. No apex, curvature
 bound, speed bound $M$, or no-impact condition for the second run is assumed
-in this statement, and there is no $e\sqrt{H_2^+}/a_L$ error term in its
+in this statement, and there is no error term proportional to $e\sqrt{H_2^+}$ in its
 bound. The symbol $H_2\le0$ there is only a nonpositive parameter in the
 displayed bound, so $\sqrt{H_2}=0$ in Lean's convention. The $G$ form of
 that case, \lean{Curved.Setting.event_bound_one_B}, does add a second apex
@@ -443,7 +448,7 @@ $|\sqrt{H_1^+}-\sqrt{H_2^+}|\le 2G(m,L_g\delta')$ for $m=H_2$
 \lean{Curved.Setting.event_bound_B},
 \lean{Curved.Setting.event_bound_one_B}). These are $G$-shaped event bounds,
 not yet assumption (B) for a closed loop. The both-impact form still carries
-the window, speed, curvature and $e\sqrt{H_2^+}/a_L$ dependence above. The
+the window, speed and curvature conditions and the error terms proportional to $e\sqrt{H_2^+}$ with the coefficients stated above. The
 one-impact form has no $e$ term and no speed bound $M$, but its coefficients
 still carry the window and curvature dependence and the apex hypotheses of
 that statement. No Lean theorem composes either form with
@@ -862,7 +867,7 @@ proved, and the non-positive-coupling claim is withdrawn and unproved.
 \paragraph{Curved walls.} \status{Lean event bounds, under stated conditions.}
 Section~\ref{sec:event} proves curved-wall event bounds and their
 $G(m,L_g\delta')$ forms under the per-theorem conditions stated there. The
-both-impact forms carry the $e\sqrt{H_2^+}/a_L$ dependence and a speed bound
+both-impact forms carry error terms proportional to $e\sqrt{H_2^+}$ with the explicit time and speed coefficients stated in Section~\ref{sec:general}, and a speed bound
 $M$ for the second free run and the post-impact runs. The one-impact forms
 carry no $e$ term and no such speed bound, and
 \lean{Curved.Setting.event_bound_one} assumes no apex, curvature bound or
@@ -1493,7 +1498,7 @@ the sufficient condition stated in Section~\ref{sec:avg} needs a fresh
 additive offset at each event, the offset independent of the base
 margin, the incoming deviation and the past, with a bounded density. It can fail when the policy's
 error correlates with the contact geometry.
-\item Friction has no theorem: the friction evidence is one 1D stick-slip simulation, the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry), and the MuJoCo slot runs, which jammed only at friction $1.0$ among the values tried ($0.3$, $0.6$, $1.0$); general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
+\item Friction has no theorem: the friction evidence is one 1D stick-slip simulation, the rigid-peg runs (planar Coulomb friction at $\mu=0.3$ in one hole geometry), and the MuJoCo slot runs, which jammed only at friction $1.0$ among the values tried ($0.3$, $0.6$, $1.0$) in the saved results, whose boundary and floor checks were not rerun on December 19, 2026 and have no saved output here mapping them to a rerun; general friction cones, direction-changing slip, Painlev\'e configurations and other geometries are untested. Jamming in a
 rigid Coulomb model (non-unique) is not treated.
 \item Action chunking is open: replacing $\eps$ by a chunk constant would need the decay, spacing and anti-concentration conditions rechecked inside a chunk (Section~\ref{sec:chunks}). The sampling-straddle reduction is a hand argument. No multi-event consequence of the one-step sign statement is claimed, in either direction.
 \item In sampled-data control the square-root worst case holds only away from sampling straddles; the
