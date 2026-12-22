@@ -9,7 +9,8 @@ the incoming distance `δ` and the square-root gap `|√H₁ - √H₂|` of the 
 (B) of the abstract recursion asks instead for `G(m, D)`, with `m` the margin and `D` proportional to
 the incoming deviation. This file rewrites the square-root gap in that `G` shape. It does not by
 itself establish assumption (B) for a closed loop. The both-impact bound still carries the
-window, speed, curvature and `e √H₂ / a_L` dependence. The one-impact bound carries no `e` term
+window, speed and curvature conditions and error terms proportional to
+`e √H₂` at the explicit time and speed coefficients. The one-impact bound carries no `e` term
 and no speed bound `M`, and `event_bound_one` assumes no apex, curvature bound or no-impact
 condition for the second run; `event_bound_one_B` adds a second apex with `H₂ ≤ 0` and curvature
 bounds along the second run, still with no `e` term and no `M`. No sampling-straddle condition is
@@ -27,7 +28,7 @@ recursion, so supplying (B) for a given system remains a separate modelling step
   hand reading, because an apex height can be negative for a run that misses; in Lean
   `√H` for negative `H` is `0`, which is `√(H⁺)`.
 * `Setting.event_bound_B`, `Setting.event_bound_one_B`: the curved-wall event bounds with the
-  square-root gap replaced by `2 G(m, L_g δ')`, which gives the `G(m, L_g δ')` term used in the manuscript. Those are `G`-shaped event bounds, not yet assumption (B): composing either into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. Only the both-impact form `event_bound_B` carries the `e √H₂ / a_L` error dependence and the speed bound `M`, so a uniform constant for that form needs `H₂` bounded. The one-impact form `event_bound_one_B` has no `e` term and no `M`.
+  square-root gap replaced by `2 G(m, L_g δ')`, which gives the `G(m, L_g δ')` term used in the manuscript. Those are `G`-shaped event bounds, not yet assumption (B): composing either into the abstract recursion for a given system, with constants checked for that system, is a separate modelling step. Only the both-impact form `event_bound_B` carries error terms proportional to `e √H₂` at the explicit time and speed coefficients, and the speed bound `M`, so a uniform constant for that form needs `H₂` bounded. The one-impact form `event_bound_one_B` has no `e` term and no `M`.
 
 The Lipschitz bound on `g` is a hypothesis of these theorems, not a field of `Setting`; the round
 obstacle satisfies that Lipschitz bound on its region (`Obstacle.setting_g_lip`), but applying the

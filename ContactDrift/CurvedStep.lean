@@ -28,7 +28,8 @@ All of this is recorded in `Setting`. Proved here:
   bounds along both runs, post-impact free trajectories from the Newton resets, and a speed bound
   `M` for the second free run and both post-impact runs, their states after the impact differ by
   at most an explicit expression in the initial distance `δ` and `|√H₁ - √H₂|` (apex heights),
-  carrying the `e √H₂ / a_L` dependence. This is a curved-wall event bound under those conditions,
+  carrying error terms proportional to `e √H₂` at the explicit time and speed
+  coefficients. This is a curved-wall event bound under those conditions,
   not a Lean composition theorem into assumption (B) or the abstract recursion;
 * `event_bound_one`: if only the first run is assumed to graze and impact, with its apex,
   curvature window and post-impact free trajectory, the bound has no `e` term and no speed bound
