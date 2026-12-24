@@ -1,5 +1,5 @@
-Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-Source scan: no sorry, admit or axiom declarations
+Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)
+Source scan: no sorry, admit, axiom or native_decide
 Checking ContactDrift.Basic
 Checking ContactDrift.SqrtBound
 Checking ContactDrift.Grazing
@@ -7,6 +7,18 @@ Checking ContactDrift.WorstCase
 Checking ContactDrift.Average
 Checking ContactDrift.Several
 Checking ContactDrift.FlatWall
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
 Checking ContactDrift.Corner
 Checking ContactDrift.CurvedApex
 Checking ContactDrift.CurvedGap
@@ -89,13 +101,13 @@ theorem1_sqrt : ∀ (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : 
 @prop3b_nonpos : ∀ {m l r γ hj : ℝ}, γ ≤ 0 → √(max (m + l + γ * √(max hj 0) + r) 0) ≤ √(max (m + l + r) 0)
 @prop3b_pos : ∀ {m l r γ hj : ℝ},
   0 < γ → m + l + r = 0 → √(max (m + l + γ * √(max hj 0) + r) 0) = √γ * max hj 0 ^ (1 / 4)
-@lintegral_G_le_kappa : ∀ {μ : MeasureTheory.Measure ℝ} [inst : MeasureTheory.IsProbabilityMeasure μ] {p M : ℝ},
+@lintegral_G_le_kappa : ∀ {μ : MeasureTheory.Measure ℝ} [MeasureTheory.IsProbabilityMeasure μ] {p M : ℝ},
   0 ≤ p →
     0 < M →
       μ.restrict (Set.Icc (-M) M) ≤ ENNReal.ofReal p • MeasureTheory.volume.restrict (Set.Icc (-M) M) →
         ∀ (D : ℝ), ∫⁻ (m : ℝ), ENNReal.ofReal (G m D) ∂μ ≤ ENNReal.ofReal (kappa p M * D)
 @theorem2 : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ},
+  [MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ m : ℕ → Ω → ℝ) {ρ b ρbar K ε p M : ℝ} {τ : ℕ},
   0 ≤ ρ →
     ρ < 1 →
       0 ≤ b →
@@ -135,7 +147,7 @@ theorem1_sqrt : ∀ (ev : ℕ → Prop) (δ m : ℕ → ℝ) {ρ b ρbar K ε : 
             ∀ (T : ℕ),
               ∫⁻ (ω : Ω), ENNReal.ofReal |∑ t ∈ Finset.range T, (cL t ω - cE t ω)| ∂P ≤ ENNReal.ofReal (Lc * ↑T * Cε)
 @mean_envelope : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ},
+  [MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {ρ b ε L : ℝ} {τ : ℕ},
   0 ≤ ρ →
     ρ < 1 →
       0 ≤ b →
@@ -164,7 +176,7 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
                     (∀ (i t : ℕ), ev i → ev t → i < t → i + τ ≤ t) →
                       ρ ^ (τ - 1) * J1 ρ b ρbar (∑ i, K i) ε ≤ A0 ρ b * ε →
                         ∀ (t : ℕ), δ t ≤ max (J1 ρ b ρbar (∑ i, K i) ε) (A0 ρ b * ε) ∧ (ev t → δ t + ε ≤ 2 * A0 ρ b * ε)
-@measure_abs_le_le : ∀ {μ : MeasureTheory.Measure ℝ} [inst : MeasureTheory.IsProbabilityMeasure μ] {ps S Ls d : ℝ},
+@measure_abs_le_le : ∀ {μ : MeasureTheory.Measure ℝ} [MeasureTheory.IsProbabilityMeasure μ] {ps S Ls d : ℝ},
   0 ≤ ps →
     0 < S →
       0 ≤ Ls →
@@ -172,7 +184,7 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
           μ.restrict (Set.Icc (-S) S) ≤ ENNReal.ofReal ps • MeasureTheory.volume.restrict (Set.Icc (-S) S) →
             μ {y | |y| ≤ Ls * d} ≤ ENNReal.ofReal (kappaC ps S Ls * d)
 @theorem2_multi : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-  [inst_1 : MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n nc : ℕ} (m : ℕ → Fin n → Ω → ℝ)
+  [MeasureTheory.IsProbabilityMeasure P] (ev : ℕ → Prop) (δ : ℕ → Ω → ℝ) {n nc : ℕ} (m : ℕ → Fin n → Ω → ℝ)
   (sgap : ℕ → Fin nc → Ω → ℝ) {ρ b ρbar ε : ℝ} {K p M : Fin n → ℝ} {Jc Ls ps S : Fin nc → ℝ} {τ : ℕ},
   0 ≤ ρ →
     ρ < 1 →
@@ -265,20 +277,20 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
   {a₁ a₂ E₁ : ℝ} {ν₁ ν₂ : W},
   0 < a₁ →
     0 < a₂ →
-      inner ν₂ g = -a₂ →
+      inner ℝ ν₂ g = -a₂ →
         ∀ (q v : W),
           FlatWall.apexHeight a₂ ν₂ (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
               (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) =
             FlatWall.apexHeight a₂ ν₂ q v +
-                -(1 + E₁) * √(2 * a₁) * inner ν₁ ν₂ * inner ν₂ (FlatWall.vF g v (FlatWall.tImpact a₁ ν₁ q v)) / a₂ *
+                -(1 + E₁) * √(2 * a₁) * inner ℝ ν₁ ν₂ * inner ℝ ν₂ (FlatWall.vF g v (FlatWall.tImpact a₁ ν₁ q v)) / a₂ *
                   √(max (FlatWall.apexHeight a₁ ν₁ q v) 0) +
-              (1 + E₁) ^ 2 * (2 * a₁) * inner ν₁ ν₂ ^ 2 / (2 * a₂) * max (FlatWall.apexHeight a₁ ν₁ q v) 0
+              (1 + E₁) ^ 2 * (2 * a₁) * inner ℝ ν₁ ν₂ ^ 2 / (2 * a₂) * max (FlatWall.apexHeight a₁ ν₁ q v) 0
 @FlatWall.two_walls_add : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] {g : W}
   {a₁ a₂ E₁ E₂ : ℝ} {ν₁ ν₂ : W},
   0 < a₁ →
     0 < a₂ →
-      inner ν₂ g = -a₂ →
-        inner ν₁ ν₂ = 0 →
+      inner ℝ ν₂ g = -a₂ →
+        inner ℝ ν₁ ν₂ = 0 →
           ∀ (q v : W) (s : ℝ),
             FlatWall.vH a₂ E₂ ν₂ g (FlatWall.qH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v))
                 (FlatWall.vH a₁ E₁ ν₁ g q v (FlatWall.tImpact a₁ ν₁ q v)) (s - FlatWall.tImpact a₁ ν₁ q v) =
@@ -292,7 +304,7 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
 @FlatWall.newton_comm : ∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : InnerProductSpace ℝ W] (E₁ E₂ : ℝ)
   (ν₁ ν₂ v : W),
   FlatWall.newton E₁ ν₁ (FlatWall.newton E₂ ν₂ v) - FlatWall.newton E₂ ν₂ (FlatWall.newton E₁ ν₁ v) =
-    ((1 + E₁) * (1 + E₂) * inner ν₁ ν₂) • (inner ν₂ v • ν₁ - inner ν₁ v • ν₂)
+    ((1 + E₁) * (1 + E₂) * inner ℝ ν₁ ν₂) • (inner ℝ ν₂ v • ν₁ - inner ℝ ν₁ v • ν₂)
 @Corner.corner_O1 : ∀ {η : ℝ},
   0 < η →
     η < 1 →
@@ -604,18 +616,26 @@ theorem1_multi : ∀ (ev : ℕ → Prop) (δ : ℕ → ℝ) {n : ℕ} (m : ℕ �
 'ContactDrift.Curved.Obstacle.setting_g_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
 Axiom check
 All 104 axiom reports use only propext, Classical.choice, Quot.sound (or no axioms).
+audit/Replay.lean:27:10: warning: `Lean.Environment.replay` has been deprecated: Use `Lean.Kernel.Environment.replay` instead
+
+Note: The updated constant has a different type:
+  Std.HashMap Name ConstantInfo → Kernel.Environment → IO Kernel.Environment
+instead of
+  Std.HashMap Name ConstantInfo → Environment → IO Environment
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.replay` to `Kernel.Environment.replay x`).
 Kernel replay: ContactDrift.Basic / 10 declarations
 Kernel replay: ContactDrift.SqrtBound / 3 declarations
-Kernel replay: ContactDrift.Grazing / 42 declarations
-Kernel replay: ContactDrift.WorstCase / 57 declarations
-Kernel replay: ContactDrift.Average / 17 declarations
-Kernel replay: ContactDrift.Several / 10 declarations
-Kernel replay: ContactDrift.FlatWall / 58 declarations
+Kernel replay: ContactDrift.Grazing / 49 declarations
+Kernel replay: ContactDrift.WorstCase / 70 declarations
+Kernel replay: ContactDrift.Average / 24 declarations
+Kernel replay: ContactDrift.Several / 17 declarations
+Kernel replay: ContactDrift.FlatWall / 65 declarations
 Kernel replay: ContactDrift.Corner / 36 declarations
-Kernel replay: ContactDrift.CurvedApex / 41 declarations
-Kernel replay: ContactDrift.CurvedGap / 36 declarations
-Kernel replay: ContactDrift.CurvedStep / 65 declarations
+Kernel replay: ContactDrift.CurvedApex / 43 declarations
+Kernel replay: ContactDrift.CurvedGap / 38 declarations
+Kernel replay: ContactDrift.CurvedStep / 70 declarations
 Kernel replay: ContactDrift.CurvedB / 12 declarations
-Kernel replay: ContactDrift.Obstacle / 45 declarations
+Kernel replay: ContactDrift.Obstacle / 52 declarations
 Kernel replay: ContactDrift / 0 declarations
-Kernel replay complete: 432 declarations.
+Kernel replay complete: 489 declarations.
