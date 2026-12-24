@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "Please cite version 1.0.1, published on Zenodo on December 24, 2026: DOI 10.5281/zenodo.25607863 (all versions: 10.5281/zenodo.25607862). Version 1.0.0 (DOI 10.5281/zenodo.25436185) was withdrawn on December 19, 2026 and should not be cited."
+message: "Please cite the latest version on Zenodo: DOI 10.5281/zenodo.25607862 (resolves to the latest version; version 1.0.2, December 24, 2026). Version 1.0.1 is DOI 10.5281/zenodo.25607863. Version 1.0.0 (DOI 10.5281/zenodo.25436185) was withdrawn on December 19, 2026 and should not be cited."
 title: "Behavior cloning under impacts: when contact drift scales like a square root, when its mean is at most linear, and when contacts chain"
 type: software
 authors:
   - family-names: Gunuganti
     given-names: Sai Arun
-version: 1.0.1
-doi: "10.5281/zenodo.25607863"
+version: 1.0.2
+doi: "10.5281/zenodo.25607862"
 date-released: "2026-12-24"
 license:
   - MIT
