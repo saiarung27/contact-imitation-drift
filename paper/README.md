@@ -8,4 +8,4 @@ Build from the repository root (TeX Live with the latex-extra packages):
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-Status: version 1.0.1 is published (Zenodo, December 24, 2026). Any change to `main.tex` from here on belongs to a later version and needs a new Zenodo version. Byline: Sai Arun Gunuganti, no affiliation. License: CC BY 4.0 for the manuscript (`LICENSE.md`); the code is MIT (`../LICENSE`), with the full mapping in `LICENSE.md`.
+Status on this branch: `main.tex` is a version 1.0.2 draft (short abstract, the old abstract kept as the scope paragraph at the start of Section 1, updated status lines). It is not published; `main.pdf` here is built from the draft. Version 1.0.1 (DOI 10.5281/zenodo.25607863) remains the published text. Byline: Sai Arun Gunuganti, no affiliation. License: CC BY 4.0 for the manuscript (`LICENSE.md`); the code is MIT (`../LICENSE`), with the full mapping in `LICENSE.md`.
